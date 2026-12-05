@@ -5,8 +5,9 @@
 // zu welchem Gerät die Tokens später gehören.
 
 const whoop = require("./lib/adapters/whoop");
+const polar = require("./lib/adapters/polar");
 
-const ADAPTERS = { whoop };
+const ADAPTERS = { whoop, polar };
 
 exports.handler = async (event) => {
   const { provider, deviceId } = event.queryStringParameters || {};

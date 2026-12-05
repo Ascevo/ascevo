@@ -3,9 +3,10 @@
 // in Netlify Blobs unter der deviceId (kam als state-Parameter durch den Flow).
 
 const whoop = require("./lib/adapters/whoop");
+const polar = require("./lib/adapters/polar");
 const { setProviderTokens, mapProviderIdToDevice } = require("./lib/tokenStore");
 
-const ADAPTERS = { whoop };
+const ADAPTERS = { whoop, polar };
 
 exports.handler = async (event) => {
   const { provider, code, state: deviceId } = event.queryStringParameters || {};
@@ -20,13 +21,16 @@ exports.handler = async (event) => {
   const redirectUri = `${process.env.URL || `https://${event.headers.host}`}/.netlify/functions/oauth-callback?provider=${provider}`;
 
   try {
-    const tokens = await adapter.handleCallback(code, redirectUri);
+    const tokens = await adapter.handleCallback(code, redirectUri, deviceId);
     await setProviderTokens(deviceId, provider, tokens);
 
     // Für den Webhook-Pfad: Anbieter-Nutzer-ID auf unsere deviceId mappen.
-    // Dafür muss einmal ein Profil-/Nutzer-Endpunkt abgefragt werden, der die
-    // providerUserId liefert - das ergänzt sich in fetchData, sobald echte
-    // WHOOP-Keys vorliegen und der erste Live-Test läuft.
+    // Polar liefert die eigene User-ID direkt beim Token-Austausch mit
+    // (tokens.polarUserId); WHOOP braucht dafür noch einen zusätzlichen
+    // Profil-Abruf, der ergänzt wird, sobald echte WHOOP-Keys vorliegen.
+    if (tokens.polarUserId) {
+      await mapProviderIdToDevice(provider, tokens.polarUserId, deviceId);
+    }
 
     return {
       statusCode: 200,

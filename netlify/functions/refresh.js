@@ -6,10 +6,11 @@
 // und sich an echten Daten zeigt, wie die Laufzeiten in der Praxis aussehen.
 
 const whoop = require("./lib/adapters/whoop");
+const polar = require("./lib/adapters/polar");
 const { getStore } = require("@netlify/blobs");
 const { setProviderTokens } = require("./lib/tokenStore");
 
-const ADAPTERS = { whoop };
+const ADAPTERS = { whoop, polar };
 const REFRESH_MARGIN_MS = 10 * 60 * 1000; // 10 Minuten Puffer vor Ablauf
 
 exports.handler = async () => {
