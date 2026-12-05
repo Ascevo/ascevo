@@ -776,6 +776,35 @@ function wearDataBlock(key){
   else b+='<p class="mute" style="font-size:13px">Noch keine Trainingsdaten abgerufen.</p>';
  }
  return b}
+function plainLabel(l){var i=l.indexOf("<");return i===-1?l:l.slice(0,i)}
+function wearItemIsToday(it){if(!it||it.date==null)return false;var d=new Date(it.date);if(isNaN(d.getTime()))return false;var y=d.getFullYear(),m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);return(y+"-"+m+"-"+day)===isoToday()}
+function openSessItemsToday(){
+ var out=[],r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
+ itemsFor(1).forEach(function(i){if(isSessItem(i.id)&&!s.done[keyFor(1,i)])out.push({slot:1,item:i})});
+ if(twice)itemsFor(2).forEach(function(i){if(isSessItem(i.id)&&!s.done[keyFor(2,i)])out.push({slot:2,item:i})});
+ return out}
+function wearTodaySuggestion(){
+ var conn=WEAR_PROVIDERS.filter(function(p){return !p.soon&&s.wearables&&s.wearables[p.key]&&s.wearables[p.key].connected});
+ if(!conn.length)return"";
+ var open=openSessItemsToday(),h="";
+ conn.forEach(function(p){
+  var wd=s.wearData&&s.wearData[p.key],loading=s.wearLoading&&s.wearLoading[p.key];
+  if(loading){h+='<div class="det" style="margin:0 0 12px"><p class="mute">Prüfe '+esc(p.label)+' auf ein heutiges Training…</p></div>';return}
+  var todays=wd&&wd.items?wd.items.filter(wearItemIsToday):[];
+  if(todays.length&&open.length){
+   todays.forEach(function(it){
+    var parts=[];
+    if(it.sport)parts.push(fmtWearSport(it.sport));
+    if(it.durationSec!=null)parts.push(fmtWearDur(it.durationSec));
+    if(it.hrAvg!=null)parts.push("Ø "+it.hrAvg+" bpm");
+    if(it.calories!=null)parts.push(it.calories+" kcal");
+    h+='<div class="det" style="margin:0 0 12px"><p style="margin:0"><b>'+esc(p.label)+' hat heute ein Training erfasst</b></p><p class="mute" style="margin:2px 0 8px">'+esc(parts.join(" · "))+'</p><p class="small" style="margin:0 0 6px">Welche Einheit war das?</p>'+open.map(function(o){return'<button class="cta" style="margin:0 0 6px;display:block;width:100%" data-a="chk" data-v="'+o.slot+'|'+o.item.id+'">Das war: '+esc(plainLabel(o.item.l))+'</button>'}).join("")+'</div>'
+   });
+   return
+  }
+  if(open.length)h+='<button class="link" data-a="wearrefresh" data-v="'+p.key+'" style="margin:0 0 12px;display:block">Hast du heute mit '+esc(p.label)+' trainiert? '+(wd?"Erneut prüfen":"Abrufen")+'</button>'
+ });
+ return h}
 function settings(){var v=s.setView;
  if(v==="appearance")return settingsAppearance();
  if(v==="personal")return settingsPersonal();
@@ -3137,6 +3166,7 @@ function heute(){
  var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">ℹ️</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
  if(s.redoConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Wirklich neu starten?</b> Dein aktiver Plan, deine Wochen-Änderungen und dein Rennplan gehen dabei verloren.<div class="fb"><button class="cta" data-a="redo2">Ja, neu starten</button><button class="link" data-a="redocancel">Abbrechen</button></div></div>';
  h+='<div class="goal"><b>Ziel: '+s.goal+'</b><span>'+phText(G())+(fx()?' · Fokus: '+esc(fx()):'')+'</span></div>';
+ h+=wearTodaySuggestion();
  if(twice){
   var L1s=itemsFor(1),c1s=L1s.filter(function(i){return i.core}),cd1s=c1s.filter(function(i){return s.done[keyFor(1,i)]}).length;
   var L2s=itemsFor(2),c2s=L2s.filter(function(i){return i.core}),cd2s=c2s.filter(function(i){return s.done[keyFor(2,i)]}).length;
