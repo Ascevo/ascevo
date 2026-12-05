@@ -1,0 +1,8 @@
+{
+  "name": "ascevo",
+  "private": true,
+  "description": "Ascevo – Netlify Functions fuer die Wearable-Integration (WHOOP u.a.). Die App selbst (index.html) ist reines statisches Hosting ohne Build-Schritt.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

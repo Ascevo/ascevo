@@ -1,3 +1,11 @@
 [build]
   publish = "."
   command = ""
+
+[functions]
+  directory = "netlify/functions"
+
+# Scheduled Function: prueft alle 15 Minuten auf bald ablaufende Tokens und
+# erneuert sie automatisch (siehe netlify/functions/refresh.js).
+[functions."refresh"]
+  schedule = "*/15 * * * *"
