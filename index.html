@@ -2529,9 +2529,7 @@ function wettkampf(){
  if(!s.wkPaid)return wkPaywall();
  if(s.jpOpen)return jpDetail();
  if(s.wkv&&RACEPLANS[s.wkv])return wkDetail(s.wkv);
- if(s.wk&&RACEPLANS[s.wk.typ])return wkDetail(s.wk.typ);
  if(s.mcv&&MATCHCYCLES[s.mcv])return mcDetail(s.mcv);
- if(s.mc&&MATCHCYCLES[s.mc.typ])return mcDetail(s.mc.typ);
  var h='<h2>Wettkampf-Modus</h2><p class="why">Trag ein Stichtagsdatum ein (Kampf, Wettkampf, Turnier) - Atlas rechnet die Trainingsphasen rückwärts und passt deine Wochenvorlage automatisch an, mit Taper vor dem Stichtag. Läuft parallel zu deinem normalen Plan, nicht statt ihm. <b>Entwurf, ungeprüft.</b></p>';
  var av=wkAvail();
  if(!av.length&&!mcAvail().length)h+='<div class="det">Für deine Sportart gibt es noch keinen Wettkampf-Modus. Atlas baut diese Pläne Sportart für Sportart aus (Forschung pro Sportgruppe nötig), als nächstes stehen weitere Sportarten an.</div>';
