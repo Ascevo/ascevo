@@ -32,12 +32,18 @@ exports.handler = async (event) => {
       await mapProviderIdToDevice(provider, tokens.polarUserId, deviceId);
     }
 
+    // Zurueck zur App: der UI-Hook in index.html liest ?wearable=&status= beim
+    // Laden aus, setzt s.wearables[provider].connected und raeumt die URL danach auf.
+    const appUrl = process.env.URL || `https://${event.headers.host}`;
     return {
-      statusCode: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-      body: "<p>Wearable verbunden. Du kannst dieses Fenster schliessen und zu Ascevo zurückkehren.</p>",
+      statusCode: 302,
+      headers: { Location: `${appUrl}/?wearable=${provider}&status=connected` },
     };
   } catch (err) {
-    return { statusCode: 500, body: err.message };
+    const appUrl = process.env.URL || `https://${event.headers.host}`;
+    return {
+      statusCode: 302,
+      headers: { Location: `${appUrl}/?wearable=${provider}&status=error` },
+    };
   }
 };

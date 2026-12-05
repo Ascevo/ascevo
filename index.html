@@ -347,11 +347,22 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[]}}catch(e){}})();
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={}}}catch(e){}})();
+// Geraete-Kennzeichen fuer die Wearable-Anbindung: bewusst NICHT Teil von s/ascevo_state,
+// damit es ein "Alle Daten loeschen" ueberlebt (serverseitige Tokens haengen daran).
+var DEVICE_ID=(function(){try{var id=localStorage.getItem("ascevo_device_id");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("ascevo_device_id",id)}return id}catch(e){return ""}})();
+// Rueckkehr vom OAuth-Flow: oauth-callback.js leitet auf /?wearable=<provider>&status=connected|error zurueck.
+var WEAR_RETURN_MSG=null;
+(function(){try{var qp=new URLSearchParams(window.location.search),wp=qp.get("wearable"),okq=qp.get("status")==="connected";
+ if(wp){if(!s.wearables)s.wearables={};s.wearables[wp]={connected:okq};
+  WEAR_RETURN_MSG=okq?(wp+" verbunden."):"Verbindung hat nicht geklappt. Versuch's noch einmal.";
+  var url=new URL(window.location.href);url.searchParams.delete("wearable");url.searchParams.delete("status");
+  window.history.replaceState({},"",url.pathname+url.search+url.hash)}
+ }catch(e){}})();
 var DAYS=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
 var EASEBACK_GAP_DAYS=7,EASEBACK_PCT=0.3,EASEBACK_LEN_DAYS=7;
 function SP(){return SPORTS[s.sport]}
@@ -667,6 +678,7 @@ function settingsMenu(){var themeLbl={system:"Automatisch",light:"Hell",dark:"Du
  h+=setRow("data","Daten & Datenschutz","");
  h+=setRow("feedback","Feedback & Fehler","");
  h+=setRow("unanswered","Unbeantwortete Fragen",(s.unanswered||[]).length?String(s.unanswered.length):"");
+ h+=setRow("wearables","Wearables",wearSub());
  h+=setRow("proto","Prototyp-Werkzeuge","nur für diesen Prototyp");
  h+='</div></div></div>';return h}
 function settingsAppearance(){var b='<h3 style="margin:18px 0 6px">Theme</h3><div class="chips" style="margin:0 0 14px">'+[["system","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(function(o){return'<button data-a="theme" data-v="'+o[0]+'" aria-pressed="'+((s.theme||"system")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
@@ -730,6 +742,22 @@ function settingsUnanswered(){
   b+='<button class="link" data-a="unansweredClear" style="margin-top:14px">Liste leeren</button>';
  }
  return subSheet("Unbeantwortete Fragen",b)}
+var WEAR_PROVIDERS=[
+{key:"polar",label:"Polar",desc:"Brustgurt oder Polar-Flow-Konto — Trainingsdaten (Puls, Dauer, Kalorien) je Einheit."},
+{key:"whoop",label:"WHOOP",desc:"Erholungswert, Tagesbelastung und Schlaf.",soon:true},
+{key:"garmin",label:"Garmin",desc:"Folgt nach Abschluss der Partner-Freigabe.",soon:true}];
+function wearLabel(k){for(var i=0;i<WEAR_PROVIDERS.length;i++)if(WEAR_PROVIDERS[i].key===k)return WEAR_PROVIDERS[i].label;return k}
+function wearSub(){var conn=[];for(var k in(s.wearables||{}))if(s.wearables[k]&&s.wearables[k].connected)conn.push(wearLabel(k));return conn.length?conn.join(", ")+" verbunden":"Nicht verbunden"}
+function settingsWearables(){
+ var b='<p class="mute" style="margin:0 0 14px;font-size:13px">Verbinde ein Wearable, damit Ascevo echte Trainingsdaten dazu zeigen kann. Du bestätigst den Zugriff direkt beim Anbieter — Ascevo bekommt nie dein Passwort.</p>';
+ b+='<div class="list">'+WEAR_PROVIDERS.map(function(p){
+  var st=s.wearables&&s.wearables[p.key];
+  var row='<div class="det" style="margin:0 0 10px"><p style="margin:0"><b>'+esc(p.label)+'</b></p><p class="mute" style="margin:2px 0 8px;font-size:13px">'+esc(p.desc)+'</p>';
+  if(p.soon)row+='<p class="mute" style="font-size:12px">Folgt später</p>';
+  else if(st&&st.connected)row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'" style="color:var(--accent)">Verbunden ✓ — Trennen</button>';
+  else row+='<button class="cta" data-a="wearconnect" data-v="'+p.key+'">Verbinden</button>';
+  return row+'</div>'}).join("")+'</div>';
+ return subSheet("Wearables",b)}
 function settings(){var v=s.setView;
  if(v==="appearance")return settingsAppearance();
  if(v==="personal")return settingsPersonal();
@@ -737,6 +765,7 @@ function settings(){var v=s.setView;
  if(v==="data")return settingsData();
  if(v==="feedback")return settingsFeedback();
  if(v==="unanswered")return settingsUnanswered();
+ if(v==="wearables")return settingsWearables();
  if(v==="proto")return settingsProto();
  return settingsMenu()}
 
@@ -3371,6 +3400,8 @@ function act(a,v){
  if(a==="crewopen")s.crewView=v;
  if(a==="crewback")s.crewView=null;
  if(a==="datadelete2"){var th=s.theme;s=JSON.parse(INIT_S_JSON);s.theme=th;toast("Alle Daten gelöscht.")}
+ if(a==="wearconnect"){window.location.href="/.netlify/functions/oauth-start?provider="+encodeURIComponent(v)+"&deviceId="+encodeURIComponent(DEVICE_ID);return}
+ if(a==="weardisconnect"){if(s.wearables)delete s.wearables[v];toast("Getrennt. Hinweis: Im Prototyp wird dabei nur die lokale Verbindung vergessen, nicht der Zugriff beim Anbieter selbst widerrufen.")}
  render();
 }
 document.getElementById("app").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||busy)return;var a=b.dataset.a,v=b.dataset.v,ap=document.getElementById("app");
@@ -3385,6 +3416,7 @@ document.getElementById("app").addEventListener("focusout",function(e){var k=e.t
  var hint=document.createElement("span");hint.className="savedhint";hint.textContent="Gespeichert";
  e.target.insertAdjacentElement("afterend",hint);
  setTimeout(function(){if(hint.parentNode)hint.parentNode.removeChild(hint)},1500)});
+if(WEAR_RETURN_MSG){var wrm=WEAR_RETURN_MSG,wrmSep=" verbunden.";setTimeout(function(){toast(wrm.indexOf(wrmSep)>-1?wearLabel(wrm.slice(0,wrm.indexOf(wrmSep)))+wrmSep:wrm)},300)}
 render();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
