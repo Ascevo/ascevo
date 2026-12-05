@@ -347,11 +347,11 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{}};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={}}}catch(e){}})();
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={}}}catch(e){}})();
 // Geraete-Kennzeichen fuer die Wearable-Anbindung: bewusst NICHT Teil von s/ascevo_state,
 // damit es ein "Alle Daten loeschen" ueberlebt (serverseitige Tokens haengen daran).
 var DEVICE_ID=(function(){try{var id=localStorage.getItem("ascevo_device_id");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("ascevo_device_id",id)}return id}catch(e){return ""}})();
@@ -754,10 +754,28 @@ function settingsWearables(){
   var st=s.wearables&&s.wearables[p.key];
   var row='<div class="det" style="margin:0 0 10px"><p style="margin:0"><b>'+esc(p.label)+'</b></p><p class="mute" style="margin:2px 0 8px;font-size:13px">'+esc(p.desc)+'</p>';
   if(p.soon)row+='<p class="mute" style="font-size:12px">Folgt später</p>';
-  else if(st&&st.connected)row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'" style="color:var(--accent)">Verbunden ✓ — Trennen</button>';
+  else if(st&&st.connected){row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'" style="color:var(--accent)">Verbunden ✓ — Trennen</button>';row+=wearDataBlock(p.key)}
   else row+='<button class="cta" data-a="wearconnect" data-v="'+p.key+'">Verbinden</button>';
   return row+'</div>'}).join("")+'</div>';
  return subSheet("Wearables",b)}
+function fmtWearDur(sec){if(sec==null)return"";var h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);return h>0?(h+" Std "+m+" Min"):(m+" Min")}
+function fmtWearSport(sp){if(!sp)return"";var map={RUNNING:"Laufen",CYCLING:"Radfahren",STRENGTH_TRAINING:"Krafttraining",OTHER_OUTDOOR:"Training (draußen)",WALKING:"Gehen",SWIMMING:"Schwimmen"};return map[sp]||sp.toLowerCase().replace(/_/g," ")}
+function wearDataBlock(key){
+ var wd=s.wearData&&s.wearData[key],loading=s.wearLoading&&s.wearLoading[key];
+ var b='<button class="link" data-a="wearrefresh" data-v="'+key+'"'+(loading?' disabled aria-busy="true"':'')+' style="margin-top:6px">'+(loading?"Lädt…":"Trainingsdaten aktualisieren")+'</button>';
+ if(wd){
+  b+='<p class="mute" style="font-size:12px;margin:6px 0">Stand: '+esc(fmtTs(wd.fetchedAt))+'</p>';
+  if(wd.error)b+='<p class="mute" style="font-size:13px">'+esc(wd.error)+'</p>';
+  else if(wd.items&&wd.items.length)b+='<div class="list">'+wd.items.slice(0,10).map(function(it){
+    var parts=[];
+    if(it.sport)parts.push(fmtWearSport(it.sport));
+    if(it.durationSec!=null)parts.push(fmtWearDur(it.durationSec));
+    if(it.hrAvg!=null)parts.push("Ø "+it.hrAvg+" bpm"+(it.hrMax!=null?(" (max "+it.hrMax+")"):""));
+    if(it.calories!=null)parts.push(it.calories+" kcal");
+    return'<div class="det" style="margin:0 0 8px"><p style="margin:0">'+esc(fmtTs(it.date))+'</p><p class="mute" style="margin:2px 0 0;font-size:13px">'+esc(parts.join(" · "))+'</p></div>'}).join("")+'</div>';
+  else b+='<p class="mute" style="font-size:13px">Noch keine Trainingsdaten abgerufen.</p>';
+ }
+ return b}
 function settings(){var v=s.setView;
  if(v==="appearance")return settingsAppearance();
  if(v==="personal")return settingsPersonal();
@@ -3401,7 +3419,19 @@ function act(a,v){
  if(a==="crewback")s.crewView=null;
  if(a==="datadelete2"){var th=s.theme;s=JSON.parse(INIT_S_JSON);s.theme=th;toast("Alle Daten gelöscht.")}
  if(a==="wearconnect"){window.location.href="/.netlify/functions/oauth-start?provider="+encodeURIComponent(v)+"&deviceId="+encodeURIComponent(DEVICE_ID);return}
- if(a==="weardisconnect"){if(s.wearables)delete s.wearables[v];toast("Getrennt. Hinweis: Im Prototyp wird dabei nur die lokale Verbindung vergessen, nicht der Zugriff beim Anbieter selbst widerrufen.")}
+ if(a==="weardisconnect"){if(s.wearables)delete s.wearables[v];if(s.wearData)delete s.wearData[v];toast("Getrennt. Hinweis: Im Prototyp wird dabei nur die lokale Verbindung vergessen, nicht der Zugriff beim Anbieter selbst widerrufen.")}
+ if(a==="wearrefresh"){var wprov=v;s.wearLoading=s.wearLoading||{};s.wearLoading[wprov]=true;render();
+  fetch("/.netlify/functions/wearable-data?deviceId="+encodeURIComponent(DEVICE_ID)+"&provider="+encodeURIComponent(wprov)).then(function(r){
+   return r.json().then(function(j){return{ok:r.ok,body:j}})
+  }).then(function(res){
+   s.wearLoading[wprov]=false;s.wearData=s.wearData||{};
+   if(res.ok)s.wearData[wprov]={items:res.body.items||[],fetchedAt:Date.now(),error:null};
+   else s.wearData[wprov]={items:(s.wearData[wprov]&&s.wearData[wprov].items)||[],fetchedAt:Date.now(),error:(res.body&&res.body.error)||"Abruf fehlgeschlagen."};
+   render()
+  }).catch(function(){
+   s.wearLoading[wprov]=false;s.wearData=s.wearData||{};s.wearData[wprov]={items:(s.wearData[wprov]&&s.wearData[wprov].items)||[],fetchedAt:Date.now(),error:"Keine Verbindung zum Server."};render()
+  });
+  return}
  render();
 }
 document.getElementById("app").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||busy)return;var a=b.dataset.a,v=b.dataset.v,ap=document.getElementById("app");
