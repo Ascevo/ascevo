@@ -1,4 +1,4 @@
-var CACHE="ascevo-v136";
+var CACHE="ascevo-v137";
 var ASSETS=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon-64.png"];
 self.addEventListener("install",function(e){
  self.skipWaiting();
@@ -25,11 +25,11 @@ self.addEventListener("fetch",function(e){
   );
  }else{
   e.respondWith(
-   caches.match(e.request).then(function(cached){
-    return cached||fetch(e.request).then(function(res){
-     caches.open(CACHE).then(function(c){c.put(e.request,res.clone())});
-     return res
-    }).catch(function(){return cached})
+   fetch(e.request).then(function(res){
+    caches.open(CACHE).then(function(c){c.put(e.request,res.clone())});
+    return res
+   }).catch(function(){
+    return caches.match(e.request)
    })
   );
  }
