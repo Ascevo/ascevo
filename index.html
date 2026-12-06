@@ -754,7 +754,7 @@ function settingsWearables(){
   var st=s.wearables&&s.wearables[p.key];
   var row='<div class="det" style="margin:0 0 10px"><p style="margin:0"><b>'+esc(p.label)+'</b></p><p class="mute" style="margin:2px 0 8px;font-size:13px">'+esc(p.desc)+'</p>';
   if(p.soon)row+='<p class="mute" style="font-size:12px">Folgt später</p>';
-  else if(st&&st.connected){row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'" style="color:var(--accent)">Verbunden ✓ — Trennen</button>';row+=wearDataBlock(p.key)}
+  else if(st&&st.connected){var wdisc=s.wearDisconnecting&&s.wearDisconnecting[p.key];row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'"'+(wdisc?' disabled aria-busy="true"':'')+' style="color:var(--accent)">'+(wdisc?"Trenne…":"Verbunden ✓ — Trennen")+'</button>';row+=wearDataBlock(p.key)}
   else row+='<button class="cta" data-a="wearconnect" data-v="'+p.key+'">Verbinden</button>';
   return row+'</div>'}).join("")+'</div>';
  return subSheet("Wearables",b)}
@@ -3449,7 +3449,19 @@ function act(a,v){
  if(a==="crewback")s.crewView=null;
  if(a==="datadelete2"){var th=s.theme;s=JSON.parse(INIT_S_JSON);s.theme=th;toast("Alle Daten gelöscht.")}
  if(a==="wearconnect"){window.location.href="/.netlify/functions/oauth-start?provider="+encodeURIComponent(v)+"&deviceId="+encodeURIComponent(DEVICE_ID);return}
- if(a==="weardisconnect"){if(s.wearables)delete s.wearables[v];if(s.wearData)delete s.wearData[v];toast("Getrennt. Hinweis: Im Prototyp wird dabei nur die lokale Verbindung vergessen, nicht der Zugriff beim Anbieter selbst widerrufen.")}
+ if(a==="weardisconnect"){var wdprov=v;s.wearDisconnecting=s.wearDisconnecting||{};s.wearDisconnecting[wdprov]=true;render();
+  fetch("/.netlify/functions/wearable-disconnect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,provider:wdprov})}).then(function(r){
+   return r.json().then(function(j){return{ok:r.ok,body:j}})
+  }).then(function(res){
+   s.wearDisconnecting[wdprov]=false;if(s.wearables)delete s.wearables[wdprov];if(s.wearData)delete s.wearData[wdprov];
+   if(res.ok&&res.body&&res.body.revokedAtProvider)toast("Getrennt — Zugriff bei "+wearLabel(wdprov)+" wurde widerrufen.");
+   else toast("Getrennt (lokal). Hinweis: Der Zugriff bei "+wearLabel(wdprov)+" selbst konnte nicht automatisch widerrufen werden — bei Bedarf dort manuell trennen.");
+   render()
+  }).catch(function(){
+   s.wearDisconnecting[wdprov]=false;if(s.wearables)delete s.wearables[wdprov];if(s.wearData)delete s.wearData[wdprov];
+   toast("Getrennt (lokal). Hinweis: Keine Verbindung zum Server — der Zugriff bei "+wearLabel(wdprov)+" selbst konnte nicht widerrufen werden.");render()
+  });
+  return}
  if(a==="wearrefresh"){var wprov=v;s.wearLoading=s.wearLoading||{};s.wearLoading[wprov]=true;render();
   fetch("/.netlify/functions/wearable-data?deviceId="+encodeURIComponent(DEVICE_ID)+"&provider="+encodeURIComponent(wprov)).then(function(r){
    return r.json().then(function(j){return{ok:r.ok,body:j}})

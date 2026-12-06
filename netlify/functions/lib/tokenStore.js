@@ -26,6 +26,21 @@ async function setProviderTokens(deviceId, provider, tokens) {
   return current[provider];
 }
 
+// Loescht die gespeicherten Tokens eines Anbieters fuer ein Geraet wieder aus
+// dem Blobs-Store (Server-seitiger Teil der Trenn-Funktion - das Gegenstueck
+// zu setProviderTokens). Gibt die zuvor gespeicherten Tokens zurueck (oder
+// null, falls gar nichts gespeichert war), damit der Aufrufer sie noch fuer
+// einen Revoke-Aufruf beim Anbieter selbst nutzen kann, BEVOR sie geloescht werden.
+async function deleteProviderTokens(deviceId, provider) {
+  const current = await getDeviceTokens(deviceId);
+  const removed = current[provider] || null;
+  if (removed) {
+    delete current[provider];
+    await store().setJSON(deviceId, current);
+  }
+  return removed;
+}
+
 // Für den Webhook-Pfad: Anbieter liefern ihre eigene Nutzer-ID (z. B. whoopUserId),
 // nicht unsere deviceId. Dieser Index bildet anbieterspezifische IDs auf deviceId ab.
 function indexStore() {
@@ -40,4 +55,4 @@ async function findDeviceByProviderId(provider, providerUserId) {
   return indexStore().get(`${provider}:${providerUserId}`);
 }
 
-module.exports = { getDeviceTokens, setProviderTokens, mapProviderIdToDevice, findDeviceByProviderId };
+module.exports = { getDeviceTokens, setProviderTokens, deleteProviderTokens, mapProviderIdToDevice, findDeviceByProviderId };

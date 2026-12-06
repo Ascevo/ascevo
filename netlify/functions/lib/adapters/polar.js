@@ -102,6 +102,21 @@ async function refreshToken(currentRefreshToken) {
   return exchangeToken({ grant_type: "refresh_token", refresh_token: currentRefreshToken });
 }
 
+// Echter Server-seitiger Widerruf bei Polar selbst (nicht nur lokales Vergessen):
+// DELETE /v3/users/{user-id} deregistriert den Nutzer und widerruft laut Polars
+// eigener Doku (https://www.polar.com/accesslink-api/) dabei den Access-Token.
+// 204 = erfolgreich entfernt. 404 = war serverseitig ohnehin schon nicht (mehr)
+// registriert - fuer unsere Zwecke ebenfalls ein Erfolg (Ziel erreicht), kein Fehler.
+async function deregisterUser(accessToken, polarUserId) {
+  if (!polarUserId) return false; // keine Polar-Nutzer-ID bekannt - nichts zu widerrufen
+  const res = await fetch(`${API_BASE}/users/${polarUserId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (res.status === 204 || res.status === 404) return true;
+  throw new Error(`Polar-Widerruf fehlgeschlagen: ${res.status} ${await res.text()}`);
+}
+
 // Polar schickt Webhook-Events mit user_id (= polarUserId aus dem Token-Austausch,
 // NICHT unsere deviceId) - die Zuordnung zu deviceId laeuft ueber den Provider-Index
 // in tokenStore.js, genau wie bei WHOOP.
@@ -144,4 +159,4 @@ async function fetchData(accessToken, polarUserId) {
   return { exercises };
 }
 
-module.exports = { getAuthUrl, handleCallback, refreshToken, parseWebhook, fetchData };
+module.exports = { getAuthUrl, handleCallback, refreshToken, parseWebhook, fetchData, deregisterUser };

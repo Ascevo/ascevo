@@ -105,4 +105,10 @@ async function fetchData(accessToken) {
   return { recovery, cycles, sleep };
 }
 
+// Kein deregisterUser() hier (bewusst, wie schon bei fetchData() oben): WHOOP hat
+// einen eigenen Token-Widerruf-Endpunkt, aber ohne ein echtes WHOOP-Konto zum
+// Testen wuerde ich hier nur raten statt verlaesslich wissen, ob Pfad/Parameter
+// stimmen - lieber ehrlich nicht implementiert als stillschweigend falsch.
+// wearable-disconnect.js behandelt das als "kein Revoke beim Anbieter moeglich"
+// und loescht trotzdem die lokal/serverseitig gespeicherten Tokens.
 module.exports = { getAuthUrl, handleCallback, refreshToken, parseWebhook, fetchData };
