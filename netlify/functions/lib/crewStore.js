@@ -14,11 +14,12 @@
 // andersrum gilt). Alle drei Kategorien starten auf false (Opt-in, nichts
 // wird automatisch geteilt).
 //
-// WICHTIG - was das (noch) NICHT macht: Diese Ausbaustufe speichert nur die
-// Verbindung und die EINSTELLUNG, was freigegeben ist - noch KEINE echten
-// Trainingsdaten (Status, Bestwerte, Belastung) selbst. Das Zusammenstellen
-// und Abrufen der tatsaechlichen Daten ist bewusst ein eigener, spaeterer
-// Schritt, erst wenn die Freigabe-Steuerung selbst zuverlaessig funktioniert.
+// Zusaetzlich traegt jeder Datensatz optional ein "snapshot"-Feld - der
+// eigene, aktuelle Trainingsstand des Geraets (von diesem selbst per
+// pushSnapshot() geschickt): { name, status, bestwerte, belastung, updatedAt }.
+// Das Filtern nach Freigabe passiert erst beim LESEN (getPeerData), nie beim
+// Schreiben - ein Snapshot wird also ungefiltert gespeichert, aber nur
+// gefiltert an andere herausgegeben.
 
 const { getStore } = require("@netlify/blobs");
 
@@ -118,4 +119,38 @@ async function setShare(deviceId, peerDeviceId, share) {
   return { ok: true, peers: mine.peers };
 }
 
-module.exports = { getCrewRecord, getOrCreateCode, pair, unpair, setShare };
+// Speichert den eigenen, ungefilterten Trainingsstand. Wird bei jedem
+// Oeffnen des Crew-Tabs ueberschrieben (kein Verlauf, nur der aktuelle Stand) -
+// Filterung nach Freigabe passiert erst beim Abruf durch eine andere Person.
+async function pushSnapshot(deviceId, snapshot) {
+  const rec = await getCrewRecord(deviceId);
+  rec.snapshot = {
+    name: typeof snapshot.name === "string" ? snapshot.name.slice(0, 60) : "",
+    status: snapshot.status || null,
+    bestwerte: snapshot.bestwerte || null,
+    belastung: snapshot.belastung || null,
+    updatedAt: Date.now(),
+  };
+  await store().setJSON(deviceId, rec);
+  return { ok: true };
+}
+
+// Liefert, was "peerDeviceId" der Person "deviceId" zeigt - geprueft anhand
+// von PEER_DEVICE_ID'S EIGENEM Freigabe-Eintrag fuer deviceId (nicht
+// umgekehrt). Der Name ist nie gegated (ohne ihn ist eine Verbindung in der
+// Liste nicht benutzbar; beide Seiten kennen sich bereits durch den
+// Pairing-Code-Austausch).
+async function getPeerData(deviceId, peerDeviceId) {
+  const theirs = await getCrewRecord(peerDeviceId);
+  const entry = theirs.peers.find((p) => p.deviceId === deviceId);
+  if (!entry) return { ok: false, reason: "not_paired" };
+  const snap = theirs.snapshot || null;
+  const out = { ok: true, name: snap ? snap.name : "", updatedAt: snap ? snap.updatedAt : null };
+  const share = entry.share || {};
+  if (share.status) out.status = snap ? snap.status : null;
+  if (share.bestwerte) out.bestwerte = snap ? snap.bestwerte : null;
+  if (share.belastung) out.belastung = snap ? snap.belastung : null;
+  return out;
+}
+
+module.exports = { getCrewRecord, getOrCreateCode, pair, unpair, setShare, pushSnapshot, getPeerData };

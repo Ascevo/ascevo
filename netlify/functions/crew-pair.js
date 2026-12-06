@@ -1,16 +1,18 @@
 // POST /.netlify/functions/crew-pair
-// Body: { deviceId, action: "generate" | "pair" | "unpair" | "status" | "setShare", code?, peerDeviceId?, share? }
+// Body: { deviceId, action, code?, peerDeviceId?, share?, snapshot? }
+// actions: "generate" | "pair" | "unpair" | "status" | "setShare" | "pushSnapshot" | "peerData"
 //
 // Server-seitiger Teil des Crew-Ausbaus (technisches Fundament, siehe
 // Fortsetzungs-Code.txt, "PUNKT 4"): zwei echte Geraete koennen sich ueber
-// einen kurzen Code gegenseitig verbinden, und jede Seite steuert PRO
-// VERBINDUNG einzeln, welche Kategorien (Status, Bestwerte, Belastungsverlauf)
-// sie der anderen Person zeigt (action "setShare", alles startet auf false).
-// WICHTIG: Das steuert bisher nur die Freigabe-EINSTELLUNG. Das tatsaechliche
-// Zusammenstellen und Abrufen der echten Trainingsdaten anhand dieser
-// Einstellung ist bewusst ein eigener, spaeterer Schritt.
+// einen kurzen Code gegenseitig verbinden, jede Seite steuert PRO VERBINDUNG
+// einzeln, welche Kategorien (Status, Bestwerte, Belastungsverlauf) sie der
+// anderen Person zeigt (action "setShare", alles startet auf false), und
+// jedes Geraet kann seinen eigenen, aktuellen Trainingsstand hochladen
+// (action "pushSnapshot") bzw. den fuer es freigegebenen Ausschnitt einer
+// verbundenen Person abrufen (action "peerData" - die Filterung nach
+// Freigabe passiert serverseitig anhand DEREN Einstellung, nie clientseitig).
 
-const { getOrCreateCode, pair, unpair, getCrewRecord, setShare } = require("./lib/crewStore");
+const { getOrCreateCode, pair, unpair, getCrewRecord, setShare, pushSnapshot, getPeerData } = require("./lib/crewStore");
 
 function json(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
@@ -63,6 +65,18 @@ exports.handler = async (event) => {
     const res = await setShare(deviceId, peerDeviceId, share || {});
     if (!res.ok) return json(200, { ok: false, reason: res.reason });
     return json(200, { ok: true, peers: res.peers });
+  }
+
+  if (action === "pushSnapshot") {
+    const res = await pushSnapshot(deviceId, payload.snapshot || {});
+    return json(200, res);
+  }
+
+  if (action === "peerData") {
+    const { peerDeviceId } = payload;
+    if (!peerDeviceId) return json(400, { error: "peerDeviceId ist erforderlich" });
+    const res = await getPeerData(deviceId, peerDeviceId);
+    return json(200, res);
   }
 
   return json(400, { error: `Unbekannte action: ${action}` });

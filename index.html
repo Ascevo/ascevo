@@ -348,11 +348,11 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{}};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[]}}catch(e){}})();
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={}}}catch(e){}})();
 // Geraete-Kennzeichen fuer die Wearable-Anbindung: bewusst NICHT Teil von s/ascevo_state,
 // damit es ein "Alle Daten loeschen" ueberlebt (serverseitige Tokens haengen daran).
 var DEVICE_ID=(function(){try{var id=localStorage.getItem("ascevo_device_id");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("ascevo_device_id",id)}return id}catch(e){return ""}})();
@@ -3318,14 +3318,57 @@ function crewStatus(t){return t==="hart"?"Hart trainiert":t==="leicht"?"Leicht t
 function teamGoal(all){var perPerson=3,goal=perPerson*all.length,sum=all.reduce(function(a,p){return a+p.week},0);
  return{sum:sum,goal:goal,pct:Math.min(100,Math.round(sum/goal*100))}}
 function crewProfile(p){
- var best=p.isMe?(s.bestStreak||0):(p.best||0),unlocked=unlockedBadges(best),nxt=nextTier(best);
  var h='<button class="back" data-a="crewback" aria-label="Zurück">←</button>';
  h+='<h2>'+esc(p.name)+(p.isMe?' (du)':'')+'</h2>';
- h+='<p class="why">'+(p.sport?esc(p.sport)+' · ':'')+p.week+' Einheiten diese Woche · '+crewStatus(p.today)+'</p>';
- h+='<div class="det"><b>Abzeichen</b><div class="badgerow">'+(unlocked.length?unlocked.map(badgeChip).join(""):'<span class="small" style="opacity:.7">Noch keine Serie erreicht.</span>')+(nxt?badgeChipLocked(nxt):'')+'</div></div>';
- var pr=p.isMe?(s.pr&&s.pr.length?s.pr[s.pr.length-1]:null):p.pr,when=pr?(p.isMe?daysAgo(pr.date):pr.when):"";
- h+='<div class="det"><b>Letzter Bestwert</b>'+(pr?'<p class="prline">„'+esc(pr.text)+'“ · '+esc(when)+'</p>':'<p class="small" style="margin-top:6px;opacity:.7">Noch keinen eingetragen.</p>')+'</div>';
+ if(p.isReal&&!p.hasStatus){
+  h+='<p class="why">Diese Person hat ihren Status (noch) nicht mit dir geteilt.</p>';
+ }else{
+  h+='<p class="why">'+(p.sport?esc(p.sport)+' · ':'')+p.week+' Einheiten diese Woche · '+crewStatus(p.today)+'</p>';
+ }
+ if(!p.isReal||p.hasBestwerte){
+  var best=p.isMe?(s.bestStreak||0):(p.best||0),unlocked=unlockedBadges(best),nxt=nextTier(best);
+  h+='<div class="det"><b>Abzeichen</b><div class="badgerow">'+(unlocked.length?unlocked.map(badgeChip).join(""):'<span class="small" style="opacity:.7">Noch keine Serie erreicht.</span>')+(nxt?badgeChipLocked(nxt):'')+'</div></div>';
+  var pr=p.isMe?(s.pr&&s.pr.length?s.pr[s.pr.length-1]:null):p.pr,when=pr?(p.isMe?daysAgo(pr.date):pr.when):"";
+  h+='<div class="det"><b>Letzter Bestwert</b>'+(pr?'<p class="prline">„'+esc(pr.text)+'“ · '+esc(when)+'</p>':'<p class="small" style="margin-top:6px;opacity:.7">Noch keinen eingetragen.</p>')+'</div>';
+ }else{
+  h+='<div class="det"><b>Letzter Bestwert</b><p class="small" style="margin-top:6px;opacity:.7">Diese Person hat ihre Bestwerte (noch) nicht freigegeben.</p></div>';
+ }
+ if(p.isReal){
+  if(p.hasBelastung&&p.belastung&&p.belastung.days){
+   var hart=0,leicht=0,ruhe=0,pause=0,realMin=0;
+   p.belastung.days.forEach(function(d){if(d.type==="hart")hart++;else if(d.type==="leicht")leicht++;else if(d.type==="ruhe")ruhe++;else if(d.type==="pause")pause++;realMin+=d.realMin||0});
+   h+='<div class="det"><b>Belastung, 14 Tage</b><p class="small" style="margin-top:6px">'+hart+'x hart · '+leicht+'x leicht · '+ruhe+'x ruhe · '+pause+'x Pause'+(realMin?' · '+Math.round(realMin)+' Min. echte Trainingszeit laut Wearable':'')+'</p></div>';
+  }else{
+   h+='<div class="det"><b>Belastung, 14 Tage</b><p class="small" style="margin-top:6px;opacity:.7">Diese Person hat ihren Belastungsverlauf (noch) nicht freigegeben.</p></div>';
+  }
+ }
  return h;
+}
+function crewSnapshot(){
+ var meL=items(),meCore=meL.filter(function(i){return i.core}),meCd=meCore.filter(function(i){return s.done[key(i)]}).length;
+ var todayVal=todayOff()?"pause":(meCd>0?s.type:null);
+ var prLast=s.pr&&s.pr.length?s.pr[s.pr.length-1]:null;
+ var byDay=realMinutesByDay(),days=loadSeries(14).map(function(d){return{k:d.k,type:d.type,realMin:Math.round(byDay[d.k]||0)}});
+ return{
+  name:s.name||"Du",
+  status:{sport:s.sport||"",today:todayVal,week:myWeekCount()},
+  bestwerte:{best:s.bestStreak||0,pr:prLast?{text:prLast.text,date:prLast.date}:null},
+  belastung:{days:days}
+ }
+}
+function realPeerObj(deviceId){
+ var d=s.crewPeerData&&s.crewPeerData[deviceId];if(!d)return null;
+ // crewProfile() liest bei fremden Personen pr.when (nicht ein top-level p.when) -
+ // deshalb wird "when" hier direkt mit ins pr-Objekt gerechnet, genau wie bei den
+ // MOCKCREW-Eintraegen, statt wie bei isMe separat per daysAgo(pr.date) nachgeschlagen.
+ var pr=(d.bestwerte&&d.bestwerte.pr)?{text:d.bestwerte.pr.text,when:daysAgo(d.bestwerte.pr.date)}:null;
+ return{
+  name:d.name||"Verbindung",sport:d.status?d.status.sport:"",today:d.status?d.status.today:null,
+  week:d.status?d.status.week:0,best:d.bestwerte?d.bestwerte.best:0,
+  pr:pr,
+  isMe:false,isReal:true,deviceId:deviceId,
+  hasStatus:!!d.status,hasBestwerte:!!d.bestwerte,hasBelastung:!!d.belastung,belastung:d.belastung||null
+ }
 }
 function crewInviteView(){
  var h='<button class="back" data-a="crewinviteclose" aria-label="Zurück">←</button>';
@@ -3364,12 +3407,24 @@ function crew(){
  var meL=items(),meCore=meL.filter(function(i){return i.core}),meCd=meCore.filter(function(i){return s.done[key(i)]}).length;
  var me={name:s.name||"Du",sport:s.sport,today:todayOff()?"pause":(meCd>0?s.type:null),week:myWeekCount(),isMe:true,best:s.bestStreak||0};
  var all=MOCKCREW.concat([me]).sort(function(a,b){return b.week-a.week});
- if(s.crewView){var sel=all.filter(function(p){return p.name===s.crewView})[0];if(sel)return crewProfile(sel);s.crewView=null}
+ var realRows=(s.crewPeers||[]).map(function(p){return realPeerObj(p.deviceId)}).filter(Boolean);
+ if(s.crewView){
+  var sel;
+  if(s.crewView.indexOf("real:")===0){var rid=s.crewView.slice(5);sel=realRows.filter(function(p){return p.deviceId===rid})[0]}
+  else sel=all.filter(function(p){return p.name===s.crewView})[0];
+  if(sel)return crewProfile(sel);
+  s.crewView=null
+ }
  var tg=teamGoal(all);
  var h='<h2>Deine Crew</h2><p class="why">Zeigt nur, was trainiert wurde, nicht Gefühle oder Pausegründe. <b>Mock-Daten zum Testen, später echte Freunde.</b></p>';
- if(s.crewPeers&&s.crewPeers.length)h+='<p class="small">+ '+s.crewPeers.length+' echte Verbindung'+(s.crewPeers.length===1?"":"en")+' (noch ohne Datenaustausch).</p>';
  h+='<div class="teamgoal"><b>Wochenziel der Crew</b><br><span class="small">'+tg.sum+' von '+tg.goal+' Einheiten (angenommen: 3 pro Person)</span><div class="bar"><i style="width:'+tg.pct+'%"></i></div></div>';
  h+='<div class="list">'+all.map(function(p){return'<button class="item crewrow'+(p.isMe?' me':'')+'" data-a="crewopen" data-v="'+esc(p.name)+'"><span class="box crewav">'+esc((p.name||"?").trim().charAt(0).toUpperCase()||"?")+'</span><span class="lbl">'+esc(p.name)+(p.isMe?' (du)':'')+'<span class="tag">'+crewStatus(p.today)+(p.sport?' · '+esc(p.sport):'')+'</span></span><b class="crewweek">'+p.week+'<small>diese Woche</small></b></button>'}).join("")+'</div>';
+ if(realRows.length){
+  h+='<div class="list" style="margin-top:14px"><b style="display:block;margin:0 0 6px">Echte Verbindungen ('+realRows.length+')</b>'+realRows.map(function(p){
+   var tag=p.hasStatus?(crewStatus(p.today)+(p.sport?' · '+esc(p.sport):'')):"Noch nichts freigegeben";
+   return'<button class="item crewrow" data-a="crewopen" data-v="real:'+esc(p.deviceId)+'"><span class="box crewav">'+esc((p.name||"?").trim().charAt(0).toUpperCase()||"?")+'</span><span class="lbl">'+esc(p.name)+'<span class="tag">'+tag+'</span></span>'+(p.hasStatus?'<b class="crewweek">'+p.week+'<small>diese Woche</small></b>':'')+'</button>'
+  }).join("")+'</div>';
+ }
  h+='<button class="link" data-a="crewinvite" style="margin-top:14px">+ Crew-Mitglied einladen</button>';
  h+='<p class="hint">Einheiten diese Woche, sortiert. Kein Wettrennen. Tippe auf jemanden für Abzeichen und letzten Bestwert.</p>';
  return h;
@@ -3394,7 +3449,19 @@ function act(a,v){
  }else if(s.ready)s.onboard=false}
  if(a==="tab"){s.tab=v;s.crewView=null;
   if(v==="crew"&&DEVICE_ID){
-   fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"status"})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ok){s.crewCode=j.code||s.crewCode;s.crewPeers=j.peers||[];render()}}).catch(function(){})
+   fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"status"})}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(j&&j.ok){
+     s.crewCode=j.code||s.crewCode;s.crewPeers=j.peers||[];render();
+     if(s.crewPeers.length){
+      // Nur Daten an den Server schicken, wenn ueberhaupt mindestens eine Verbindung besteht -
+      // wer die Crew-Funktion nie nutzt, laedt auch nie Trainingsdaten hoch.
+      fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"pushSnapshot",snapshot:crewSnapshot()})}).catch(function(){});
+      s.crewPeers.forEach(function(p){
+       fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"peerData",peerDeviceId:p.deviceId})}).then(function(r){return r.ok?r.json():null}).then(function(j2){if(j2&&j2.ok){s.crewPeerData=s.crewPeerData||{};s.crewPeerData[p.deviceId]=j2;render()}}).catch(function(){})
+      })
+     }
+    }
+   }).catch(function(){})
   }
  }
  if(a==="notiftoggle")s.notifOpen=!s.notifOpen;
