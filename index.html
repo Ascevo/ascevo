@@ -260,12 +260,17 @@ nav{border-top-color:var(--line)}
 .ring{display:block;flex-shrink:0}
 .corner.hart{background:var(--corner)}
 .seg button[data-v="hart"][aria-pressed="true"]{background:var(--corner);border-color:var(--corner)}
-.modrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.modrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
 .modcard{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px}
 .modcard.soon{border-style:dashed;opacity:.72}
 .modcard b{display:block;font-size:11.5px;font-weight:600;margin-bottom:6px;color:var(--mute)}
 .modcard .modval{font-size:16px;font-weight:700;display:block;color:var(--ink)}
 .modcard .modsub{font-size:11.5px;color:var(--mute2);display:block;margin-top:2px}
+.modcard .modring{display:flex;align-items:center;gap:9px;margin-top:2px}
+.modcard .modring svg{flex-shrink:0}
+.modstrip{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px dashed var(--line);border-radius:12px;padding:9px 13px;margin:0 0 16px;font-size:11.5px}
+.modstrip b{color:var(--mute);font-weight:600}
+.modstrip span{color:var(--mute2)}
 .prflag{background:var(--corner-wash);border:1.5px solid var(--corner-line);border-left:4px solid var(--corner);border-radius:12px;padding:11px 13px;margin:0 0 14px;font-size:13.5px}
 .prflag b{color:var(--corner)}
 </style>
@@ -3146,15 +3151,24 @@ function lastTrainingSummary(){
 // v172: WHOOP liefert noch keine normalisierten Recovery/Schlaf-Daten, Ernaehrungspaket ist
 // Konzept). "Letztes Training" ist die einzige Kachel mit echten Werten, weil Polar-Workout-
 // Daten (Dauer/Puls/Kalorien) schon heute normalisiert vorliegen.
+// Woechentliches Ziel als Zahl - abgeleitet aus der im Onboarding gewaehlten
+// Trainingshaeufigkeit (s.freq), nicht frei erfunden. Obergrenze der jeweiligen
+// Spanne, weil der Ring sonst bei "5-6 Einheiten" schon bei 5 voll waere, obwohl
+// 6 das eigentliche Ziel der Auswahl war.
+function weekGoalTarget(){
+ var map={"1–2 Einheiten":2,"3–4 Einheiten":4,"5–6 Einheiten":6,"Täglich":7,"Zweimal täglich":7};
+ return map[s.freq]||4}
 function modRow(){
- var lt=lastTrainingSummary(),h='<p class="hint" style="margin:0 0 7px">Weitere Bereiche</p><div class="modrow">';
+ var lt=lastTrainingSummary(),wgt=weekGoalTarget(),wc=myWeekCount();
+ var h='<p class="hint" style="margin:0 0 7px">Weitere Bereiche</p><div class="modrow">';
+ h+='<div class="modcard"><b>Wochenziel</b><div class="modring">'+progressRing(wc,wgt)+'<div><span class="modval">'+wc+'/'+wgt+'</span><span class="modsub">Einheiten</span></div></div></div>';
  if(lt){
   var parts=[];if(lt.sport)parts.push(fmtWearSport(lt.sport));if(lt.durationSec!=null)parts.push(fmtWearDur(lt.durationSec));
   h+='<div class="modcard"><b>Letztes Training</b><span class="modval">'+(lt.hrAvg!=null?("Ø "+lt.hrAvg+" bpm"):esc(parts[0]||"Erfasst"))+'</span><span class="modsub">'+esc(parts.join(" · ")+(lt.calories!=null?' · '+lt.calories+' kcal':''))+'</span></div>'
  } else {
   h+='<div class="modcard soon"><b>Letztes Training</b><span class="modsub">Noch keine Wearable-Daten abgerufen</span></div>'
  }
- h+='<div class="modcard soon"><b>Ernährung</b><span class="modsub">Folgt später</span></div></div>';
+ h+='</div><div class="modstrip"><b>Ernährung</b><span>Folgt später</span></div>';
  return h}
 // Zeigt einen frisch eingetragenen Bestwert (heute/gestern) noch einmal sichtbar an - nicht
 // dauerhaft, damit die Heute-Seite nicht mit alten Bestwerten zugestellt wird.
