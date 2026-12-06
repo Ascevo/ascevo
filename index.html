@@ -348,11 +348,11 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{}};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={}}}catch(e){}})();
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[]}}catch(e){}})();
 // Geraete-Kennzeichen fuer die Wearable-Anbindung: bewusst NICHT Teil von s/ascevo_state,
 // damit es ein "Alle Daten loeschen" ueberlebt (serverseitige Tokens haengen daran).
 var DEVICE_ID=(function(){try{var id=localStorage.getItem("ascevo_device_id");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("ascevo_device_id",id)}return id}catch(e){return ""}})();
@@ -3327,13 +3327,36 @@ function crewProfile(p){
  h+='<div class="det"><b>Letzter Bestwert</b>'+(pr?'<p class="prline">„'+esc(pr.text)+'“ · '+esc(when)+'</p>':'<p class="small" style="margin-top:6px;opacity:.7">Noch keinen eingetragen.</p>')+'</div>';
  return h;
 }
+function crewInviteView(){
+ var h='<button class="back" data-a="crewinviteclose" aria-label="Zurück">←</button>';
+ h+='<h2>Crew-Mitglied einladen</h2>';
+ h+='<p class="why">Teile deinen Code mit einer echten Person. Sobald sie ihn bei sich eingibt, seid ihr verbunden.</p>';
+ h+='<div class="det"><b>Dein Code</b>';
+ if(s.crewBusy&&!s.crewCode)h+='<p class="small" style="margin-top:6px">Wird erzeugt…</p>';
+ else if(s.crewCode)h+='<p style="font-family:\'Barlow Condensed\',\'Arial Narrow\',sans-serif;font-size:32px;letter-spacing:.08em;margin-top:6px">'+esc(s.crewCode)+'</p><p class="small">Zeig oder schick diesen Code deiner Person.</p>';
+ else h+='<p class="small" style="margin-top:6px">Code konnte nicht geladen werden.</p>';
+ h+='</div>';
+ h+='<div class="det"><b>Hast du selbst einen Code bekommen?</b><label class="lab" style="margin-top:8px">Code eingeben<input class="inp" data-k="crewPairInput" type="text" maxlength="6" autocapitalize="characters" placeholder="z. B. AB3F9K" value="'+esc(s.crewPairInput||"")+'"></label>';
+ h+='<button class="cta" data-a="crewpairsubmit"'+(s.crewBusy?' disabled aria-busy="true"':'')+' style="margin-top:8px">'+(s.crewBusy?"Wird verbunden…":"Verbinden")+'</button>';
+ if(s.crewMsg)h+='<p class="small" style="margin-top:6px">'+esc(s.crewMsg)+'</p>';
+ h+='</div>';
+ if(s.crewPeers&&s.crewPeers.length){
+  h+='<div class="det"><b>Verbundene Geräte ('+s.crewPeers.length+')</b>';
+  h+=s.crewPeers.map(function(id){var busy=s.crewUnpairing&&s.crewUnpairing[id];return '<div class="crewrow" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="small">Verbunden — noch keine Daten synchronisiert</span><button class="link" data-a="crewunpair" data-v="'+esc(id)+'"'+(busy?' disabled aria-busy="true"':'')+'>'+(busy?"Trenne…":"Trennen")+'</button></div>'}).join("");
+  h+='</div>';
+ }
+ h+='<p class="hint">Technisches Fundament: Die Verbindung funktioniert schon. Welche Daten dabei sichtbar werden (Status, Bestwerte, Belastungsverlauf), folgt als nächster, eigener Schritt.</p>';
+ return h;
+}
 function crew(){
+ if(s.crewInviteOpen)return crewInviteView();
  var meL=items(),meCore=meL.filter(function(i){return i.core}),meCd=meCore.filter(function(i){return s.done[key(i)]}).length;
  var me={name:s.name||"Du",sport:s.sport,today:todayOff()?"pause":(meCd>0?s.type:null),week:myWeekCount(),isMe:true,best:s.bestStreak||0};
  var all=MOCKCREW.concat([me]).sort(function(a,b){return b.week-a.week});
  if(s.crewView){var sel=all.filter(function(p){return p.name===s.crewView})[0];if(sel)return crewProfile(sel);s.crewView=null}
  var tg=teamGoal(all);
  var h='<h2>Deine Crew</h2><p class="why">Zeigt nur, was trainiert wurde, nicht Gefühle oder Pausegründe. <b>Mock-Daten zum Testen, später echte Freunde.</b></p>';
+ if(s.crewPeers&&s.crewPeers.length)h+='<p class="small">+ '+s.crewPeers.length+' echte Verbindung'+(s.crewPeers.length===1?"":"en")+' (noch ohne Datenaustausch).</p>';
  h+='<div class="teamgoal"><b>Wochenziel der Crew</b><br><span class="small">'+tg.sum+' von '+tg.goal+' Einheiten (angenommen: 3 pro Person)</span><div class="bar"><i style="width:'+tg.pct+'%"></i></div></div>';
  h+='<div class="list">'+all.map(function(p){return'<button class="item crewrow'+(p.isMe?' me':'')+'" data-a="crewopen" data-v="'+esc(p.name)+'"><span class="box crewav">'+esc((p.name||"?").trim().charAt(0).toUpperCase()||"?")+'</span><span class="lbl">'+esc(p.name)+(p.isMe?' (du)':'')+'<span class="tag">'+crewStatus(p.today)+(p.sport?' · '+esc(p.sport):'')+'</span></span><b class="crewweek">'+p.week+'<small>diese Woche</small></b></button>'}).join("")+'</div>';
  h+='<button class="link" data-a="crewinvite" style="margin-top:14px">+ Crew-Mitglied einladen</button>';
@@ -3358,7 +3381,11 @@ function act(a,v){
   else if(prevK2==="sport2plan"&&s.sports2.length){s.step--;s.sport2PlanIdx=s.sports2.length-1;s.sport2plan=sport2PlanPrefill(s.sport2PlanIdx)}
   else{s.step--;if(STEPS[s.step].k==="sport"&&GS().length===1)s.step--}
  }else if(s.ready)s.onboard=false}
- if(a==="tab"){s.tab=v;s.crewView=null}
+ if(a==="tab"){s.tab=v;s.crewView=null;
+  if(v==="crew"&&DEVICE_ID){
+   fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"status"})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ok){s.crewCode=j.code||s.crewCode;s.crewPeers=j.peers||[];render()}}).catch(function(){})
+  }
+ }
  if(a==="notiftoggle")s.notifOpen=!s.notifOpen;
  if(a==="notifclose")s.notifOpen=false;
  if(a==="notifread")s.notifRead[v]=true;
@@ -3484,7 +3511,40 @@ function act(a,v){
  if(a==="datadelete"){s.delConfirm=true}
  if(a==="datadelcancel"){s.delConfirm=false}
  if(a==="widgetview"){s.tab="widget";s.setO=false;s.setView=null}
- if(a==="crewinvite"){toast("In der echten App: Einladungslink oder Code teilen.");return}
+ if(a==="crewinvite"){s.crewInviteOpen=true;s.crewMsg="";
+  if(!s.crewCode){s.crewBusy=true;render();
+   fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"generate"})}).then(function(r){
+    return r.json().then(function(j){return{ok:r.ok,body:j}})
+   }).then(function(res){
+    s.crewBusy=false;
+    if(res.ok&&res.body&&res.body.code){s.crewCode=res.body.code;s.crewPeers=res.body.peers||[]}
+    else s.crewMsg="Code konnte nicht erzeugt werden — später erneut versuchen.";
+    render()
+   }).catch(function(){s.crewBusy=false;s.crewMsg="Keine Verbindung zum Server.";render()});
+  }
+  return}
+ if(a==="crewinviteclose"){s.crewInviteOpen=false;s.crewPairInput="";s.crewMsg=""}
+ if(a==="crewpairsubmit"){var cwCode=(s.crewPairInput||"").trim().toUpperCase();
+  if(!cwCode){s.crewMsg="Bitte einen Code eingeben.";return}
+  s.crewBusy=true;s.crewMsg="";render();
+  fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"pair",code:cwCode})}).then(function(r){
+   return r.json().then(function(j){return{ok:r.ok,body:j}})
+  }).then(function(res){
+   s.crewBusy=false;
+   if(res.ok&&res.body&&res.body.ok){s.crewPeers=res.body.peers||s.crewPeers||[];s.crewPairInput="";toast("Verbunden. Daten-Austausch folgt als nächster Schritt.")}
+   else if(res.ok&&res.body&&res.body.reason==="code_not_found")s.crewMsg="Diesen Code gibt es nicht. Bitte prüfen.";
+   else if(res.ok&&res.body&&res.body.reason==="self")s.crewMsg="Das ist dein eigener Code.";
+   else s.crewMsg="Verbinden fehlgeschlagen — später erneut versuchen.";
+   render()
+  }).catch(function(){s.crewBusy=false;s.crewMsg="Keine Verbindung zum Server.";render()});
+  return}
+ if(a==="crewunpair"){var cwPeer=v;s.crewUnpairing=s.crewUnpairing||{};s.crewUnpairing[cwPeer]=true;render();
+  fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"unpair",peerDeviceId:cwPeer})}).then(function(r){
+   return r.json().then(function(j){return{ok:r.ok,body:j}})
+  }).then(function(res){
+   s.crewUnpairing[cwPeer]=false;s.crewPeers=(res.ok&&res.body&&res.body.peers)||(s.crewPeers||[]).filter(function(id){return id!==cwPeer});toast("Verbindung getrennt.");render()
+  }).catch(function(){s.crewUnpairing[cwPeer]=false;toast("Keine Verbindung zum Server — bitte später erneut versuchen.");render()});
+  return}
  if(a==="crewopen")s.crewView=v;
  if(a==="crewback")s.crewView=null;
  if(a==="datadelete2"){var th=s.theme;s=JSON.parse(INIT_S_JSON);s.theme=th;toast("Alle Daten gelöscht.")}
