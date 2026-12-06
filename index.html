@@ -234,6 +234,7 @@ nav{border-top-color:var(--line)}
 .loadcard .lk.leicht{background:var(--ink);opacity:.5}
 .loadcard .lk.ruhe{background:var(--line)}
 .loadcard .lk.pause{border:1.3px dashed var(--mute);background:none}
+.loadcard .lk.wear{background:none;border-top:2px solid var(--ink);height:0;margin-top:4px}
 .crewrow{justify-content:space-between}
 .crewav{background:var(--mute);color:var(--bg);font-weight:700;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:16px}
 .crewrow.me .crewav{background:var(--ink)}
@@ -3044,6 +3045,34 @@ function badgeChipLocked(n){return'<span class="sbadge locked">'+badgeIcon(n,tru
 function daysAgo(dkey){var p=dkey.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]),now=new Date();now.setHours(0,0,0,0);
  var diff=Math.round((now-d)/86400000);
  if(diff<=0)return"heute";if(diff===1)return"gestern";return"vor "+diff+" Tagen"}
+// Alleinstellungsmerkmal "Geplante vs. tatsaechliche Belastung" (06.12.): Polar liefert
+// keinen Erholungswert, aber echte Trainingsdauer je Einheit - das nutzen wir, statt eine
+// Erholungs-Kennzahl vorzutaeuschen, die wir mit den vorhandenen Daten gar nicht haben.
+// wearItemDayKey() nutzt bewusst dk()-Format (nicht isoToday()), weil s.hist/loadSeries()
+// ebenfalls dk() verwenden - sonst wuerden Tage nie zusammenpassen (siehe Projektstand:
+// zwei unterschiedliche Datums-Schluessel-Formate im Code).
+function wearItemDayKey(it){if(!it||it.date==null)return null;var d=new Date(it.date);if(isNaN(d.getTime()))return null;return dk(d)}
+function realMinutesByDay(){var map={};
+ WEAR_PROVIDERS.forEach(function(p){var wd=s.wearData&&s.wearData[p.key];if(!wd||!wd.items)return;
+  wd.items.forEach(function(it){var k=wearItemDayKey(it);if(!k||it.durationSec==null)return;map[k]=(map[k]||0)+it.durationSec/60})});
+ return map}
+// Vergleicht die letzten 3 Tage echter Wearable-Minuten mit dem eigenen Schnitt der 11 Tage
+// davor (auf 3 Tage umgerechnet) - bewusst KEIN erfundener Schwellenwert ("60 Min = hart"),
+// sondern ein Vergleich mit der eigenen Historie. Erst ab einer echten Basis (baseline>0)
+// ueberhaupt eine Einschaetzung - sonst wuerde ein einzelner frisch verbundener Tag sofort
+// faelschlich als "viel mehr als sonst" erscheinen.
+function wearLoadInsight(){
+ var byDay=realMinutesByDay();
+ if(!Object.keys(byDay).length)return null;
+ var vals=[],d=new Date();d.setHours(0,0,0,0);
+ for(var i=0;i<14;i++){var dt=new Date(d);dt.setDate(dt.getDate()-i);vals.push(byDay[dk(dt)]||0)}
+ var recent=vals.slice(0,3).reduce(function(a,b){return a+b},0);
+ var baseline=vals.slice(3,14).reduce(function(a,b){return a+b},0)/11*3;
+ if(baseline<=0)return null;
+ var ratio=recent/baseline;
+ if(ratio>=1.4)return{kind:"high",recent:Math.round(recent),baseline:Math.round(baseline)};
+ if(ratio<=0.5)return{kind:"low",recent:Math.round(recent),baseline:Math.round(baseline)};
+ return null}
 function loadSeries(days){var out=[],d=new Date();d.setHours(0,0,0,0);
  for(var i=days-1;i>=0;i--){var dt=new Date(d);dt.setDate(dt.getDate()-i);var k=dk(dt);
   var rec=s.hist[k],off=s.off[k],fe=s.feel[k];
@@ -3062,12 +3091,23 @@ function belastungChart(){var days=14,D=loadSeries(days),w=300,h=84,bw=w/days,ma
  var line="";
  if(pts.length){var dpath=pts.map(function(p,i){return(i?"L ":"M ")+p.x.toFixed(1)+" "+p.y.toFixed(1)}).join(" ");
   line='<path d="'+dpath+'" style="fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:2,2;opacity:.55"/>'+pts.map(function(p){return'<circle cx="'+p.x+'" cy="'+p.y+'" r="2" style="fill:var(--ink);opacity:.6"/>'}).join("")}
- return'<svg viewBox="0 0 '+w+' '+h+'" class="loadsvg" role="img" aria-label="Belastung der letzten 14 Tage">'+bars+line+'</svg>'}
+ // Echte Wearable-Minuten als duenner Querstrich ueber dem geplanten Balken - 90 Min ist nur
+ // ein Skalierungs-Massstab fuers Diagramm, keine behauptete "richtige" Belastungsgrenze.
+ var realByDay=realMinutesByDay();
+ var marks=D.map(function(d,i){var mins=realByDay[d.k];if(!mins)return"";
+  var x=i*bw+bw*0.2,bw2=bw*0.6,mh=Math.min(mins/90,1)*maxH;
+  return'<rect x="'+x+'" y="'+(baseY-mh-2)+'" width="'+bw2+'" height="2" rx="1" style="fill:var(--ink)"/>'
+ }).join("");
+ return'<svg viewBox="0 0 '+w+' '+h+'" class="loadsvg" role="img" aria-label="Belastung der letzten 14 Tage">'+bars+line+marks+'</svg>'}
 function loadCard(){var hasAny=Object.keys(s.hist).length||Object.keys(s.off).length||Object.keys(s.feel).length;
+ var hasWear=Object.keys(realMinutesByDay()).length>0;
  var h='<div class="det loadcard"><b>Belastung, 14 Tage</b>';
  h+=belastungChart();
- h+='<div class="leg"><span><i class="lk hart"></i>Hart</span><span><i class="lk leicht"></i>Leicht</span><span><i class="lk ruhe"></i>Ruhe</span><span><i class="lk pause"></i>Pause</span></div>';
+ h+='<div class="leg"><span><i class="lk hart"></i>Hart</span><span><i class="lk leicht"></i>Leicht</span><span><i class="lk ruhe"></i>Ruhe</span><span><i class="lk pause"></i>Pause</span>'+(hasWear?'<span><i class="lk wear"></i>Wearable (echt)</span>':'')+'</div>';
  h+=hasAny?'<p class="small" style="margin-top:6px">Gepunktete Linie: Gefühl am Morgen, wo erfasst.</p>':'<p class="small" style="margin-top:6px">Noch keine Historie. Die Kurve füllt sich von heute an.</p>';
+ var insight=wearLoadInsight();
+ if(insight){var cmpWord=insight.kind==="high"?"mehr":"weniger";
+  h+='<p class="small" style="margin-top:4px">Die letzten 3 Tage: rund '+insight.recent+' Min. laut Wearable - spürbar '+cmpWord+' als dein Schnitt sonst (ca. '+insight.baseline+' Min. je 3 Tage).'+(insight.kind==="high"?" Heute evtl. bewusst leicht halten.":"")+'</p>'}
  return h+'</div>'}
 function render(){
  if(s.onboard)document.documentElement.setAttribute("data-theme","dark");else if(s.theme==="light")document.documentElement.setAttribute("data-theme","light");else if(s.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
