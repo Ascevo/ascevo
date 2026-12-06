@@ -754,11 +754,11 @@ function settingsWearables(){
   var st=s.wearables&&s.wearables[p.key];
   var row='<div class="det" style="margin:0 0 10px"><p style="margin:0"><b>'+esc(p.label)+'</b></p><p class="mute" style="margin:2px 0 8px;font-size:13px">'+esc(p.desc)+'</p>';
   if(p.soon)row+='<p class="mute" style="font-size:12px">Folgt später</p>';
-  else if(st&&st.connected){var wdisc=s.wearDisconnecting&&s.wearDisconnecting[p.key];row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'"'+(wdisc?' disabled aria-busy="true"':'')+' style="color:var(--accent)">'+(wdisc?"Trenne…":"Verbunden ✓ — Trennen")+'</button>';row+=wearDataBlock(p.key)}
+  else if(st&&st.connected){var wdisc=s.wearDisconnecting&&s.wearDisconnecting[p.key];row+='<button class="link" data-a="weardisconnect" data-v="'+p.key+'"'+(wdisc?' disabled aria-busy="true"':'')+' style="color:var(--accent);display:block;margin:0 0 2px">'+(wdisc?"Trenne…":"Verbunden ✓ — Trennen")+'</button>';row+=wearDataBlock(p.key)}
   else row+='<button class="cta" data-a="wearconnect" data-v="'+p.key+'">Verbinden</button>';
   return row+'</div>'}).join("")+'</div>';
  return subSheet("Wearables",b)}
-function fmtWearDur(sec){if(sec==null)return"";var h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);return h>0?(h+" Std "+m+" Min"):(m+" Min")}
+function fmtWearDur(sec){if(sec==null)return"";var h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);return h>0?(m>0?(h+" Std "+m+" Min"):(h+" Std")):(m+" Min")}
 function fmtWearSport(sp){if(!sp)return"";var map={RUNNING:"Laufen",CYCLING:"Radfahren",STRENGTH_TRAINING:"Krafttraining",OTHER_OUTDOOR:"Training (draußen)",WALKING:"Gehen",SWIMMING:"Schwimmen"};return map[sp]||sp.toLowerCase().replace(/_/g," ")}
 function wearDataBlock(key){
  var wd=s.wearData&&s.wearData[key],loading=s.wearLoading&&s.wearLoading[key];

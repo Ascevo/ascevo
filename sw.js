@@ -1,4 +1,4 @@
-var CACHE="ascevo-v166";
+var CACHE="ascevo-v167";
 var ASSETS=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon-64.png"];
 self.addEventListener("install",function(e){
  self.skipWaiting();
