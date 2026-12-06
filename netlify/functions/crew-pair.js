@@ -1,15 +1,16 @@
 // POST /.netlify/functions/crew-pair
-// Body: { deviceId, action: "generate" | "pair" | "unpair" | "status", code?, peerDeviceId? }
+// Body: { deviceId, action: "generate" | "pair" | "unpair" | "status" | "setShare", code?, peerDeviceId?, share? }
 //
 // Server-seitiger Teil des Crew-Ausbaus (technisches Fundament, siehe
 // Fortsetzungs-Code.txt, "PUNKT 4"): zwei echte Geraete koennen sich ueber
-// einen kurzen Code gegenseitig verbinden. Diese erste Stufe tauscht nur die
-// Verbindung selbst aus - KEINE Trainingsdaten. Welche Daten (Status,
-// Bestwerte, Belastungsverlauf) ueber eine bestehende Verbindung sichtbar
-// werden, ist bewusst ein eigener, spaeterer Schritt (Datenschutz-relevant,
-// nicht nebenbei mitgebaut).
+// einen kurzen Code gegenseitig verbinden, und jede Seite steuert PRO
+// VERBINDUNG einzeln, welche Kategorien (Status, Bestwerte, Belastungsverlauf)
+// sie der anderen Person zeigt (action "setShare", alles startet auf false).
+// WICHTIG: Das steuert bisher nur die Freigabe-EINSTELLUNG. Das tatsaechliche
+// Zusammenstellen und Abrufen der echten Trainingsdaten anhand dieser
+// Einstellung ist bewusst ein eigener, spaeterer Schritt.
 
-const { getOrCreateCode, pair, unpair, getCrewRecord } = require("./lib/crewStore");
+const { getOrCreateCode, pair, unpair, getCrewRecord, setShare } = require("./lib/crewStore");
 
 function json(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
@@ -53,6 +54,14 @@ exports.handler = async (event) => {
     const { peerDeviceId } = payload;
     if (!peerDeviceId) return json(400, { error: "peerDeviceId ist erforderlich" });
     const res = await unpair(deviceId, peerDeviceId);
+    return json(200, { ok: true, peers: res.peers });
+  }
+
+  if (action === "setShare") {
+    const { peerDeviceId, share } = payload;
+    if (!peerDeviceId) return json(400, { error: "peerDeviceId ist erforderlich" });
+    const res = await setShare(deviceId, peerDeviceId, share || {});
+    if (!res.ok) return json(200, { ok: false, reason: res.reason });
     return json(200, { ok: true, peers: res.peers });
   }
 

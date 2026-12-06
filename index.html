@@ -3342,10 +3342,21 @@ function crewInviteView(){
  h+='</div>';
  if(s.crewPeers&&s.crewPeers.length){
   h+='<div class="det"><b>Verbundene Geräte ('+s.crewPeers.length+')</b>';
-  h+=s.crewPeers.map(function(id){var busy=s.crewUnpairing&&s.crewUnpairing[id];return '<div class="crewrow" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="small">Verbunden — noch keine Daten synchronisiert</span><button class="link" data-a="crewunpair" data-v="'+esc(id)+'"'+(busy?' disabled aria-busy="true"':'')+'>'+(busy?"Trenne…":"Trennen")+'</button></div>'}).join("");
+  h+=s.crewPeers.map(function(p){
+   var busy=s.crewUnpairing&&s.crewUnpairing[p.deviceId];
+   var sh=p.share||{status:false,bestwerte:false,belastung:false};
+   var row='<div class="crewrow" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">';
+   row+='<div style="display:flex;justify-content:space-between;align-items:center"><span class="small">Verbunden</span><button class="link" data-a="crewunpair" data-v="'+esc(p.deviceId)+'"'+(busy?' disabled aria-busy="true"':'')+'>'+(busy?"Trenne…":"Trennen")+'</button></div>';
+   row+='<p class="small" style="margin:6px 0 4px">Was diese Person von dir sieht:</p>';
+   row+=[["status","Status"],["bestwerte","Bestwerte"],["belastung","Belastungsverlauf"]].map(function(c){
+    return '<button data-a="crewsetshare" data-v="'+esc(p.deviceId)+'|'+c[0]+'" aria-pressed="'+(!!sh[c[0]])+'" style="display:block;margin:0 0 4px">'+c[1]+": "+(sh[c[0]]?"An":"Aus")+'</button>';
+   }).join("");
+   row+='</div>';
+   return row;
+  }).join("");
   h+='</div>';
  }
- h+='<p class="hint">Technisches Fundament: Die Verbindung funktioniert schon. Welche Daten dabei sichtbar werden (Status, Bestwerte, Belastungsverlauf), folgt als nächster, eigener Schritt.</p>';
+ h+='<p class="hint">Technisches Fundament: Verbindung und Freigabe-Einstellung pro Person funktionieren schon, alles startet auf "Aus". Das Zusammenstellen und tatsächliche Anzeigen der freigegebenen Daten selbst folgt als nächster, eigener Schritt.</p>';
  return h;
 }
 function crew(){
@@ -3542,8 +3553,21 @@ function act(a,v){
   fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"unpair",peerDeviceId:cwPeer})}).then(function(r){
    return r.json().then(function(j){return{ok:r.ok,body:j}})
   }).then(function(res){
-   s.crewUnpairing[cwPeer]=false;s.crewPeers=(res.ok&&res.body&&res.body.peers)||(s.crewPeers||[]).filter(function(id){return id!==cwPeer});toast("Verbindung getrennt.");render()
+   s.crewUnpairing[cwPeer]=false;s.crewPeers=(res.ok&&res.body&&res.body.peers)||(s.crewPeers||[]).filter(function(p){return p.deviceId!==cwPeer});toast("Verbindung getrennt.");render()
   }).catch(function(){s.crewUnpairing[cwPeer]=false;toast("Keine Verbindung zum Server — bitte später erneut versuchen.");render()});
+  return}
+ if(a==="crewsetshare"){var csParts=(v||"").split("|"),csPeer=csParts[0],csCat=csParts[1];
+  var csEntry=(s.crewPeers||[]).filter(function(p){return p.deviceId===csPeer})[0];
+  if(!csEntry)return;
+  csEntry.share=csEntry.share||{status:false,bestwerte:false,belastung:false};
+  csEntry.share[csCat]=!csEntry.share[csCat];
+  var csShareSnapshot={status:!!csEntry.share.status,bestwerte:!!csEntry.share.bestwerte,belastung:!!csEntry.share.belastung};
+  render();
+  fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"setShare",peerDeviceId:csPeer,share:csShareSnapshot})}).then(function(r){
+   return r.json().then(function(j){return{ok:r.ok,body:j}})
+  }).then(function(res){
+   if(!(res.ok&&res.body&&res.body.ok)){csEntry.share[csCat]=!csEntry.share[csCat];toast("Konnte nicht gespeichert werden — bitte erneut versuchen.");render()}
+  }).catch(function(){csEntry.share[csCat]=!csEntry.share[csCat];toast("Keine Verbindung zum Server — Änderung nicht gespeichert.");render()});
   return}
  if(a==="crewopen")s.crewView=v;
  if(a==="crewback")s.crewView=null;
