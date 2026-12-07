@@ -3290,11 +3290,9 @@ function heute(){
   h+='<p class="why">'+txt+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
  }
  h+=r?pauseUI(r):'<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:12px 0 0" data-a="offt">Ich konnte nicht trainieren</button>';
- h+=cornerSlot();h+=stufeCard2();h+=eventInfo();
- h+=modRow();
- h+=loadCard();
  h+=prFlagRecent();
- h+='<p class="hint">Maximal 6 Punkte'+(twice?' pro Einheit':'')+'. Hake „'+"Einheit"+'“ ab und schau, was Atlas danach vorschlägt.</p>';
+ h+='<button class="link" data-a="heutemore" style="margin-top:8px;display:block">'+(s.heuteMore?'Weniger anzeigen':'Mehr anzeigen')+'</button>';
+ if(s.heuteMore){h+=cornerSlot();h+=stufeCard2();h+=eventInfo();h+=modRow();h+=loadCard()}
  h+='<button class="link" data-a="feelchg" style="margin-top:12px">'+(f!==undefined?'Gefühl heute ändern ('+FE[f][0]+' '+FE[f][1]+')':'Wie fühlst du dich heute?')+'</button>';
  h+='<button class="link" data-a="prtoggle" style="margin-top:4px;display:block">'+(s.prOpen?'Abbrechen':'Bestwert erreicht?')+'</button>';
  if(s.prOpen)h+='<div class="det" style="margin:10px 0 0"><label class="lab">Was genau war dein Bestwert?<textarea class="inp" data-k="prText" rows="2" maxlength="120" placeholder="z. B. 60kg Bankdrücken x8">'+esc(s.prText)+'</textarea></label><button class="cta" data-a="prsave">Eintragen</button><p class="small" style="margin-top:6px">Sichtbar für deine Crew, kein Zahlenvergleich - nur damit sie sich mit dir freuen können.</p></div>';
@@ -3602,6 +3600,7 @@ function act(a,v){
  if(a==="mgo"){if(v==="leicht"||v==="ruhe")s.type=v;s.mstep=0;s.mforce=false}
  if(a==="feelchg"){s.mstep=0;s.mforce=true}
  if(a==="prtoggle"){s.prOpen=!s.prOpen;s.prText=""}
+ if(a==="heutemore")s.heuteMore=!s.heuteMore;
  if(a==="prsave"){var ptxt=(s.prText||"").trim();if(!ptxt){toast("Schreib kurz, was dein Bestwert war.");return}s.pr.push({date:dk(new Date()),text:ptxt});if(s.pr.length>20)s.pr.shift();s.prOpen=false;s.prText="";toast(starGlyph()+"Bestwert eingetragen. Stark!");return}
  if(a==="mtest"){var tk=dk(new Date());delete s.feel[tk];delete s.skip[tk];var pre3=tk+"_";Object.keys(s.done).forEach(function(k){if(k.indexOf(pre3)===0&&/_s\d/.test(k))delete s.done[k]});s.mstep=0;s.setO=false;if(!inWin(nowH()))s.simH=String(+s.winFrom)}
  if(a==="offt"){s.off[dk(new Date())]="Pause";toast("Pause eingetragen. Dein Streak läuft weiter.");return}
