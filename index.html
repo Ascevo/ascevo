@@ -239,6 +239,12 @@ nav{border-top-color:var(--line)}
 @keyframes fp4{0%{transform:translate(-50%,-50%) rotate(0);opacity:0}20%{opacity:1}40%{transform:translate(-50%,-50%) rotate(-12deg)}60%{transform:translate(-50%,-50%) rotate(12deg)}80%{transform:translate(-50%,-50%) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-50%) rotate(0);opacity:0}}
 .f0{animation:fp0 1.3s ease both}.f1{animation:fp1 1.3s ease both}.f2{animation:fp2 1.6s ease-in-out both}.f3{animation:fp3 1.8s ease-out both}.f4{animation:fp4 1.8s ease-in-out both}
 .cd{position:relative}.cd em{position:absolute;top:2px;right:3px;font-size:11px;font-style:normal;line-height:1}.cd.hasev{box-shadow:inset 0 -4px 0 var(--ink)}
+/* Kalender-Redesign (v193): Fester-Termin-Punkt (oben links, gleiche Bildsprache wie wkDayDot im
+   Wochenplan) + Mehrfach-Einheiten-Zaehler (unten rechts) - beide klein und nur sichtbar, wenn
+   zutreffend, damit die Tagesfelder nicht ueberladen wirken (Vorgabe aus dem Auftrag). */
+.cd .fx{position:absolute;top:2px;left:3px;font-size:9px;line-height:1;color:var(--accent2)}
+.cd.t-hart .fx{color:var(--on-accent)}
+.cd .cnt{position:absolute;bottom:2px;right:3px;font-size:9px;line-height:1;opacity:.75}
 @media (prefers-reduced-motion:reduce){.feelpop{display:none}}
 .mor{display:flex;align-items:center;justify-content:center}.morin{width:100%;max-width:480px;text-align:center}.mor h1{font-size:44px;margin:6px 0 20px}
 .mlist{display:grid;gap:8px;margin-bottom:14px}.mlist button{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);font-size:19px;font-weight:600;text-align:left;color:var(--ink)}.mlist span{font-size:30px;line-height:1}
@@ -484,7 +490,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
@@ -3082,6 +3088,118 @@ function weekLoadStats(TW,wv){
   if(t==="hart"||t==="leicht"){var dt=wdate(wv,i);if(dt<=today){trainDaysSoFar++;if(dayFullyDone(dt))doneDays++}}
  }
  return{hart:hart,leicht:leicht,ruhe:ruhe,doneDays:doneDays,trainDaysSoFar:trainDaysSoFar}}
+// KALENDER-REDESIGN (v193): ab hier Hilfsfunktionen fuer die neue Kalenderansicht + die
+// gemeinsame "Verschieben"-Faehigkeit (Wochenplan UND Kalender nutzen dieselbe Logik, mit dem
+// Nutzer so abgestimmt statt zwei getrennte Implementierungen zu bauen).
+// weekAt(dt) benennt nur das bisher schon ueberall inline verwendete Muster
+// "(s.ovr[kd(dt)]||s.week)" - war noetig, weil der Kalender beliebige Monate zeigt und wkOf(s.wv)
+// (nur wv 0 oder 1, relativ zu HEUTE) dafuer nicht generell genug ist.
+function weekAt(dt){return s.ovr[kd(dt)]||s.week}
+// Vereinfachte Drei-harte-Tage-Pruefung FUER EINE HYPOTHETISCHE Verschiebung: liest den
+// bestehenden Zustand (weekFor/dayType/s.off) in einem 7-Tage-Fenster um den Zieltag, simuliert
+// darin nur, dass der Zieltag durch die verschobene Einheit zu "hart" wird (falls sie hart ist -
+// kann den Zieltag nur "haerter" machen, nie weicher). Bewusst nicht die komplette bestehende
+// Drei-harte-Tage-Logik aus woche() umgebaut, sondern dieselbe Grundidee (TW.concat(TW)-Lauflaenge)
+// auf ein beliebiges Datum statt auf wv 0/1 angewendet - informativ, nicht blockierend (gleiches
+// Prinzip wie der bestehende Drei-harte-Tage-Hinweis in woche(), nur hier vor der Bestaetigung).
+function moveOverloadWarn(targetDt,movedHart){
+ var run=0,max=0,tk=dk(targetDt);
+ for(var i=-3;i<=3;i++){
+  var dt=new Date(targetDt);dt.setDate(dt.getDate()+i);
+  var ty;
+  if(s.off[dk(dt)])ty="pause";
+  else{ty=dayType(weekAt(dt)[(dt.getDay()+6)%7]);if(movedHart&&dk(dt)===tk)ty="hart"}
+  run=ty==="hart"?run+1:0;max=Math.max(max,run)
+ }
+ return max>=3}
+// Verschiebt eine einzelne geplante Einheit von einem Tag auf einen anderen. KEINE automatische
+// Override-Erzeugung: existiert fuer die betroffene Woche noch kein s.ovr-Eintrag, wirkt sich die
+// Verschiebung auf die VORLAGE aus (s.week) - exakt dieselbe "Jede Woche so, bis Nutzer 'Nur diese
+// Woche anders planen' waehlt"-Regel, die fuer Hart/Leicht/Fester-Termin-Umschalter schon gilt,
+// jetzt auch fuer Verschieben angewendet statt einer neuen Sonderregel. Feste Termine werden nie
+// verschoben (bestehendes Versprechen im Hinweistext unten in woche()).
+function moveSession(fromDt,idx,toDt){
+ var fw=weekAt(fromDt),fd=fw[(fromDt.getDay()+6)%7];
+ if(idx<0||idx>=fd.ss.length||fd.ss[idx].fix)return false;
+ var item=fd.ss.splice(idx,1)[0];
+ var tw=weekAt(toDt),td2=tw[(toDt.getDay()+6)%7];
+ td2.ss.push(item);
+ initTypes();
+ return true}
+// Status-Text fuer eine Kalender-Tageszelle/-Detailansicht: nutzt dieselbe Grundlage wie
+// dayStatusLbl() im Wochenplan (Erledigt/Teilweise/Offen aus s.hist) - "Offen" wird im Kalender
+// nur bei einem ECHT VERGANGENEN Tag zu "Ausgefallen" umbenannt (heute ist der Tag noch nicht
+// vorbei, da bleibt es "Offen"). Keine neue Erledigt-Definition, nur ein anderer Name.
+function calDayStatus(dt,isRuhe){
+ if(isRuhe)return null;
+ var lbl=dayStatusLbl(dt,false,false);
+ // Ein VERGANGENER Trainingstag ganz ohne s.hist-Eintrag (App an dem Tag nie geoeffnet) ist
+ // fachlich dasselbe wie "Offen" (keine erledigte Einheit) - beides wird im Kalender zu
+ // "Ausgefallen", damit ein nie aufgerufener Tag nicht faelschlich wie ein noch offener,
+ // kuenftiger Tag aussieht.
+ if(dt<todayMid()&&lbl!=="Erledigt"&&lbl!=="Teilweise")return"Ausgefallen";
+ return lbl}
+// Dieselbe Umbenennung, nur pro EINZELNER Einheit statt fuer den ganzen Tag (fuer die
+// Tagesdetailansicht im Kalender) - rec.done/total bzw. done2/total2 entsprechen 1:1 dd.ss[0]
+// bzw. dd.ss[1], genau wie bei dayFullyDone().
+function calActStatus(dateKey,j,totalSessions,isPast){
+ var rec=s.hist[dateKey],lbl=null;
+ if(rec){
+  var done,tot;
+  if(totalSessions>1&&j>0){done=rec.done2;tot=rec.total2}else{done=rec.done;tot=rec.total}
+  if(tot!==undefined&&tot>0)lbl=done>=tot?"Erledigt":(done>0?"Teilweise":"Offen")
+ }
+ if(isPast&&lbl!=="Erledigt"&&lbl!=="Teilweise")return"Ausgefallen";
+ return lbl}
+// Monatsfortschritt fuer den Kalenderkopf - analog zu weekLoadStats() im Wochenplan, aber ueber
+// absolute Kalendertage (c.y/c.m) statt ueber "diese/naechste Woche" (mon()/wdate() koennen nur
+// wv 0 oder 1). Gleiche Grundfunktionen (dayType/dayFullyDone/s.off), keine neue Definition.
+function monthLoadStats(y,m){
+ var days=new Date(y,m+1,0).getDate(),today=todayMid();
+ var geplant=0,erledigt=0,ausgefallen=0,ruhe=0;
+ for(var d=1;d<=days;d++){
+  var dt=new Date(y,m,d);
+  if(s.off[dk(dt)])continue;
+  var dd=weekAt(dt)[(dt.getDay()+6)%7];
+  if(dayType(dd)==="ruhe"){ruhe++;continue}
+  geplant++;
+  if(dt<=today){if(dayFullyDone(dt))erledigt++;else if(dt<today)ausgefallen++}
+ }
+ return{geplant:geplant,erledigt:erledigt,ausgefallen:ausgefallen,ruhe:ruhe}}
+// Gemeinsame Bearbeitungszeile fuer eine einzelne geplante Einheit - bisher nur inline in woche()
+// gebaut, jetzt eigene Funktion, damit der Kalender dieselben Bearbeitungsfunktionen nutzt statt
+// sie zu duplizieren (Nutzer-Vorgabe: "vorhandene Detailansichten und Bearbeitungsfunktionen
+// weiterverwenden"). id-Schema von "Tagindex-in-Woche" (i,j, nur fuer wv 0/1 eindeutig) auf einen
+// absoluten Datums-Schluessel (dk(dt),j) umgestellt, weil der Kalender beliebige Tage zeigt -
+// wkOf(s.wv) waere dort fuer die falsche Woche gewesen. dk()-Schluessel enthalten keine Kommas,
+// das bestehende "sess:ID,FELD"-Format (Komma-getrennt) bleibt dadurch eindeutig parsbar.
+function sessEditRow(dt,j,x,multi,isFirst,isLast){
+ var id=dk(dt)+","+j;
+ var head=(multi?'<div class="t" style="margin:0 0 6px">Einheit '+(j+1)+'</div>':'')+'<input class="inp" style="margin:0 0 8px;padding:12px;font-size:16px" data-k="sess:'+id+',k" type="text" maxlength="40" placeholder="Name der Einheit (z. B. Boxen Technik, Laufen)" value="'+esc(x.k)+'">';
+ var note='<button data-a="sn" data-v="'+id+'" class="link" style="margin:4px 0;display:block">'+(x.noteO?'Notiz ausblenden':(x.tx?'Notiz bearbeiten':'Einheit dokumentieren?'))+'</button>'+(x.noteO?'<textarea class="inp" style="margin:6px 0 0;padding:12px;font-size:15px" rows="3" data-k="sess:'+id+',tx" placeholder="Was genau hast du gemacht? (optional)">'+esc(x.tx||"")+'</textarea>':(x.tx?'<div style="font-size:13px;opacity:.75;margin:2px 0 6px">'+esc(x.tx)+'</div>':''));
+ var reorder=multi?'<button data-a="sup" data-v="'+id+'"'+(isFirst?' disabled':'')+' aria-label="Einheit nach oben">↑</button><button data-a="sdn" data-v="'+id+'"'+(isLast?' disabled':'')+' aria-label="Einheit nach unten">↓</button>':'';
+ var mv=x.fix?'':'<button data-a="mv" data-v="'+id+'">Verschieben</button>';
+ return'<div class="sess">'+head+reorder+'<button data-a="sh" data-v="'+id+'">'+(x.h?'Hart':'Leicht')+'</button><button data-a="sk" data-v="'+id+'" aria-pressed="'+!!x.key+'">'+(x.key?'✓ ':'')+peak()+'</button><button data-a="sf" data-v="'+id+'" aria-pressed="'+!!x.fix+'">'+(x.fix?'✓ ':'')+'Fester Termin</button>'+mv+'<button data-a="sr" data-v="'+id+'">Entfernen</button>'+note+'</div>'+moveUI(dt,j,x)}
+// Inline-Zieltag-Auswahl fuer "Verschieben": zeigt sich nur unter der Einheit, die gerade
+// verschoben wird (s.move.fromK/idx). Zieltag manuell waehlbar (Nutzer-Entscheidung), 14 Tage ab
+// heute (deckt "diese"+"naechste Woche" ab, nie ein Zieltag in der Vergangenheit), mit Warnung bei
+// drohender Ueberlastung - informativ, nicht blockierend, muss aber vor der Ausfuehrung bestaetigt
+// werden (keine automatische Verschiebung ohne Bestaetigung).
+function moveUI(dt,j,x){
+ var fk=dk(dt);
+ if(!s.move||s.move.fromK!==fk||s.move.idx!==j)return"";
+ var h='<div class="det" style="margin:4px 0 10px"><b>„'+esc(x.k||"Einheit")+'“ verschieben nach:</b><div class="chips" style="margin:8px 0">';
+ for(var i=0;i<14;i++){
+  var dt2=new Date();dt2.setHours(0,0,0,0);dt2.setDate(dt2.getDate()+i);var tk=dk(dt2);
+  if(tk===fk)continue;
+  h+='<button data-a="mvt" data-v="'+tk+'" aria-pressed="'+(s.move.toK===tk)+'">'+DAYS[(dt2.getDay()+6)%7].slice(0,2)+' '+p2(dt2.getDate())+'.</button>'
+ }
+ h+='</div>';
+ if(s.move.toK){
+  if(moveOverloadWarn(pdk(s.move.toK),!!x.h))h+='<div class="warn">Das würde zu drei harten Tagen hintereinander führen. Dein Corner warnt nur, verschiebt aber trotzdem, wenn du bestätigst.</div>';
+  h+='<div class="fb"><button data-a="mvgo">Verschieben bestätigen</button><button class="link" data-a="mvcancel">Abbrechen</button></div>';
+ }else h+='<button class="link" data-a="mvcancel">Abbrechen</button>';
+ return h+'</div>'}
 function dayFor(ty){if(ty==="ruhe")return{ss:[]};var T=SP().t,ss=[ty==="leicht"?mk("Abends",T.leicht,false,false):mk("Abends",T.hart,true,ty==="spitze")];if(s.freq==="Zweimal täglich")ss.unshift(mk("Morgens","Athletik",false,false));return{ss:ss}}
 function typeFor(slot){return slot===2?s.type2:s.type}
 function easeBackSoften(ty){return easeBackActive()&&(ty==="hart"||ty==="spitze")?"leicht":ty}
@@ -3679,11 +3797,7 @@ function woche(){
   // Einheiten, den Erledigungsstatus (dayStatusLbl, nur wenn aussagekraeftig) und einen Pfeil.
   var cnt=r?0:d.ss.length,stLbl=dayStatusLbl(dt,t==="ruhe",!!r),stCls=stLbl==="Erledigt"?"done":stLbl==="Teilweise"?"teil":"";
   var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b><span class="dayCount">'+(cnt?cnt+(cnt===1?' Einheit':' Einheiten'):'')+'</span><span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'')+'<span class="dayChev" aria-hidden="true">'+(o?'▴':'▾')+'</span>';
-  return'<div class="day wday"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){var id=i+","+j,multi=d.ss.length>1,
-   head=(multi?'<div class="t" style="margin:0 0 6px">Einheit '+(j+1)+'</div>':'')+'<input class="inp" style="margin:0 0 8px;padding:12px;font-size:16px" data-k="sess:'+id+',k" type="text" maxlength="40" placeholder="Name der Einheit (z. B. Boxen Technik, Laufen)" value="'+esc(x.k)+'">',
-   note='<button class="link" data-a="sn" data-v="'+id+'" style="margin:4px 0;display:block">'+(x.noteO?'Notiz ausblenden':(x.tx?'Notiz bearbeiten':'Einheit dokumentieren?'))+'</button>'+(x.noteO?'<textarea class="inp" style="margin:6px 0 0;padding:12px;font-size:15px" rows="3" data-k="sess:'+id+',tx" placeholder="Was genau hast du gemacht? (optional)">'+esc(x.tx||"")+'</textarea>':(x.tx?'<div style="font-size:13px;opacity:.75;margin:2px 0 6px">'+esc(x.tx)+'</div>':'')),
-   reorder=multi?'<button data-a="sup" data-v="'+id+'"'+(j===0?' disabled':'')+' aria-label="Einheit nach oben">↑</button><button data-a="sdn" data-v="'+id+'"'+(j===d.ss.length-1?' disabled':'')+' aria-label="Einheit nach unten">↓</button>':'';
-   return'<div class="sess">'+head+reorder+'<button data-a="sh" data-v="'+id+'">'+(x.h?'Hart':'Leicht')+'</button><button data-a="sk" data-v="'+id+'" aria-pressed="'+!!x.key+'">'+(x.key?'✓ ':'')+peak()+'</button><button data-a="sf" data-v="'+id+'" aria-pressed="'+!!x.fix+'">'+(x.fix?'✓ ':'')+'Fester Termin</button><button data-a="sr" data-v="'+id+'">Entfernen</button>'+note+'</div>'}).join("")+'<button data-a="sa" data-v="'+i+'">+ Einheit</button><p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
+  return'<div class="day wday"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length>1,j===0,j===d.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button><p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
  h+='<button class="cta" style="margin-top:8px" data-a="ok">'+(s.wv===1?'Nächste Woche passt':'Passt')+'</button><p class="hint">Feste Termine (Vereinstraining, Spiel) verschiebt Atlas nie. Quellen sind Beispiele für den Prototyp und werden vor dem Start von Fachleuten geprüft.</p>';
  return h;
 }
@@ -3691,14 +3805,35 @@ function kalender(){
  if(s.infoOpen==="kalender")return infoOverlay("Wie der Kalender funktioniert",INFOTXT.kalender);
  if(!s.cal){var n=new Date();s.cal={y:n.getFullYear(),m:n.getMonth(),sel:n.getDate()}}
  var c=s.cal,now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate()),first=(new Date(c.y,c.m,1).getDay()+6)%7,days=new Date(c.y,c.m+1,0).getDate();
- var h='<h2>Kalender<button class="introbtn" data-a="infoopen" data-v="kalender" aria-label="Hinweis zum Kalender zeigen">ℹ️</button></h2><div class="calh"><button data-a="cm" data-v="-1" aria-label="Voriger Monat">‹</button><b>'+MON[c.m]+' '+c.y+'</b><button data-a="cm" data-v="1" aria-label="Nächster Monat">›</button></div><div class="cal">';
+ var isCurMonth=c.y===now.getFullYear()&&c.m===now.getMonth();
+ var h='<h2>Kalender<button class="introbtn" data-a="infoopen" data-v="kalender" aria-label="Hinweis zum Kalender zeigen">ℹ️</button></h2><div class="calh"><button data-a="cm" data-v="-1" aria-label="Voriger Monat">‹</button><b>'+MON[c.m]+' '+c.y+'</b><button data-a="cm" data-v="1" aria-label="Nächster Monat">›</button></div>';
+ if(!isCurMonth)h+='<button class="link" data-a="ctoday" style="margin:0 0 10px;display:block">Heute</button>';
+ // Kalender-Redesign (v193): Monatsfortschritt aus echten Daten (monthLoadStats, siehe oben) -
+ // Wochenfortschritt zeigt bereits der Wochenplan-Tab, deshalb hier bewusst nicht nochmal
+ // dupliziert (Punkt 6 des Auftrags: Verbindung zu anderen Bereichen statt alles doppelt zu
+ // zeigen). Wiederverwendete Klasse .wkStats aus dem Wochenplan-Redesign, keine neue CSS noetig.
+ var ms=monthLoadStats(c.y,c.m);
+ h+='<div class="wkStats"><span><b>'+ms.geplant+'</b> geplant</span><span><b>'+ms.erledigt+'</b> erledigt</span>'+(ms.ausgefallen?'<span><b>'+ms.ausgefallen+'</b> ausgefallen</span>':'')+'<span><b>'+ms.ruhe+'</b> frei</span></div>';
+ h+='<div class="cal">';
  ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(function(x){h+='<div class="wd">'+x+'</div>'});
  for(var i=0;i<first;i++)h+='<div></div>';
- for(var d=1;d<=days;d++){var dt=new Date(c.y,c.m,d),dow=(dt.getDay()+6)%7,ty=dayType((s.ovr[kd(dt)]||s.week)[dow]);var r=s.off[dk(dt)];if(r)ty="pause";
-  var fe=s.feel[dk(dt)],evh=eventOnDay(dt);h+='<button class="cd t-'+ty+(dt>td?' fut':'')+(+dt===+td?' today':'')+(c.sel===d?' sel':'')+(evh?' hasev':'')+'" data-a="cs" data-v="'+d+'" aria-label="'+d+'. '+MON[c.m]+', '+tl(ty)+(fe!==undefined?', Gefühl '+FE[fe][1]:'')+(evh?', '+evLabel(evh.type)+(evh.type==="turnier"?' Tag '+evh.idx+' von '+evh.days:''):'')+'"><span>'+d+'</span><i>'+(r?"P":{hart:"H",leicht:"L",ruhe:"R"}[ty])+'</i>'+(fe!==undefined?'<em>'+FE[fe][0]+'</em>':'')+'</button>'}
- h+='</div><div class="leg"><span>H = Hart</span><span>L = Leicht</span><span>R = Ruhe</span><span>P = Pause</span><span>Kleines Emoji = Gefühl am Morgen</span><span>Unterstrich = Termin</span></div>';
- if(c.sel&&c.sel<=days){var sd=new Date(c.y,c.m,c.sel),sw=(sd.getDay()+6)%7,dd=(s.ovr[kd(sd)]||s.week)[sw];
-  var so=s.off[dk(sd)],evk=dk(sd),evh2=eventOnDay(sd),isFut=sd>=todayMid(),sdk=dk(sd);h+='<div class="det"><b>'+DAYS[sw]+', '+('0'+c.sel).slice(-2)+'.'+('0'+(c.m+1)).slice(-2)+'.'+c.y+'</b><br>'+(s.feel[dk(sd)]!==undefined?'Gefühl am Morgen: '+FE[s.feel[dk(sd)]][0]+' '+FE[s.feel[dk(sd)]][1]+'<br>':'')+(so?'Pause':dd.ss.length?dd.ss.map(function(x,j){var sf=sessFeelFor(sdk,j);return(dd.ss.length>1?'Einheit '+(j+1)+': ':'')+x.k+(x.key?' · '+peak():'')+(x.h?'':' (leicht)')+(sf!==undefined?' · '+SF[sf][0]+' '+SF[sf][1]:'')}).join('<br>'):'Ruhetag')+'</div>';
+ for(var d=1;d<=days;d++){var dt=new Date(c.y,c.m,d),dow=(dt.getDay()+6)%7,dd=weekAt(dt)[dow],ty=dayType(dd);var r=s.off[dk(dt)];if(r)ty="pause";
+  var fe=s.feel[dk(dt)],evh=eventOnDay(dt),fx=!r&&hasFix(dd),cnt=(!r&&dd.ss.length>1)?dd.ss.length:0;
+  var cst=r?null:calDayStatus(dt,ty==="ruhe"),glyph=r?"P":(cst==="Erledigt"?"✓":cst==="Ausgefallen"?"✕":{hart:"H",leicht:"L",ruhe:"R"}[ty]);
+  h+='<button class="cd t-'+ty+(dt>td?' fut':'')+(+dt===+td?' today':'')+(c.sel===d?' sel':'')+(evh?' hasev':'')+'" data-a="cs" data-v="'+d+'" aria-label="'+d+'. '+MON[c.m]+', '+tl(ty)+(cst?', '+cst:'')+(fx?', fester Termin':'')+(cnt?', '+cnt+' Einheiten':'')+(fe!==undefined?', Gefühl '+FE[fe][1]:'')+(evh?', '+evLabel(evh.type)+(evh.type==="turnier"?' Tag '+evh.idx+' von '+evh.days:''):'')+'">'+(fx?'<b class="fx" aria-hidden="true">●</b>':'')+'<span>'+d+'</span><i>'+glyph+'</i>'+(cnt?'<b class="cnt" aria-hidden="true">'+cnt+'</b>':'')+(fe!==undefined?'<em>'+FE[fe][0]+'</em>':'')+'</button>'}
+ h+='</div><div class="leg"><span>H/L/R = Hart/Leicht/Ruhe</span><span>✓ = Erledigt</span><span>✕ = Ausgefallen</span><span>P = Pause</span><span>● = Fester Termin</span><span>Zahl = mehrere Einheiten</span><span>Unterstrich = Termin</span><span>Emoji = Gefühl am Morgen</span></div>';
+ if(c.sel&&c.sel<=days){var sd=new Date(c.y,c.m,c.sel),sw=(sd.getDay()+6)%7,dd2=weekAt(sd)[sw];
+  var so=s.off[dk(sd)],evk=dk(sd),evh2=eventOnDay(sd),isFut=sd>=todayMid(),isPast=sd<todayMid(),sdk=dk(sd);
+  var cst2=so?"Pause":calDayStatus(sd,dd2.ss.length===0);
+  h+='<div class="det"><b>'+DAYS[sw]+', '+('0'+c.sel).slice(-2)+'.'+('0'+(c.m+1)).slice(-2)+'.'+c.y+'</b>'+(cst2?' · <span class="dayStatus'+(cst2==="Erledigt"?" done":cst2==="Teilweise"?" teil":"")+'">'+cst2+'</span>':'')+'<br>'+(s.feel[dk(sd)]!==undefined?'Gefühl am Morgen: '+FE[s.feel[dk(sd)]][0]+' '+FE[s.feel[dk(sd)]][1]+'<br>':'');
+  h+=so?'Pause. <button class="link" data-a="offx" data-v="'+sdk+'">Doch trainiert</button>':(dd2.ss.length?dd2.ss.map(function(x,j){var sf=sessFeelFor(sdk,j),st=calActStatus(sdk,j,dd2.ss.length,isPast);return(dd2.ss.length>1?'Einheit '+(j+1)+': ':'')+esc(x.k||"Einheit")+(x.key?' · '+peak():'')+(x.h?'':' (leicht)')+(x.fix?' · fester Termin':'')+(sf!==undefined?' · '+SF[sf][0]+' '+SF[sf][1]:'')+(st?' · '+st:'')}).join('<br>'):'Ruhetag');
+  h+='</div>';
+  // Kalender-Redesign: Bearbeiten/Verschieben/Ergaenzen/Ausgefallen-markieren nur fuer
+  // heutige/kuenftige Tage (dieselben vorhandenen Funktionen wie im Wochenplan, ueber
+  // sessEditRow() geteilt) - Vergangenheit bleibt bewusst nur lesbar, echte rueckwirkende
+  // Bearbeitung einzelner Checklisten-Punkte existiert in der Datenstruktur nicht (siehe
+  // Fortsetzungs-Code: s.hist speichert nur ein Aggregat pro Tag/Slot, keine Einzel-Historie).
+  if(!isPast&&!so&&dd2.ss.length){h+='<div class="det" style="margin-top:10px">'+dd2.ss.map(function(x,j){return sessEditRow(sd,j,x,dd2.ss.length>1,j===0,j===dd2.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+sdk+'">+ Einheit</button><p class="small" style="margin-top:10px"><button class="link" data-a="calpauseset" data-v="'+sdk+'">Ich konnte nicht trainieren</button></p></div>'}
   var evBody=evh2?('<b>'+(evh2.type==="turnier"?'Turnier (Tag '+evh2.idx+' von '+evh2.days+')':evLabel(evh2.type))+'</b>'+(evh2.type==="turnier"?'<br><span class="small">'+(evh2.days>1?fmtD(evh2.start)+' – '+fmtD(evh2.end):fmtD(evh2.start))+'</span>':'')+'<br><button class="link" data-a="evrm" data-v="'+evh2.k+'">Entfernen</button>'):(s.evPick===evk?'<b>Wie viele Tage dauert das Turnier?</b><div class="chips" style="margin:8px 0">'+[2,3,4,5,6,7,10].map(function(n){return'<button data-a="evdays" data-v="'+evk+'|'+n+'">'+n+' Tage</button>'}).join("")+'</div><button class="link" data-a="evcancel">Abbrechen</button>':'<b>Termin eintragen?</b><div class="chips" style="margin:8px 0"><button data-a="evtype" data-v="'+evk+'|saison">Saisonstart</button><button data-a="evtype" data-v="'+evk+'|wk">Wettkampf</button><button data-a="evtype" data-v="'+evk+'|turnier">Turnier</button></div>');
   var wkBit="";
   if(evh2&&(evh2.type==="wk"||evh2.type==="turnier")){
@@ -3709,7 +3844,7 @@ function kalender(){
    }
   }
   if(evh2||isFut)h+='<div class="det" style="margin-top:10px">'+evBody+wkBit+'</div>'}
- h+='<p class="hint">Prototyp: Alle Tage zeigen den Wochenplan, vergangene Tage kräftiger, kommende blasser. In der echten App zeigen vergangene Tage, was du wirklich gemacht hast.</p>';
+ h+='<p class="hint">Vergangene Tage zeigen, was du wirklich gemacht hast (Erledigt/Ausgefallen). Heutige und künftige Tage kannst du hier direkt bearbeiten, verschieben oder ergänzen.</p>';
  return h;
 }
 function widget(){
@@ -3900,7 +4035,7 @@ function act(a,v){
  if(a==="sugno"){s.sugSeen[dk(new Date())]=true}
  if(a==="nu"){s.nu=!s.nu}
  if(a==="chk"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});s.done[k]=!s.done[k];if(!s.done[k]&&/^s\d/.test(cid)){var pre2=dk(new Date())+"_"+(cslot===2?"b2_":"")+typeFor(cslot);Object.keys(s.done).forEach(function(x){if(x.indexOf(pre2+"_fu")===0||x===pre2+"_joint")delete s.done[x]})}}
- if(a==="wo"){s.wopen=s.wopen==+v?null:+v}
+ if(a==="wo"){s.wopen=s.wopen==+v?null:+v;s.move=null}
  if(a==="pv"){s.pv=v;s.pst=0}
  if(a==="pst")s.pst=s.pst===+v?-1:+v;
  if(a==="uw"){s.uwOpen=s.uwOpen||{};s.uwOpen[v]=!s.uwOpen[v]}
@@ -3969,19 +4104,33 @@ function act(a,v){
  if(a==="offd"){var ix=s.offD.indexOf(+v);if(ix>-1)s.offD.splice(ix,1);else s.offD.push(+v)}
  if(a==="offx")delete s.off[v];
  if(a==="offok"){s.offD.forEach(function(i){s.off[dk(wdate(s.wv,i))]="Pause"});s.offO=false;toast("Eingetragen. Gute Besserung, dein Streak läuft weiter.");return}
- if(a==="wv"){s.wv=+v;s.wopen=null}
+ if(a==="wv"){s.wv=+v;s.wopen=null;s.move=null}
  if(a==="ovr1")s.ovr[kd(mon(s.wv))]=JSON.parse(JSON.stringify(s.week));
  if(a==="ovr0")delete s.ovr[kd(mon(s.wv))];
  if(a==="ovr1"||a==="ovr0")initTypes();
  if(a==="warn"){toast("Okay. Der Hinweis bleibt nur eine Info.");return}
- if(a==="sh"||a==="sup"||a==="sdn"||a==="sk"||a==="sr"||a==="sa"||a==="sf"||a==="sn"){var q=String(v).split(","),dd=wkOf(s.wv)[+q[0]],x=a==="sa"?null:dd.ss[+q[1]];if(a==="sf")x.fix=!x.fix;
+ if(a==="sh"||a==="sup"||a==="sdn"||a==="sk"||a==="sr"||a==="sa"||a==="sf"||a==="sn"){
+  // id-Format seit dem Kalender-Redesign (v193): "dk(dt),j" statt "Tagindex-in-Woche,j" -
+  // weekAt(qdt) loest die richtige Woche (Vorlage oder Override) fuer JEDES Datum auf, nicht nur
+  // fuer wv 0/1 wie das bisherige wkOf(s.wv). Siehe sessEditRow()/weekAt() weiter oben.
+  var q=String(v).split(","),qdt=pdk(q[0]),dd=weekAt(qdt)[(qdt.getDay()+6)%7],x=a==="sa"?null:dd.ss[+q[1]];if(a==="sf")x.fix=!x.fix;
   if(a==="sh")x.h=!x.h;if(a==="sk"){x.key=!x.key;if(x.key)x.h=true}
   if(a==="sn")x.noteO=!x.noteO;
   if(a==="sup"){var ui=+q[1];if(ui>0){var tmp=dd.ss[ui-1];dd.ss[ui-1]=dd.ss[ui];dd.ss[ui]=tmp}}
   if(a==="sdn"){var di=+q[1];if(di<dd.ss.length-1){var tmp2=dd.ss[di+1];dd.ss[di+1]=dd.ss[di];dd.ss[di]=tmp2}}
   if(a==="sr")dd.ss.splice(+q[1],1);if(a==="sa")dd.ss.push({sl:"",k:"",h:true,key:false,man:true,tx:"",noteO:false});
   initTypes()}
- if(a==="cm"||a==="cs"){kalender();if(a==="cm"){var m=s.cal.m+ +v;s.cal.y+=m<0?-1:m>11?1:0;s.cal.m=(m+12)%12;s.cal.sel=null}else s.cal.sel=+v}
+ // Verschieben (gemeinsam von Wochenplan und Kalender genutzt, siehe moveSession()/moveUI() oben).
+ if(a==="mv"){var mp=String(v).split(",");s.move={fromK:mp[0],idx:+mp[1],toK:null}}
+ if(a==="mvt")s.move.toK=v;
+ if(a==="mvcancel"){s.move=null;return}
+ if(a==="mvgo"){var mok=moveSession(pdk(s.move.fromK),s.move.idx,pdk(s.move.toK));s.move=null;toast(mok?"Einheit verschoben.":"Verschieben hat nicht geklappt.");return}
+ // Kalender-Redesign: generische Pause-/Ausfallen-Markierung fuer EINEN beliebigen Kalendertag
+ // (nicht wie "offt" fest auf heute verdrahtet) - nutzt dasselbe s.off-Feld wie "Ich konnte nicht
+ // trainieren" im Wochenplan/Heute, keine neue Datenstruktur.
+ if(a==="calpauseset"){s.off[v]="Pause";toast("Eingetragen. Dein Streak läuft weiter.");return}
+ if(a==="ctoday"){var tn=new Date();s.cal={y:tn.getFullYear(),m:tn.getMonth(),sel:tn.getDate()};s.move=null}
+ if(a==="cm"||a==="cs"){kalender();s.move=null;if(a==="cm"){var m=s.cal.m+ +v;s.cal.y+=m<0?-1:m>11?1:0;s.cal.m=(m+12)%12;s.cal.sel=null}else s.cal.sel=+v}
  if(a==="chatopen"){var cday=dk(new Date());if(s.chatDay!==cday){s.chat=[];s.chatDay=cday;save()}s.chatOpen=true}if(a==="chatclose")s.chatOpen=false;if(a==="ask"){var q=QL()[+v];s.chat.push({r:"u",t:q[0]},{r:"c",t:q[1]})}
  if(a==="chatsend"){var ctxt=(s.chatInput||"").trim();if(!ctxt)return;s.chat.push({r:"u",t:ctxt},{r:"c",t:cornerAnswer(ctxt)});s.chatInput="";save()}
  if(a==="ok"){toast("Wochenplan übernommen");return}
@@ -4113,7 +4262,7 @@ document.getElementById("app").addEventListener("click",function(e){var b=e.targ
  }
  if((a==="next"||a==="back")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){busy=true;ap.classList.add("fo");setTimeout(function(){act(a,v);ap.classList.remove("fo");ap.classList.add("fi");busy=false;setTimeout(function(){ap.classList.remove("fi")},300)},180)}else act(a,v)});
 document.getElementById("app").addEventListener("input",function(e){var k=e.target.dataset.k;if(!k)return;
- if(k.indexOf("sess:")===0){var p=k.slice(5).split(","),dd=wkOf(s.wv)[+p[0]],x=dd.ss[+p[1]];x[p[2]]=e.target.value;save();return}
+ if(k.indexOf("sess:")===0){var p=k.slice(5).split(","),pdt=pdk(p[0]),dd=weekAt(pdt)[(pdt.getDay()+6)%7],x=dd.ss[+p[1]];x[p[2]]=e.target.value;save();return}
  if(k.indexOf("birth:")===0){setBirthPart(k.slice(6),e.target.value);render();return}
  if(k.indexOf("log:")===0){if(!s.logDraft)s.logDraft={};s.logDraft[k.slice(4)]=e.target.value;if(e.target.tagName==="SELECT")render();else save();return}
  if(k.indexOf("dgoal:")===0){s.dgoal[k.slice(6)]=e.target.value;save();return}
