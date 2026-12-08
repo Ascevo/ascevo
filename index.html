@@ -347,6 +347,12 @@ nav{border-top-color:var(--line)}
 .tcVal{font-size:13px;font-weight:700;color:var(--ink);text-align:right}
 .tcSub{display:block;font-size:11px;font-weight:400;color:var(--mute2);text-align:right;margin-top:1px}
 .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.plibCard{margin:0 0 14px}
+.plibIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink));border:1.5px solid var(--line)}
+.psearch{width:100%;box-sizing:border-box;padding:11px 14px;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);margin:0 0 12px}
+.psearch:focus-visible{outline:2px solid var(--accent,var(--ink))}
+.pblkhead{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font:inherit;font-size:13.5px;font-weight:700;padding:10px 0;background:none;border:none;border-top:1px solid var(--line);color:var(--ink);cursor:pointer}
+.pblkhead:first-child{border-top:none}
 .tclink{font-size:13px}
 .tcInp{width:140px;max-width:45vw;padding:5px 9px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);text-align:right}
 .tcInp:focus-visible{outline:2px solid var(--ink)}
@@ -490,7 +496,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
@@ -2788,6 +2794,16 @@ function exRow(r,withExplainer){
  return row}
 function exBlockTable(bl,withExplainer){return'<table><thead><tr><th>Übung</th><th>Umfang</th><th>Pause</th><th></th></tr></thead><tbody>'+bl.map(function(bk){return'<tr class="pb"><td colspan="4">'+bk[0]+'</td></tr>'+bk[1].map(function(r){return exRow(r,withExplainer)}).join("")}).join("")+'</tbody></table>'}
 function exEntry(e,dayLabel,withExplainer){return'<div class="pe"><b>'+(dayLabel?dayLabel+' · ':'')+e.sl+' · '+e.n+'</b> · '+e.dur+'</div>'+exBlockTable(e.bl,withExplainer)}
+// TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): eigene, einklappbare Variante NUR fuer die
+// Bibliotheks-Detailansicht (planDetail/planDetail2). exBlockTable()/exEntry() bleiben fuer
+// Rennplaene und den Wettkampf-Modus unveraendert - dort nicht Teil dieses Auftrags, und eine
+// gemeinsame Aenderung haette unnoetig auch diese Seiten mit umgebaut.
+function libBlockOpen(key,blockIdx){return(s.pblkOpen&&(key in s.pblkOpen))?s.pblkOpen[key]:blockIdx===1}
+function libBlockTable(bl,withExplainer,keyBase){return bl.map(function(bk,blockIdx){
+ var key=keyBase+"_"+blockIdx,open=libBlockOpen(key,blockIdx);
+ return'<button class="pblkhead" data-a="pblk" data-v="'+key+'" aria-expanded="'+open+'">'+bk[0]+'<span class="dayChev" aria-hidden="true">'+(open?'▴':'▾')+'</span></button>'+(open?'<table><thead><tr><th>Übung</th><th>Umfang</th><th>Pause</th><th></th></tr></thead><tbody>'+bk[1].map(function(r){return exRow(r,withExplainer)}).join("")+'</tbody></table>':'')
+}).join("")}
+function libEntry(e,dayLabel,withExplainer,keyBase){return'<div class="pe"><b>'+(dayLabel?dayLabel+' · ':'')+e.sl+' · '+e.n+'</b> · '+e.dur+'</div>'+libBlockTable(e.bl,withExplainer,keyBase)}
 function exSrcList(src){return'<ol>'+src.map(function(x){return'<li>'+esc(x.t)+' <i>('+esc(x.l)+')</i></li>'}).join("")+'</ol>'}
 function exportBody(pv){
  if(pv.kind==="plan"){var q=PLANS[pv.sport]&&PLANS[pv.sport][pv.b];if(!q)return'<div class="pg">Dieser Plan existiert nicht (mehr).</div>';
@@ -2860,24 +2876,37 @@ function printView(){
  h+='</div>';
  return h}
 function planDetail(b){var q=PLANS[s.sport][b],onAM=!!(s.plan&&s.plan.b===b),onPM=!!(s.planPM&&s.planPM.b===b),on=onAM||onPM,curPlan=onAM?s.plan:(onPM?s.planPM:null),twice=s.freq==="Zweimal täglich",h='<button class="back pback" data-a="pvx" aria-label="Zurück">←</button>';
- h+='<div class="paper"><div class="pt">TRAININGSPLAN</div><h2>'+b+'</h2><div class="pm">'+esc(s.sport)+' · 3 Stufen · Entwurf, ungeprüft</div><div class="pg"><b>Ziel:</b> '+q.ziel+'</div><div class="lg">Q = Wert direkt aus einer Quelle unten (teils allgemein, nicht immer sportartspezifisch) · E = Entwurf nach Trainingspraxis, muss geprüft werden</div>';
+ h+='<div class="paper"><div class="pt">TRAININGSPLAN</div><h2>'+b+'</h2><div class="pm">'+esc(s.sport)+' · 3 Stufen · Entwurf, ungeprüft</div><div class="pg"><b>Ziel:</b> '+q.ziel+'</div>';
+ // Bibliothek-Redesign Schritt A, Spec-Punkt 4 "Umfang und Anforderungen" - nur aus echten Daten
+ // (Anzahl Einheiten in Stufe 1, Dauer je Einheit), keine erfundenen Kennzahlen.
+ var __s1=planSessions1(q),__dur=planDurRange(q);
+ h+='<div class="pg"><b>Umfang:</b> '+__s1.length+' Einheit'+(__s1.length===1?'':'en')+' pro Woche in Stufe 1'+(__dur?' · '+__dur+' je Einheit':'')+'</div>';
+ h+='<div class="lg">Q = Wert direkt aus einer Quelle unten (teils allgemein, nicht immer sportartspezifisch) · E = Entwurf nach Trainingspraxis, muss geprüft werden</div>';
  q.st.forEach(function(lv,i){var cur=on&&curPlan.st===i+1,op=s.pst===i;
   h+='<button class="pst" data-a="pst" data-v="'+i+'" aria-expanded="'+op+'"><span>Stufe '+(i+1)+(cur?'<span>AKTIV</span>':'')+'</span><span>'+(op?'▾':'▸')+'</span></button>';
-  if(op)for(var dIdx=0;dIdx<7;dIdx++){(function(dIdx){var dEntries=lv.filter(function(e){return e.d===dIdx});h+='<div class="dayhead">'+DAYS[dIdx]+'</div>';if(!dEntries.length){h+='<div class="restday">Ruhetag</div>'}else dEntries.forEach(function(e){e=easeBackScaleEntry(e);h+=exEntry(e,null,true)})})(dIdx)}});
+  if(op)for(var dIdx=0;dIdx<7;dIdx++){(function(dIdx){var dEntries=lv.filter(function(e){return e.d===dIdx});h+='<div class="dayhead">'+DAYS[dIdx]+'</div>';if(!dEntries.length){h+='<div class="restday">Ruhetag</div>'}else dEntries.forEach(function(e,ei){e=easeBackScaleEntry(e);h+=libEntry(e,null,true,"own_"+b+"_"+i+"_"+dIdx+"_"+ei)})})(dIdx)}});
  h+='<div class="pf"><b>Sicherheitsstufe:</b> <b>'+q.lvl+'</b><br><b>Quellen</b><ol>'+q.src.map(function(x){return'<li>'+esc(x.t)+' <i>('+esc(x.l)+')</i></li>'}).join("")+'</ol></div><div class="pn"><b>Entwurf.</b> Sätze, Wiederholungen, Pausen und Lasten sind ein Entwurf nach Trainingspraxis und stehen nicht so in den Studien. Ein Trainer oder Sportwissenschaftler muss sie prüfen, bevor du startest.<br><br><b>Fragen für die Prüfung:</b><ol>'+PRUEF.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ol></div></div>';
- if(on){h+='<button class="cta" data-a="pend" data-v="'+b+'">Plan beenden'+(twice?(onAM?' (morgens)':' (abends)'):'')+'</button>'+(curPlan.st>1?'<button class="link" data-a="pdown" data-v="'+(onPM?'PM':'AM')+'" style="margin-top:8px">Eine Stufe zurück</button>':'')}
+ // Bibliothek-Redesign Schritt A, Spec-Punkt 6 "Uebernahme-Logik": beim echten Bereichswechsel
+ // (nicht beim Kaltstart) erst fragen, nie stillschweigend ueberschreiben.
+ if(s.planConfirm&&s.planConfirm.kind==="pstart"&&s.planConfirm.v===b){h+='<div class="det" style="margin-top:10px"><b>Bereich wechseln?</b> Du hast aktuell '+esc(s.planConfirm.from)+' (Stufe '+s.planConfirm.fromSt+' von 3) aktiv. Das wird beendet und durch '+esc(b)+' ersetzt.<br><button class="cta" style="margin-top:10px" data-a="pstartgo">Ja, wechseln</button> <button class="link" data-a="pstartcancel">Abbrechen</button></div>'}
+ else if(on){h+='<button class="cta" data-a="pend" data-v="'+b+'">Plan beenden'+(twice?(onAM?' (morgens)':' (abends)'):'')+'</button>'+(curPlan.st>1?'<button class="link" data-a="pdown" data-v="'+(onPM?'PM':'AM')+'" style="margin-top:8px">Eine Stufe zurück</button>':'')}
  else if(twice&&s.plan&&s.planPM){h+='<div class="mute" style="margin-top:10px">Morgens und abends sind schon belegt. Beende zuerst einen Bereich, um zu diesem zu wechseln.</div>'}
  else{var lbl=!twice?(s.plan?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)'):(!s.plan&&!s.planPM?'Plan starten (Stufe 1)':(s.plan?'Zusätzlich abends starten (Stufe 1)':'Zusätzlich morgens starten (Stufe 1)'));
   h+='<button class="cta" data-a="pstart" data-v="'+b+'">'+lbl+'</button>'}
  h+=exportBtn("plan|"+s.sport+"|"+b);
  return h}
 function planDetail2(sport,b){var q=PLANS[sport][b],cur=s.plans2.filter(function(x){return x.sport===sport})[0],on=cur&&cur.b===b,h='<button class="back pback" data-a="pv2x" aria-label="Zurück">←</button>';
- h+='<div class="paper"><div class="pt">TRAININGSPLAN</div><h2>'+b+'</h2><div class="pm">'+esc(sport)+' · 3 Stufen · Entwurf, ungeprüft · kombinierte Sportart</div><div class="pg"><b>Ziel:</b> '+q.ziel+'</div><div class="lg">Q = Wert direkt aus einer Quelle unten (teils allgemein, nicht immer sportartspezifisch) · E = Entwurf nach Trainingspraxis, muss geprüft werden</div>';
+ h+='<div class="paper"><div class="pt">TRAININGSPLAN</div><h2>'+b+'</h2><div class="pm">'+esc(sport)+' · 3 Stufen · Entwurf, ungeprüft · kombinierte Sportart</div><div class="pg"><b>Ziel:</b> '+q.ziel+'</div>';
+ var __s1b=planSessions1(q),__durb=planDurRange(q);
+ h+='<div class="pg"><b>Umfang:</b> '+__s1b.length+' Einheit'+(__s1b.length===1?'':'en')+' pro Woche in Stufe 1'+(__durb?' · '+__durb+' je Einheit':'')+'</div>';
+ h+='<div class="lg">Q = Wert direkt aus einer Quelle unten (teils allgemein, nicht immer sportartspezifisch) · E = Entwurf nach Trainingspraxis, muss geprüft werden</div>';
  q.st.forEach(function(lv,i){var curSt=on&&cur.st===i+1,op=s.pst===i;
   h+='<button class="pst" data-a="pst" data-v="'+i+'" aria-expanded="'+op+'"><span>Stufe '+(i+1)+(curSt?'<span>AKTIV</span>':'')+'</span><span>'+(op?'▾':'▸')+'</span></button>';
-  if(op)for(var dIdx2=0;dIdx2<7;dIdx2++){(function(dIdx2){var dEntries2=lv.filter(function(e){return e.d===dIdx2});h+='<div class="dayhead">'+DAYS[dIdx2]+'</div>';if(!dEntries2.length){h+='<div class="restday">Ruhetag</div>'}else dEntries2.forEach(function(e){e=easeBackScaleEntry(e);h+=exEntry(e,null,false)})})(dIdx2)}});
+  if(op)for(var dIdx2=0;dIdx2<7;dIdx2++){(function(dIdx2){var dEntries2=lv.filter(function(e){return e.d===dIdx2});h+='<div class="dayhead">'+DAYS[dIdx2]+'</div>';if(!dEntries2.length){h+='<div class="restday">Ruhetag</div>'}else dEntries2.forEach(function(e,ei2){e=easeBackScaleEntry(e);h+=libEntry(e,null,false,"cmb_"+sport+"_"+b+"_"+i+"_"+dIdx2+"_"+ei2)})})(dIdx2)}});
  h+='<div class="pf"><b>Sicherheitsstufe:</b> <b>'+q.lvl+'</b><br><b>Quellen</b><ol>'+q.src.map(function(x){return'<li>'+esc(x.t)+' <i>('+esc(x.l)+')</i></li>'}).join("")+'</ol></div><div class="pn"><b>Entwurf.</b> Sätze, Wiederholungen, Pausen und Lasten sind ein Entwurf nach Trainingspraxis und stehen nicht so in den Studien. Ein Trainer oder Sportwissenschaftler muss sie prüfen, bevor du startest.<br><br><b>Fragen für die Prüfung:</b><ol>'+PRUEF.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ol></div></div>';
- h+=on?'<button class="cta" data-a="pend2" data-v="'+esc(sport)+'">Plan beenden</button>'+(cur.st>1?'<button class="link" data-a="pdown2" data-v="'+esc(sport)+'" style="margin-top:8px">Eine Stufe zurück</button>':''):'<button class="cta" data-a="pstart2" data-v="'+esc(sport)+'|'+b+'">'+(cur?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)')+'</button>';
+ h+=(s.planConfirm&&s.planConfirm.kind==="pstart2"&&s.planConfirm.v===(sport+"|"+b))?'<div class="det" style="margin-top:10px"><b>Bereich wechseln?</b> Du hast aktuell '+esc(s.planConfirm.from)+' (Stufe '+s.planConfirm.fromSt+' von 3) für '+esc(sport)+' aktiv. Das wird beendet und durch '+esc(b)+' ersetzt.<br><button class="cta" style="margin-top:10px" data-a="pstartgo">Ja, wechseln</button> <button class="link" data-a="pstartcancel">Abbrechen</button></div>'
+  :on?'<button class="cta" data-a="pend2" data-v="'+esc(sport)+'">Plan beenden</button>'+(cur.st>1?'<button class="link" data-a="pdown2" data-v="'+esc(sport)+'" style="margin-top:8px">Eine Stufe zurück</button>':'')
+  :'<button class="cta" data-a="pstart2" data-v="'+esc(sport)+'|'+b+'">'+(cur?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)')+'</button>';
  h+=exportBtn("plan|"+sport+"|"+b);
  return h}
 function raceDetail(typ){var q=RACEPLANS[typ],on=s.race&&s.race.typ===typ,rp=on?racePhase(typ,s.race.datum):null;
@@ -2986,21 +3015,98 @@ woche:["Das ist deine <b>Vorlage „Jede Woche so“</b>: Hart-, Leicht- und Ruh
 kalender:["Jeder Tag ist nach <b>Tagestyp</b> eingefärbt: Hart, Leicht, Ruhetag oder Pause, so wie er in deiner Woche geplant ist oder tatsächlich gelaufen ist.","Tippe auf einen <b>Tag</b>, um die Einheiten dieses Tages im Detail zu sehen.","Eingetragene <b>Termine</b> (Wettkampf, Turnier, Saisonstart) erscheinen hier markiert, zusammen mit deinem eingetragenen Gefühl des Tages, falls vorhanden."]
 };
 function infoOverlay(title,items){return'<div class="paper"><div class="pt">HINWEIS</div><h2 style="font-size:26px">'+esc(title)+'</h2><div class="introtxt"><ul>'+items.map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul></div><button class="cta" data-a="infoclose" style="margin-top:14px">Verstanden</button></div>'}
+// TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): Hilfsfunktionen, die ausschliesslich aus
+// bereits vorhandenen Daten ableiten (keine neuen/erfundenen Felder). planSessions1() liefert
+// Stufe 1 eines Bereichs (reprasentativ fuer Dauer/Intensitaet, da alle drei Stufen dieselbe
+// Grundstruktur haben). planIntensity()/planDurRange()/planDurBucket() liefern bewusst null,
+// wenn keine Daten vorhanden sind - fuer die Suche/Filter-Funktion werden dann keine Werte
+// erfunden, der Bereich erscheint dann einfach bei aktiven Intensitaets-/Dauer-Filtern nicht.
+function planSessions1(q){return q&&q.st&&q.st[0]?q.st[0]:[]}
+function planIntensity(q){var ss=planSessions1(q);if(!ss.length)return null;var hart=ss.filter(function(x){return x.h}).length;return hart>ss.length/2?"hart":"leicht"}
+function planDurMinutes(dur){var m=/(\d+)/.exec(dur||"");return m?+m[1]:null}
+function planDurRange(q){var mins=planSessions1(q).map(function(x){return planDurMinutes(x.dur)}).filter(function(x){return x!=null});if(!mins.length)return null;var lo=Math.min.apply(null,mins),hi=Math.max.apply(null,mins);return lo===hi?("ca. "+lo+" Min"):("ca. "+lo+"–"+hi+" Min")}
+function planDurBucket(q){var mins=planSessions1(q).map(function(x){return planDurMinutes(x.dur)}).filter(function(x){return x!=null});if(!mins.length)return null;var avg=mins.reduce(function(a,b){return a+b},0)/mins.length;return avg<30?"kurz":avg<=60?"mittel":"lang"}
+var BEREICHICON_TECHNIK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+var BEREICHICON_SCHNELL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
+var BEREICHICON_EXPLOSIV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.5 4.5l4 4M15.5 15.5l4 4M19.5 4.5l-4 4M8.5 15.5l-4 4"/></svg>';
+var BEREICHICON_AUSDAUER='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-6 4 12 2-6h8"/></svg>';
+var BEREICHICON_BEWEGLICH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg>';
+var BEREICHICON_RICHTUNG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h12l-3-3M21 7l-3 3M3 17h12l-3 3M21 17l-3-3"/></svg>';
+var BEREICHICON_WURF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12 6 6M12 12l8-2"/></svg>';
+// Icon-Zuordnung ueber alle Sportarten hinweg (FOCUS-Namen sind endlich und wiederholen sich
+// zwischen Sportarten) - bewusst eine kleine, wiederverwendbare Sammlung statt eines Icons pro
+// Sportart-Bereich-Kombination.
+var BEREICH_ICON_MAP={"Technik":BEREICHICON_TECHNIK,"Schnelligkeit":BEREICHICON_SCHNELL,"Sprint":BEREICHICON_SCHNELL,"Sprint und Beinarbeit":BEREICHICON_SCHNELL,"Sprint und Antritt":BEREICHICON_SCHNELL,"Explosivkraft":BEREICHICON_EXPLOSIV,"Sprungkraft":BEREICHICON_EXPLOSIV,"Kraft":TRAINICON,"Maximalkraft":TRAINICON,"Muskelaufbau":TRAINICON,"Kontaktkraft":TRAINICON,"Ausdauer":BEREICHICON_AUSDAUER,"Beweglichkeit":BEREICHICON_BEWEGLICH,"Richtungswechsel":BEREICHICON_RICHTUNG,"Wurfkraft":BEREICHICON_WURF,"Schlagkraft":BEREICHICON_WURF,"Schusskraft":BEREICHICON_WURF,"Rotationskraft":BEREICHICON_WURF,"Wurfarm-Gesundheit":BEREICHICON_WURF};
+function bereichIcon(name){return BEREICH_ICON_MAP[name]||PLAENEICON}
+// Status einer Bereichs-Karte - nur aus tatsaechlich vorhandenen Daten (s.plan/s.planPM/s.focus/
+// s.goal), KEINE der in diesem Auftrags-Schritt bewusst verschobenen Status ("zugewiesen",
+// "abgeschlossen" - siehe Fortsetzungs-Code, Schritt B/C).
+function bereichStatus(sport,b,has){
+ if(!has)return{lbl:"Bald",cls:""};
+ if(sport===s.sport){
+  if(s.plan&&s.plan.b===b)return{lbl:"Aktiv · Stufe "+s.plan.st+" von 3",cls:"pill-i"};
+  if(s.planPM&&s.planPM.b===b)return{lbl:"Aktiv (abends) · Stufe "+s.planPM.st+" von 3",cls:"pill-i"};
+  if(s.goal==="Leistung steigern"&&s.focus.indexOf(b)>-1)return{lbl:"Dein Fokus",cls:"pill-v"};
+ }else{
+  var cur=s.plans2.filter(function(x){return x.sport===sport})[0];
+  if(cur&&cur.b===b)return{lbl:"Aktiv · Stufe "+cur.st+" von 3",cls:"pill-i"}
+ }
+ return{lbl:"Noch nicht begonnen",cls:""}}
+// Aus dem Dispatcher (a==="pstart"/"pstart2") herausgezogen, damit sowohl der direkte Kaltstart
+// als auch der bestaetigte Wechsel (pstartgo, siehe Bestaetigungs-Dialog) dieselbe Logik nutzen.
+function doPstart(v){
+ if(s.freq==="Zweimal täglich"){
+  if(s.plan&&s.plan.b===v)s.plan={b:v,st:1};
+  else if(s.planPM&&s.planPM.b===v)s.planPM={b:v,st:1};
+  else if(!s.plan)s.plan={b:v,st:1};
+  else if(!s.planPM)s.planPM={b:v,st:1};
+  else{toast("Du hast schon zwei Bereiche aktiv (morgens und abends). Beende zuerst einen, um zu wechseln.");return}
+ } else s.plan={b:v,st:1};
+ s.simW="0";s.race=null;applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.")}
+function doPstart2(v){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1);
+ s.plans2=s.plans2.filter(function(x){return x.sport!==psport});s.plans2.push({sport:psport,b:pb,st:1});s.simW="0";applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.")}
+// TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): eine Karte pro Bereich, fuer die eigene
+// Leitsportart UND fuer kombinierte Sportarten gleichermassen nutzbar (bereichStatus() kennt
+// beide Faelle). "has" steuert den deaktivierten "bald"-Zustand (noch kein Plan hinterlegt).
+function bereichCard(sport,b,has){
+ var q=has?PLANS[sport][b]:null,st=bereichStatus(sport,b,has),dur=has?planDurRange(q):null,isOwn=sport===s.sport;
+ var openAttr=isOwn?' data-a="pv" data-v="'+esc(b)+'"':' data-a="pv2" data-v="'+esc(sport)+'|'+esc(b)+'"';
+ return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+bereichIcon(b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">'+(isOwn?'BEREICH':esc(sport))+'</span><span class="tcStatusTxt">'+esc(b)+'</span></div><span class="pill '+st.cls+'">'+esc(st.lbl)+'</span></div>'
+ +(has?'<p class="small" style="margin:0 0 10px">'+esc(q.ziel)+'</p>':'<p class="small mute" style="margin:0 0 10px">Für diesen Bereich gibt es noch keinen eigenen Plan. Atlas arbeitet daran.</p>')
+ +(has?'<div class="tcRow"><span class="tcLbl">Dauer pro Einheit</span><span class="tcVal">'+(dur||'–')+'</span></div><div class="tcRow"><span class="tcLbl">Stufen</span><span class="tcVal">3</span></div>':'')
+ +'<button class="cta" style="margin-top:12px"'+(has?openAttr:' disabled')+'>'+(has?'Öffnen':'Bald verfügbar')+'</button></div>'}
 function plaene(){var P=PLANS[s.sport];
  if(!s.planIntroSeen||s.planIntroOpen)return planIntro();
  if(s.pv2){var q2=s.pv2.split("|");if(PLANS[q2[0]]&&PLANS[q2[0]][q2[1]])return planDetail2(q2[0],q2[1])}
  if(!P)return'<h2>Pläne</h2><div class="det">Für '+esc(s.sport)+' gibt es noch keinen eigenen Plan. Atlas arbeitet daran, bis dahin gilt der allgemeine Wochenplan. Hier erscheinen immer nur Pläne deiner eigenen Sportart.</div>';
  if(s.pv&&P[s.pv])return planDetail(s.pv);
  if(s.sport==="Laufen"&&s.rv&&RACEPLANS[s.rv])return raceDetail(s.rv);
- var h='<h2>Pläne für '+esc(s.sport)+'<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Nur Pläne für deine Sportart, nach Bereichen sortiert. <b>Entwurf, ungeprüft.</b> Ein Trainer oder Sportwissenschaftler prüft sie vor dem Start.</p>';
+ var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Deine Trainingsbereiche für '+esc(s.sport)+'. <b>Entwurf, ungeprüft.</b> Ein Trainer oder Sportwissenschaftler prüft sie vor dem Start.</p>';
  if(s.plan){var e=elig2(s.plan);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv'+(s.planPM?' (morgens)':'')+': '+s.plan.b+' · Stufe '+s.plan.st+' von 3</b><br>'+e.msg+(e.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="AM">Auf Stufe '+(s.plan.st+1)+' steigern</button>':'')+'</div>'}
  if(s.planPM){var ePM=elig2(s.planPM);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv (abends): '+s.planPM.b+' · Stufe '+s.planPM.st+' von 3</b><br>'+ePM.msg+(ePM.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="PM">Auf Stufe '+(s.planPM.st+1)+' steigern</button>':'')+'</div>'}
  if(s.freq==="Zweimal täglich"&&!s.plan&&!s.planPM)h+='<p class="mute" style="margin:0 0 12px">Bei Zweimal täglich kannst du zwei Bereiche gleichzeitig laufen lassen – einen morgens, einen abends.</p>';
  if(s.sport==="Laufen"&&s.race&&RACEPLANS[s.race.typ]){var rp2=racePhase(s.race.typ,s.race.datum);if(rp2)h+='<div class="det" style="margin:0 0 12px"><b>Aktiv: Rennplan '+s.race.typ+' · '+rp2.phase.n+'</b><br>'+(rp2.wtr>=0?'Noch '+rp2.wtr+(rp2.wtr===1?' Woche':' Wochen')+' bis zum Rennen':'Renndatum liegt in der Vergangenheit')+'</div>'}
- h+=FOCUS[s.sport].map(function(b){var has=!!P[b],f=s.goal==="Leistung steigern"&&s.focus.indexOf(b)>-1;return'<div class="day"><button data-a="pv" data-v="'+b+'"'+(has?'':' disabled')+'><b>'+b+'</b><span class="badge '+(f?'hart':'leicht')+'">'+(f?'Dein Fokus':(has?'Plan':'bald'))+'</span></button></div>'}).join("");
+ // Andere Einschaetzung Punkt 1 (bestaetigt): EINE Kartenart statt zwei getrennten Abschnitten
+ // "Programme"/"Einzelne Plaene" fuer dieselben Daten - FOCUS[sport] IST der Bereich mit 3 Stufen.
+ h+='<h3 style="margin:22px 0 10px">Deine Trainingsbereiche</h3><input class="psearch" data-k="planQ" type="search" placeholder="Bereich oder Ziel suchen" value="'+esc(s.planQ||"")+'">';
+ var showFI=FOCUS[s.sport].some(function(b){return P[b]&&planIntensity(P[b])}),showFD=FOCUS[s.sport].some(function(b){return P[b]&&planDurBucket(P[b])});
+ if(showFI||showFD){h+='<div class="chips" style="margin:0 0 14px">';
+  if(showFI)h+=['hart','leicht'].map(function(x){return'<button data-a="planfi" data-v="'+x+'" aria-pressed="'+(s.planFI===x)+'">'+(x==="hart"?"Eher hart":"Eher leicht")+'</button>'}).join("");
+  if(showFD)h+=[['kurz','Kurz (unter 30 Min)'],['mittel','Mittel (30–60 Min)'],['lang','Lang (über 60 Min)']].map(function(x){return'<button data-a="planfd" data-v="'+x[0]+'" aria-pressed="'+(s.planFD===x[0])+'">'+x[1]+'</button>'}).join("");
+  h+='</div>'}
+ var pq=(s.planQ||"").trim().toLowerCase();
+ var list=FOCUS[s.sport].filter(function(b){var has=!!P[b];
+  if(pq&&!(has&&(b+" "+P[b].ziel).toLowerCase().indexOf(pq)>-1))return false;
+  if(s.planFI&&!(has&&planIntensity(P[b])===s.planFI))return false;
+  if(s.planFD&&!(has&&planDurBucket(P[b])===s.planFD))return false;
+  return true});
+ h+=list.length?list.map(function(b){return bereichCard(s.sport,b,!!P[b])}).join(""):'<p class="small">Keine Treffer für diese Suche oder diesen Filter.</p>';
  if(s.sport==="Laufen"){h+='<h3 style="margin:22px 0 10px">Renndistanz-Pläne</h3><p class="why">Für ein konkretes Renndatum: Trainingsphasen rückwärts gerechnet, mit Taper vor dem Rennen.</p>'+Object.keys(RACEPLANS).map(function(t){var active=s.race&&s.race.typ===t;return'<div class="day"><button data-a="rv" data-v="'+t+'"><b>'+t+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button></div>'}).join("")}
  h+='<h3 style="margin:26px 0 10px">Sportart kombinieren</h3><p class="why">Du kannst zusätzlich zu '+esc(s.sport)+' echte Pläne aus anderen Sportarten in deine Woche einbauen (z. B. Krafttraining dazu). '+esc(s.sport)+' bleibt deine Leitsportart für Ziel und Fokus. <b>Beachte:</b> Fachleute raten, harte Tage mehrerer Sportarten nicht zu stapeln - Atlas versucht das automatisch zu vermeiden, indem er harte Einheiten der kombinierten Sportart auf freiere Wochentage legt (der konkrete Wochentag kann dadurch vom Trainingsplan-Entwurf abweichen). Wenn die Woche zu voll ist, um das aufzulösen, weist er zumindest darauf hin.</p><p class="why"><b>Reihenfolge am selben Tag:</b> Finden Kraft und deine Sportart am selben Tag statt, bringt meist Kraft zuerst die besseren Kraftzuwächse - wichtiger als die Reihenfolge ist aber der Abstand: wo möglich mindestens 2 bis 3 Stunden dazwischen lassen, nicht direkt hintereinander. Geht es dir vor allem um Explosivkraft oder Sprungkraft, dreh es um: diese Einheit zuerst, wenn du frisch bist.</p>';
- h+=s.sports2.map(function(sp){var cur=s.plans2.filter(function(x){return x.sport===sp})[0];return'<div class="det" style="margin:0 0 10px"><b>'+esc(sp)+'</b><button class="link" data-a="sport2rm" data-v="'+esc(sp)+'" style="float:right">Entfernen</button>'+(cur?'<br>Aktiv: '+cur.b+' · Stufe '+cur.st+' von 3':'<br>Noch kein Plan aktiv')+'<div style="margin-top:8px">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<div class="day"><button data-a="pv2" data-v="'+esc(sp)+'|'+b+'"'+(has?'':' disabled')+'><b>'+b+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':(has?'Plan':'bald'))+'</span></button></div>'}).join("")+'</div></div>'}).join("");
+ h+=s.sports2.map(function(sp){var cur=s.plans2.filter(function(x){return x.sport===sp})[0];
+  return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">KOMBINIERT</span><span class="tcStatusTxt">'+esc(sp)+'</span></div><button class="link" data-a="sport2rm" data-v="'+esc(sp)+'">Entfernen</button></div>'
+  +'<div class="tcRow"><span class="tcLbl">Status</span><span class="tcVal">'+(cur?'Aktiv · '+esc(cur.b)+' · Stufe '+cur.st+' von 3':'Noch kein Plan aktiv')+'</span></div>'
+  +'<div class="chips" style="margin:10px 0 0">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div>'}).join("");
  var avail=combAvail();h+=avail.length?'<p class="mute" style="margin:10px 0 6px">+ Sportart hinzufügen</p>'+groupedChips(avail,function(x){return'<button data-a="sport2add" data-v="'+esc(x)+'">'+esc(x)+'</button>'}):'<p class="small">Alle Sportarten sind bereits ausgewählt oder kombiniert.</p>';
  return h}
 var SLOTS=["Morgens","Mittags","Abends"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -3638,6 +3744,13 @@ function prFlagRecent(){
  if(Math.round((now-d)/86400000)>1)return"";
  return'<div class="prflag"><b>Neuer Bestwert</b> · '+esc(last.text)+' · '+daysAgo(last.date)+'</div>'}
 function render(){
+ // Trainingsplan-Bibliothek-Redesign: generische Fokus-/Cursor-Erhaltung ueber render() hinweg.
+ // render() ersetzt #app.innerHTML komplett, was ein fokussiertes Textfeld (z.B. das neue
+ // Suchfeld der Bibliothek) sonst bei jedem Tastendruck den Fokus verlieren liesse. Greift nur,
+ // wenn das aktuell fokussierte Element ein data-k-gebundenes Eingabefeld ist - fuer alle
+ // anderen Faelle (Buttons, kein Fokus) exakt dasselbe Verhalten wie zuvor.
+ var __fk=null,__fs=0,__fe=0,__fo=document.activeElement;
+ if(__fo&&__fo.dataset&&__fo.dataset.k&&typeof __fo.selectionStart==="number"){__fk=__fo.dataset.k;__fs=__fo.selectionStart;__fe=__fo.selectionEnd}
  if(s.onboard)document.documentElement.setAttribute("data-theme","dark");else if(s.theme==="light")document.documentElement.setAttribute("data-theme","light");else if(s.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
  if(s.printView){document.getElementById("app").innerHTML=printView();save();return}
  if(!s.onboard&&s.week&&s.week.length){snapshotToday();var curStreak=calcStreak();if(curStreak>(s.bestStreak||0))s.bestStreak=curStreak}
@@ -3647,6 +3760,7 @@ function render(){
  if(!s.onboard){if(s.setO)h+=settings();h+='<button class="fab" data-a="chatopen" aria-label="Frag Atlas">'+compassGlyph()+'</button>';if(s.chatOpen)h+=chat();if(s.notifOpen)h+=notifPanel();if(s.mstep===1||morningDue()||s.mforce)h+=morning()}
  if(s.toast)h+='<div class="toast" role="status">'+s.toast+'</div>';
  document.getElementById("app").innerHTML=h;
+ if(__fk){var __fn=document.querySelector('[data-k="'+__fk.replace(/"/g,'\\"')+'"]');if(__fn&&typeof __fn.setSelectionRange==="function"){__fn.focus();try{__fn.setSelectionRange(__fs,__fe)}catch(__e){}}}
  save();
 }
 function starGlyph(){return'<svg class="staric" viewBox="0 0 32 32" width="14" height="14" aria-hidden="true" focusable="false"><path d="M16,3 C19,3 19,13 29,16 C19,19 19,19 16,29 C13,19 13,19 3,16 C13,13 13,13 16,3 Z" fill="currentColor"/></svg>'}
@@ -4060,36 +4174,43 @@ function act(a,v){
  if(a==="nu"){s.nu=!s.nu}
  if(a==="chk"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});s.done[k]=!s.done[k];if(!s.done[k]&&/^s\d/.test(cid)){var pre2=dk(new Date())+"_"+(cslot===2?"b2_":"")+typeFor(cslot);Object.keys(s.done).forEach(function(x){if(x.indexOf(pre2+"_fu")===0||x===pre2+"_joint")delete s.done[x]})}}
  if(a==="wo"){s.wopen=s.wopen==+v?null:+v;s.move=null}
- if(a==="pv"){s.pv=v;s.pst=0}
+ if(a==="pv"){s.pv=v;s.pst=0;s.planConfirm=null}
  if(a==="pst")s.pst=s.pst===+v?-1:+v;
  if(a==="uw"){s.uwOpen=s.uwOpen||{};s.uwOpen[v]=!s.uwOpen[v]}
- if(a==="pvx")s.pv="";
+ if(a==="pvx"){s.pv="";s.planConfirm=null}
  if(a==="planintrox"){s.planIntroSeen=true;s.planIntroOpen=false}
  if(a==="planintroopen")s.planIntroOpen=true;
  if(a==="infoopen")s.infoOpen=v;
  if(a==="infoclose")s.infoOpen=null;
+ // TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A, Punkt 6 "Uebernahme"): ein Bereichswechsel bei
+ // einfacher Trainingshaeufigkeit (nicht "Zweimal taeglich") ersetzte bisher den aktiven Bereich
+ // kommentarlos mit einem Klick ("Zu diesem Plan wechseln") - das widerspricht "keine bestehenden
+ // Plaene ungefragt ueberschreiben". Jetzt: nur wenn es wirklich etwas zu ersetzen gibt (anderer
+ // Bereich bereits aktiv), erst s.planConfirm setzen und in planDetail() eine Bestaetigung zeigen;
+ // ein echter Kaltstart (noch nichts aktiv) bleibt weiterhin ein Klick.
  if(a==="pstart"){
-  if(s.freq==="Zweimal täglich"){
-   if(s.plan&&s.plan.b===v)s.plan={b:v,st:1};
-   else if(s.planPM&&s.planPM.b===v)s.planPM={b:v,st:1};
-   else if(!s.plan)s.plan={b:v,st:1};
-   else if(!s.planPM)s.planPM={b:v,st:1};
-   else{toast("Du hast schon zwei Bereiche aktiv (morgens und abends). Beende zuerst einen, um zu wechseln.");return}
-  } else s.plan={b:v,st:1};
-  s.simW="0";s.race=null;applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");return}
+  if(s.freq!=="Zweimal täglich"&&s.plan&&s.plan.b!==v){s.planConfirm={kind:"pstart",v:v,from:s.plan.b,fromSt:s.plan.st};return}
+  doPstart(v);return}
+ if(a==="pstartgo"){if(s.planConfirm){if(s.planConfirm.kind==="pstart")doPstart(s.planConfirm.v);else if(s.planConfirm.kind==="pstart2")doPstart2(s.planConfirm.v)}s.planConfirm=null;return}
+ if(a==="pstartcancel"){s.planConfirm=null;return}
  if(a==="pup"){var slotU=v==="PM"?"planPM":"plan";if(s[slotU]){s[slotU].st=Math.min(3,s[slotU].st+1);s.simW="0";applyPlan();toast("Stufe "+s[slotU].st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown"){var slotD=v==="PM"?"planPM":"plan";if(s[slotD]){s[slotD].st=Math.max(1,s[slotD].st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
  if(a==="pend"){if(s.plan&&s.plan.b===v)s.plan=null;else if(s.planPM&&s.planPM.b===v)s.planPM=null;else s.plan=null;applyPlan();s.pv="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
  if(a==="pdis"){if(v==="PM")s.pdismissPM[dk(new Date())]=true;else s.pdismiss[dk(new Date())]=true;}
  if(a==="sport2add"){if(v!==s.sport&&s.sports2.indexOf(v)===-1)s.sports2.push(v);return}
  if(a==="sport2rm"){var i2=s.sports2.indexOf(v);if(i2>-1)s.sports2.splice(i2,1);s.plans2=s.plans2.filter(function(x){return x.sport!==v});if(s.pv2.indexOf(v+"|")===0)s.pv2="";applyPlan();toast("Entfernt. Alle Einheiten dieser Sportart sind aus deiner Woche verschwunden.");return}
- if(a==="pv2"){s.pv2=v;s.pst=0}
- if(a==="pv2x")s.pv2="";
- if(a==="pstart2"){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1);s.plans2=s.plans2.filter(function(x){return x.sport!==psport});s.plans2.push({sport:psport,b:pb,st:1});s.simW="0";applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");return}
+ if(a==="pv2"){s.pv2=v;s.pst=0;s.planConfirm=null}
+ if(a==="pv2x"){s.pv2="";s.planConfirm=null}
+ if(a==="pstart2"){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1),curP2=s.plans2.filter(function(x){return x.sport===psport})[0];
+  if(curP2&&curP2.b!==pb){s.planConfirm={kind:"pstart2",v:v,from:curP2.b,fromSt:curP2.st,sport:psport};return}
+  doPstart2(v);return}
  if(a==="pup2"){var pe=s.plans2.filter(function(x){return x.sport===v})[0];if(pe){pe.st=Math.min(3,pe.st+1);s.simW="0";applyPlan();toast("Stufe "+pe.st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown2"){var pd=s.plans2.filter(function(x){return x.sport===v})[0];if(pd){pd.st=Math.max(1,pd.st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
  if(a==="pend2"){s.plans2=s.plans2.filter(function(x){return x.sport!==v});applyPlan();s.pv2="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
  if(a==="pdis2")s.pdismiss2[v]=dk(new Date());
+ if(a==="pblk"){var pbOpen=libBlockOpen(v,+v.slice(v.lastIndexOf("_")+1));s.pblkOpen=s.pblkOpen||{};s.pblkOpen[v]=!pbOpen;return}
+ if(a==="planfi")s.planFI=s.planFI===v?"":v;
+ if(a==="planfd")s.planFD=s.planFD===v?"":v;
  if(a==="rv"){s.rv=v;s.rpst=0}
  if(a==="rpst")s.rpst=s.rpst===+v?-1:+v;
  if(a==="rvx")s.rv="";
@@ -4301,6 +4422,7 @@ document.getElementById("app").addEventListener("input",function(e){var k=e.targ
  if(k.indexOf("birth:")===0){setBirthPart(k.slice(6),e.target.value);render();return}
  if(k.indexOf("log:")===0){if(!s.logDraft)s.logDraft={};s.logDraft[k.slice(4)]=e.target.value;if(e.target.tagName==="SELECT")render();else save();return}
  if(k.indexOf("dgoal:")===0){s.dgoal[k.slice(6)]=e.target.value;save();return}
+ if(k==="planQ"){s.planQ=e.target.value;render();return}
  s[k]=e.target.value;if(k==="birth")s.goal="";var c=document.querySelector(".cta");if(c)c.disabled=!valid();if(e.target.tagName==="SELECT")render();else save()});
 document.getElementById("app").addEventListener("focusout",function(e){var k=e.target.dataset.k;if(!k||k.indexOf("sess:")!==0)return;
  var old=e.target.parentNode&&e.target.parentNode.querySelector(".savedhint");if(old)old.parentNode.removeChild(old);
