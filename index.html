@@ -584,7 +584,7 @@ function ensureGoalStart(){var key=s.sport+"|"+s.goal;if(s.goalStartFor!==key){s
 function elapsedWk(){ensureGoalStart();var days=Math.floor((Date.now()-s.goalStartTs)/86400000);return Math.floor(days/7)+1}
 function phText(e){if(!e||!e.tw)return e?e.ph:"";var wk=elapsedWk();if(e.cd){var r=Math.max(e.tw-wk+1,0);if(r<=0)return e.ph+", Block abgeschlossen";return e.ph+", noch "+r+" Woche"+(r===1?"":"n")+e.suf}var x=Math.min(wk,e.tw);return e.ph+", Woche "+x+" von "+e.tw+(x===e.tw?" (abgeschlossen)":"")+e.suf}
 function weekFor(){var w=PAT[s.freq].split(" ");if(s.goal==="Abnehmen")w=w.map(function(x){return x==="spitze"?"hart":x});return w}
-function QL(){return[["Warum steht das heute an?",WHY[s.type][0].replace("{P}",peak())],["Ich bin müde. Was jetzt?","Hör auf deinen Körper. Heute reicht der leichtere Weg: Bewegung ohne Druck und früher schlafen. Hält die Müdigkeit mehrere Tage an, sprich mit deinem Trainer oder deiner Ärztin."],["Was esse ich vor dem Training?","Ernährung ist ein eigenes Thema und gehört ins Ernährungspaket. Dafür braucht es eine Fachperson, die Ziel und Gewicht kennt."],["Etwas tut weh.","Bei Schmerzen: Belastung stoppen und ärztlich abklären lassen. Das kann ich aus der Ferne nicht beurteilen."]]}
+function QL(){return[["Warum steht das heute an?",WHY[s.type][0].replace("{P}",peak())],["Wie war meine Woche?",weekAnalyseText()],["Ich bin müde. Was jetzt?","Hör auf deinen Körper. Heute reicht der leichtere Weg: Bewegung ohne Druck und früher schlafen. Hält die Müdigkeit mehrere Tage an, sprich mit deinem Trainer oder deiner Ärztin."],["Was esse ich vor dem Training?","Ernährung ist ein eigenes Thema und gehört ins Ernährungspaket. Dafür braucht es eine Fachperson, die Ziel und Gewicht kennt."],["Etwas tut weh.","Bei Schmerzen: Belastung stoppen und ärztlich abklären lassen. Das kann ich aus der Ferne nicht beurteilen."]]}
 var CORNERFAQ=[
 {lbl:"Streak",k:["streak","serie","tage am stück","tage in folge","wie viele tage in folge","wo sehe ich meinen streak","streak gerissen"],a:"Dein Streak zählt Einheiten, Ruhetage und eingetragene Pausen – nicht nur harte Trainingstage. Du findest ihn oben auf der Heute-Seite."},
 {lbl:"Wochenplan",k:["wochenplan","feste termine","fester termin","nur diese woche","einheit verschieben","training verschieben","training tauschen","einheit auf anderen tag legen","training auf anderen tag"],a:"Im Tab Woche siehst du deine Vorlage \"Jede Woche so\". Einheiten kannst du verschieben, als Hart oder Leicht markieren oder als festen Termin kennzeichnen. Änderungen gelten für alle Wochen, außer du wählst \"Nur diese Woche anders planen\"."},
@@ -3266,6 +3266,47 @@ function isSessItem_(i){return isSessItem(i.id)}
 function todayRpeAvg(){var ks=todaySessionKeys().map(function(k){return s.rpe[k]}).filter(function(v){return v!=null});if(!ks.length)return null;return Math.round(ks.reduce(function(a,b){return a+b},0)/ks.length)}
 function todaySoreMax(){var ks=todaySessionKeys().map(function(k){return s.sore[k]}).filter(function(v){return v!=null});if(!ks.length)return null;return Math.max.apply(null,ks)}
 function todayFeelWorst(){var ks=todaySessionKeys().map(function(k){return s.sfeel[k]}).filter(function(v){return v!=null});if(!ks.length)return null;return Math.max.apply(null,ks)}
+// Rekonstruiert die Sitzungs-Schluessel eines BELIEBIGEN vergangenen Tages aus s.hist[k]
+// (type/total, type2/total2) - gleiches Prinzip wie sessFeelFor(), nur als eigene, wieder-
+// verwendbare Liste statt pro Index einzeln. Grundlage fuer den Wochenvergleich in Atlas.
+function daySessionKeys(k){var rec=s.hist[k];if(!rec)return[];var keys=[];
+ if(rec.type&&rec.type!=="pause"&&rec.type!=="ruhe")for(var i=0;i<(rec.total||0);i++)keys.push(k+"_"+rec.type+"_s"+i);
+ if(rec.type2!==undefined&&rec.type2&&rec.type2!=="pause"&&rec.type2!=="ruhe")for(var j=0;j<(rec.total2||0);j++)keys.push(k+"_b2_"+rec.type2+"_s"+j);
+ return keys}
+function dayRpeAvg(k){var ks=daySessionKeys(k).map(function(x){return s.rpe[x]}).filter(function(v){return v!=null});if(!ks.length)return null;return ks.reduce(function(a,b){return a+b},0)/ks.length}
+function daySoreMax(k){var ks=daySessionKeys(k).map(function(x){return s.sore[x]}).filter(function(v){return v!=null});if(!ks.length)return null;return Math.max.apply(null,ks)}
+// Vergleicht die letzten 7 Tage (heute mitgerechnet) mit den 7 Tagen davor - rollierend statt
+// Kalenderwoche, damit es unabhaengig vom Wochentag immer "die letzten 7 Tage" sind. Nutzt
+// ausschliesslich echte, bereits gespeicherte Daten (s.hist/s.rpe/s.sore) - keine Schaetzungen.
+function weekCompare(){
+ var now=new Date();now.setHours(0,0,0,0);
+ function windowStats(startOffset){
+  var trained=0,rpeSum=0,rpeN=0,soreSum=0,soreN=0;
+  for(var i=startOffset;i<startOffset+7;i++){
+   var dt=new Date(now);dt.setDate(dt.getDate()-i);var k=dk(dt),rec=s.hist[k];
+   if(rec&&((rec.total>0&&rec.done>0)||(rec.total2>0&&rec.done2>0)))trained++;
+   var r=dayRpeAvg(k);if(r!=null){rpeSum+=r;rpeN++}
+   var sm=daySoreMax(k);if(sm!=null){soreSum+=sm;soreN++}
+  }
+  return{trained:trained,rpeAvg:rpeN?Math.round((rpeSum/rpeN)*10)/10:null,soreAvg:soreN?soreSum/soreN:null}
+ }
+ return{cur:windowStats(0),prev:windowStats(7)}}
+// Textform des Wochenvergleichs fuer Atlas - kurz, beschreibend, nur bei echten Signalen ein
+// sanfter Hinweis (keine Diagnose, kein Alarmton), gleicher Stil wie wearLoadInsight()/
+// atlasInsight(). Wird in QL() bei jedem Oeffnen des Chats frisch berechnet (keine Caches).
+function weekAnalyseText(){
+ var c=weekCompare(),cur=c.cur,prev=c.prev;
+ if(cur.trained===0&&prev.trained===0&&cur.rpeAvg==null&&prev.rpeAvg==null)return"Noch zu wenig Daten für einen Wochenvergleich. Trag weiter Training, Anstrengung und Körpergefühl ein, dann kann ich das bald vergleichen.";
+ var parts=[],dTr=cur.trained-prev.trained;
+ parts.push("Diese Woche hast du an "+cur.trained+" von 7 Tagen trainiert, letzte Woche an "+prev.trained+" von 7."+(dTr>0?" Das ist mehr als zuvor.":dTr<0?" Das ist weniger als zuvor.":" Genau wie letzte Woche."));
+ if(cur.rpeAvg!=null&&prev.rpeAvg!=null){var dR=Math.round((cur.rpeAvg-prev.rpeAvg)*10)/10;
+  parts.push("Deine Trainingsintensität lag im Schnitt bei "+cur.rpeAvg+"/10 (letzte Woche "+prev.rpeAvg+"/10)."+(dR>=2?" Spürbar härter als zuvor.":dR<=-2?" Spürbar lockerer als zuvor.":""));
+ }else if(cur.rpeAvg!=null)parts.push("Deine Trainingsintensität lag im Schnitt bei "+cur.rpeAvg+"/10.");
+ if(cur.soreAvg!=null&&prev.soreAvg!=null){var dS=cur.soreAvg-prev.soreAvg;
+  if(dS>=1)parts.push("Dein Muskelkater war diese Woche im Schnitt deutlich höher als letzte Woche - behalt die Regeneration im Blick.");
+  else if(dS<=-1)parts.push("Dein Muskelkater war diese Woche im Schnitt niedriger als letzte Woche.");
+ }
+ return parts.join(" ")}
 function regenHint(r,all,typ,rpeAvg,soreMax){
  if(r)return"Pause heute. Nutz den Tag bewusst für Erholung.";
  if(!all)return null;
