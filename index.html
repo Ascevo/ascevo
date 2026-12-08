@@ -3342,6 +3342,7 @@ function energyCore(){
  h+='<div class="ecRing r1"></div><div class="ecRing r2"></div><div class="ecRing r3"></div><div class="ecCore"></div>';
  h+='<div class="ecDots">'+ECDOTS.map(function(d){return'<span class="ecDot" style="transform:rotateY('+d[0]+'deg) rotateX('+d[1]+'deg) translateZ('+d[2]+'px)"></span>'}).join("")+'</div>';
  h+='</div></div>';
+ h+='<div id="ec3dDiag" class="mute" style="font-size:11px;text-align:center;margin:-8px 0 10px;display:none"></div>';
  h+='<button class="link ecInfoBtn" data-a="ectoggle" style="display:block;margin:0 auto 14px;text-align:center">'+(s.ecOpen?"Werte ausblenden":"Tageswerte anzeigen")+'</button>';
  if(s.ecOpen)h+=ecOverview(p);
  return h}
@@ -3995,12 +3996,33 @@ document.getElementById("app").addEventListener("pointercancel",function(){EC.dr
 // neu erzeugt und zerstoert). Pro Frame wird nur die Bildschirmposition/-groesse von .ecStage
 // (das unsichtbar, aber im Layout bleibt) uebernommen - "Portal"-Technik. Rotation/Drag nutzt
 // dieselben EC.*-Felder wie der CSS-Pfad, damit beide Pfade exakt gleich bedienbar sind.
-var EC3D={supported:null,active:false,inited:false,failed:false,canvas:null,renderer:null,scene:null,camera:null,group:null,core:null,shellA:null,shellB:null,veins:[],particles:null,pulseStart:0,
- webglOk:function(){if(this.supported!==null)return this.supported;try{var c=document.createElement("canvas");this.supported=!!(window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){this.supported=false}return this.supported},
+var EC3D_T0=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+var EC3D={supported:null,hasWebgl2:null,active:false,inited:false,failed:false,failReason:null,canvas:null,renderer:null,scene:null,camera:null,group:null,core:null,shellA:null,shellB:null,veins:[],particles:null,pulseStart:0,
+ webglOk:function(){
+  if(this.supported!==null)return this.supported;
+  try{
+   var c=document.createElement("canvas");
+   this.hasWebgl2=!!(window.WebGL2RenderingContext&&c.getContext("webgl2"));
+   this.supported=!!(this.hasWebgl2||(window.WebGLRenderingContext&&c.getContext("webgl")));
+  }catch(e){this.supported=false;this.hasWebgl2=false}
+  return this.supported
+ },
  tryInit:function(){
   if(this.inited||this.failed)return;
-  if(!this.webglOk()||window.__EC3D_STATE!=="ready"||!window.THREE)return;
-  try{this.build()}catch(e){this.failed=true;if(this.canvas&&this.canvas.parentNode)this.canvas.parentNode.removeChild(this.canvas);this.canvas=null}
+  if(!this.webglOk()){this.failed=true;this.failReason="WebGL ist in diesem Browser/Geraet nicht verfuegbar.";return}
+  if(window.__EC3D_STATE==="failed"){this.failed=true;this.failReason="Die 3D-Bibliothek (three.module.min.js) konnte nicht geladen werden (Netzwerk- oder Dateifehler).";return}
+  if(window.__EC3D_STATE!=="ready"||!window.THREE){
+   var now0=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+   if(now0-EC3D_T0>12000){this.failed=true;this.failReason="Die 3D-Bibliothek laedt seit ueber 12 Sekunden nicht fertig (sehr langsame oder blockierte Verbindung)."}
+   return;
+  }
+  try{this.build()}
+  catch(e){
+   this.failed=true;
+   var extra=this.hasWebgl2?"":" (nur WebGL1 erkannt - diese 3D-Bibliothek braucht WebGL2)";
+   this.failReason="Technischer Fehler beim Aufbau der 3D-Szene: "+((e&&e.message)?e.message:String(e))+extra;
+   if(this.canvas&&this.canvas.parentNode)this.canvas.parentNode.removeChild(this.canvas);this.canvas=null
+  }
  },
  build:function(){
   var T=window.THREE;
@@ -4074,10 +4096,17 @@ var EC3D={supported:null,active:false,inited:false,failed:false,canvas:null,rend
  },
  hide:function(){if(this.canvas)this.canvas.style.display="none"}
 };
+function ec3dUpdateDiag(){
+ var d=document.getElementById("ec3dDiag");
+ if(!d)return;
+ if(EC3D.failed&&EC3D.failReason){d.textContent="Vereinfachte Ansicht aktiv – "+EC3D.failReason;d.style.display="block"}
+ else d.style.display="none"
+}
 function ecTick(){var el=document.querySelector(".ecStage");
  if(el){
   if(!EC.reduced)EC.auto=(EC.auto+0.04)%360;
   EC3D.tryInit();
+  ec3dUpdateDiag();
   if(EC3D.active){
    var pct=parseFloat(getComputedStyle(el).getPropertyValue("--ec-energy"))||0;
    EC3D.frame(el,el.parentNode,pct);
