@@ -490,7 +490,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
@@ -3179,7 +3179,8 @@ function sessEditRow(dt,j,x,multi,isFirst,isLast){
  var note='<button data-a="sn" data-v="'+id+'" class="link" style="margin:4px 0;display:block">'+(x.noteO?'Notiz ausblenden':(x.tx?'Notiz bearbeiten':'Einheit dokumentieren?'))+'</button>'+(x.noteO?'<textarea class="inp" style="margin:6px 0 0;padding:12px;font-size:15px" rows="3" data-k="sess:'+id+',tx" placeholder="Was genau hast du gemacht? (optional)">'+esc(x.tx||"")+'</textarea>':(x.tx?'<div style="font-size:13px;opacity:.75;margin:2px 0 6px">'+esc(x.tx)+'</div>':''));
  var reorder=multi?'<button data-a="sup" data-v="'+id+'"'+(isFirst?' disabled':'')+' aria-label="Einheit nach oben">↑</button><button data-a="sdn" data-v="'+id+'"'+(isLast?' disabled':'')+' aria-label="Einheit nach unten">↓</button>':'';
  var mv=x.fix?'':'<button data-a="mv" data-v="'+id+'">Verschieben</button>';
- return'<div class="sess">'+head+reorder+'<button data-a="sh" data-v="'+id+'">'+(x.h?'Hart':'Leicht')+'</button><button data-a="sk" data-v="'+id+'" aria-pressed="'+!!x.key+'">'+(x.key?'✓ ':'')+peak()+'</button><button data-a="sf" data-v="'+id+'" aria-pressed="'+!!x.fix+'">'+(x.fix?'✓ ':'')+'Fester Termin</button>'+mv+'<button data-a="sr" data-v="'+id+'">Entfernen</button>'+note+'</div>'+moveUI(dt,j,x)}
+ var alt=x.fix?'':'<button data-a="salt" data-v="'+id+'" title="Tauscht Name und Intensität gegen die andere Variante deiner Sportart">Alternative</button>';
+ return'<div class="sess">'+head+reorder+'<button data-a="sh" data-v="'+id+'">'+(x.h?'Hart':'Leicht')+'</button><button data-a="sk" data-v="'+id+'" aria-pressed="'+!!x.key+'">'+(x.key?'✓ ':'')+peak()+'</button><button data-a="sf" data-v="'+id+'" aria-pressed="'+!!x.fix+'">'+(x.fix?'✓ ':'')+'Fester Termin</button>'+alt+mv+'<button data-a="sr" data-v="'+id+'">Entfernen</button>'+note+'</div>'+moveUI(dt,j,x)}
 // Inline-Zieltag-Auswahl fuer "Verschieben": zeigt sich nur unter der Einheit, die gerade
 // verschoben wird (s.move.fromK/idx). Zieltag manuell waehlbar (Nutzer-Entscheidung), 14 Tage ab
 // heute (deckt "diese"+"naechste Woche" ab, nie ein Zieltag in der Vergangenheit), mit Warnung bei
@@ -3200,6 +3201,21 @@ function moveUI(dt,j,x){
   h+='<div class="fb"><button data-a="mvgo">Verschieben bestätigen</button><button class="link" data-a="mvcancel">Abbrechen</button></div>';
  }else h+='<button class="link" data-a="mvcancel">Abbrechen</button>';
  return h+'</div>'}
+// WOCHENPLAN-REDESIGN SCHRITT B (v194): "Alternative Einheit waehlen" fuer "Ich konnte nicht
+// trainieren". Es gibt in der Datenstruktur KEINEN groesseren Uebungskatalog pro Sportart, nur
+// genau zwei benannte Varianten (SP().t.hart/.leicht, siehe dayFor()) - deshalb ist "Alternative"
+// hier bewusst ein einfacher Wechsel zwischen beiden (kein erfundenes Dropdown mit Optionen, die
+// es in den Daten nicht gibt). Feste Termine werden davon ausgenommen, aus demselben Grund wie
+// beim Verschieben: ein Vereinstraining/Spiel ist kein Vorschlag des Corners, den er aendern kann.
+function altSessionFor(hartNow){return hartNow?SP().t.leicht:SP().t.hart}
+// Wochenbelastung (Punkt 3 des Auftrags): nutzt die bestehende dayRpeAvg() (echte RPE-Werte aus
+// s.rpe, ueber s.hist rekonstruiert) gemittelt ueber die Tage der angezeigten Woche, mit Pause-
+// Tagen ausgenommen. Liefert null, wenn fuer keinen Tag der Woche ein RPE-Wert vorliegt - dann
+// wird in der Anzeige nichts Erfundenes gezeigt, nur die ohnehin vorhandene Verteilung.
+function weekRpeAvg(wv){
+ var sum=0,n=0;
+ for(var i=0;i<7;i++){var k=dk(wdate(wv,i));if(s.off[k])continue;var v=dayRpeAvg(k);if(v!=null){sum+=v;n++}}
+ return n?Math.round((sum/n)*10)/10:null}
 function dayFor(ty){if(ty==="ruhe")return{ss:[]};var T=SP().t,ss=[ty==="leicht"?mk("Abends",T.leicht,false,false):mk("Abends",T.hart,true,ty==="spitze")];if(s.freq==="Zweimal täglich")ss.unshift(mk("Morgens","Athletik",false,false));return{ss:ss}}
 function typeFor(slot){return slot===2?s.type2:s.type}
 function easeBackSoften(ty){return easeBackActive()&&(ty==="hart"||ty==="spitze")?"leicht":ty}
@@ -3786,7 +3802,15 @@ function woche(){
   return'<button class="wkDay '+t+'" data-a="wo" data-v="'+i+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+'</button>'}).join("")+'</div>';
  var wls=weekLoadStats(TW,s.wv);
  h+='<div class="wkStats"><span><b>'+wls.hart+'</b> intensiv</span><span><b>'+wls.leicht+'</b> leicht</span><span><b>'+wls.ruhe+'</b> Ruhe</span>'+(wls.trainDaysSoFar>0?'<span><b>'+wls.doneDays+'/'+wls.trainDaysSoFar+'</b> erledigt</span>':'')+'</div>';
+ // Wochenplan-Redesign Schritt B: kompakte Belastungsanzeige aus bereits vorhandenen Werten (max,
+ // hasKey, weekRpeAvg) - keine erfundenen Kennzahlen, RPE nur wenn echte Daten vorhanden sind.
+ var keyCount=W.filter(hasKey).length,rpeAvg=weekRpeAvg(s.wv);
+ h+='<p class="small" style="margin:0 0 12px;opacity:.85">Belastung: '+(max>=2?'bis zu '+max+' harte Tage in Folge':'keine harten Tage in Folge')+(keyCount?' · '+keyCount+' Schlüsseleinheit'+(keyCount===1?'':'en'):'')+(rpeAvg!=null?' · Ø RPE '+rpeAvg:'')+'</p>';
  h+=ov?'<div class="det" style="margin:0 0 12px"><b>Diese Woche angepasst.</b> Deine Vorlage bleibt unverändert.<br><button class="link" data-a="ovr0">Zurück zur Vorlage</button></div>':'<div class="det" style="margin:0 0 12px"><b>Jede Woche so.</b> Änderungen gelten für alle Wochen.<br><button class="link" data-a="ovr1">Nur diese Woche anders planen</button></div>';
+ // Wochenplan-Redesign Schritt B: "Woche duplizieren" - nur in "Diese Woche" sichtbar, uebernimmt die
+ // aktuell gueltige Woche (Vorlage oder Override) als Override fuer "Naechste Woche" (dupgo oben definiert).
+ if(s.wv===0){var nextOv=!!s.ovr[kd(mon(1))];
+  h+=s.dupConfirm?'<div class="det" style="margin:0 0 12px"><b>Woche duplizieren?</b> '+(nextOv?'Nächste Woche ist bereits individuell angepasst und würde überschrieben.':'Übernimmt diese Woche 1:1 als Plan für nächste Woche.')+'<br><button class="link" data-a="dupgo">Ja, übernehmen</button> <button class="link" data-a="dupcancel">Abbrechen</button></div>':'<p class="small" style="margin:0 0 12px"><button class="link" data-a="dupask">Diese Woche für nächste Woche übernehmen</button></p>'}
  h+=offUI();if(max>=3)h+='<div class="warn">Drei harte Tage hintereinander. Atlas empfiehlt dazwischen einen leichten Tag. <button class="link" data-a="warn">Verstanden</button></div>';
  if(s.sports2.length||s.wk){var hcd=hardConflictDays(W);if(hcd.length)h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen (Boxing Science; Übersichtsarbeit zu Kraft- und Ausdauertraining). <button class="link" data-a="warn">Verstanden</button></div>';
   if(!TW.some(function(x){return x==="ruhe"||x==="pause"}))h+='<div class="warn">Diese Woche hat keinen wirklich freien Tag mehr über alle kombinierten Sportarten/Pläne. Fachleute empfehlen mindestens einen Tag mit insgesamt niedriger Belastung (Polar, Combining Sports). <button class="link" data-a="warn">Verstanden</button></div>'}
@@ -3797,7 +3821,7 @@ function woche(){
   // Einheiten, den Erledigungsstatus (dayStatusLbl, nur wenn aussagekraeftig) und einen Pfeil.
   var cnt=r?0:d.ss.length,stLbl=dayStatusLbl(dt,t==="ruhe",!!r),stCls=stLbl==="Erledigt"?"done":stLbl==="Teilweise"?"teil":"";
   var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b><span class="dayCount">'+(cnt?cnt+(cnt===1?' Einheit':' Einheiten'):'')+'</span><span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'')+'<span class="dayChev" aria-hidden="true">'+(o?'▴':'▾')+'</span>';
-  return'<div class="day wday"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length>1,j===0,j===d.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button><p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
+  return'<div class="day wday"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length>1,j===0,j===d.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+'<p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
  h+='<button class="cta" style="margin-top:8px" data-a="ok">'+(s.wv===1?'Nächste Woche passt':'Passt')+'</button><p class="hint">Feste Termine (Vereinstraining, Spiel) verschiebt Atlas nie. Quellen sind Beispiele für den Prototyp und werden vor dem Start von Fachleuten geprüft.</p>';
  return h;
 }
@@ -4104,7 +4128,7 @@ function act(a,v){
  if(a==="offd"){var ix=s.offD.indexOf(+v);if(ix>-1)s.offD.splice(ix,1);else s.offD.push(+v)}
  if(a==="offx")delete s.off[v];
  if(a==="offok"){s.offD.forEach(function(i){s.off[dk(wdate(s.wv,i))]="Pause"});s.offO=false;toast("Eingetragen. Gute Besserung, dein Streak läuft weiter.");return}
- if(a==="wv"){s.wv=+v;s.wopen=null;s.move=null}
+ if(a==="wv"){s.wv=+v;s.wopen=null;s.move=null;s.dupConfirm=false}
  if(a==="ovr1")s.ovr[kd(mon(s.wv))]=JSON.parse(JSON.stringify(s.week));
  if(a==="ovr0")delete s.ovr[kd(mon(s.wv))];
  if(a==="ovr1"||a==="ovr0")initTypes();
@@ -4125,6 +4149,17 @@ function act(a,v){
  if(a==="mvt")s.move.toK=v;
  if(a==="mvcancel"){s.move=null;return}
  if(a==="mvgo"){var mok=moveSession(pdk(s.move.fromK),s.move.idx,pdk(s.move.toK));s.move=null;toast(mok?"Einheit verschoben.":"Verschieben hat nicht geklappt.");return}
+ // "Alternative Einheit waehlen" (Wochenplan-Redesign Schritt B): tauscht Name+Intensitaet gegen
+ // die jeweils andere Variante der Sportart (SP().t.hart/.leicht) - siehe altSessionFor() oben.
+ if(a==="salt"){var aq=String(v).split(","),adt=pdk(aq[0]),add=weekAt(adt)[(adt.getDay()+6)%7],ax=add.ss[+aq[1]];
+  if(!ax.fix){var wasHart=!!ax.h;ax.h=!wasHart;ax.key=false;ax.k=altSessionFor(wasHart);initTypes();toast("Alternative Einheit eingetragen.")}return}
+ // "Woche duplizieren" (Schritt B): uebernimmt die aktuell gueltige "Diese Woche" (Vorlage ODER
+ // bestehender Override, je nachdem was wkOf(0) gerade liefert) 1:1 als Override fuer "Naechste
+ // Woche" - aendert NIE die Vorlage selbst und NIE eine andere Woche. Mit Bestaetigung, falls
+ // naechste Woche schon individuell angepasst war (sonst wuerde das stillschweigend ueberschrieben).
+ if(a==="dupask"){s.dupConfirm=true;return}
+ if(a==="dupcancel"){s.dupConfirm=false;return}
+ if(a==="dupgo"){s.ovr[kd(mon(1))]=JSON.parse(JSON.stringify(wkOf(0)));s.dupConfirm=false;toast("Nächste Woche übernommen.");return}
  // Kalender-Redesign: generische Pause-/Ausfallen-Markierung fuer EINEN beliebigen Kalendertag
  // (nicht wie "offt" fest auf heute verdrahtet) - nutzt dasselbe s.off-Feld wie "Ich konnte nicht
  // trainieren" im Wochenplan/Heute, keine neue Datenstruktur.
