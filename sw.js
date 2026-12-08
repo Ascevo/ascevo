@@ -1,5 +1,5 @@
-var CACHE="ascevo-v187";
-var ASSETS=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon-64.png","./three.module.min.js"];
+var CACHE="ascevo-v188";
+var ASSETS=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon-64.png","./three.module.min.js","./jsm/postprocessing/EffectComposer.js","./jsm/postprocessing/RenderPass.js","./jsm/postprocessing/UnrealBloomPass.js","./jsm/postprocessing/OutputPass.js","./jsm/postprocessing/Pass.js","./jsm/postprocessing/ShaderPass.js","./jsm/postprocessing/MaskPass.js","./jsm/shaders/CopyShader.js","./jsm/shaders/LuminosityHighPassShader.js","./jsm/shaders/OutputShader.js"];
 self.addEventListener("install",function(e){
  self.skipWaiting();
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}).catch(function(){}));
