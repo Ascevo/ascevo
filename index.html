@@ -369,39 +369,7 @@ nav{border-top-color:var(--line)}
 .ec3dCanvas{position:fixed;touch-action:none;cursor:grab;z-index:8}
 .ec3dCanvas:active{cursor:grabbing}
 </style>
-<script type="module">
-// Atlas Energy Core (v180): laedt Three.js als ES-Modul aus einer eigenen, mitgelieferten
-// Datei (kein CDN - gleicher Ursprung, kein Netzwerk-Risiko, in sw.js separat cachebar).
-// Erfolg/Fehlschlag landet in window.__EC3D_STATE, das der Haupt-Code (unten, kein Modul)
-// pollt, da moderne Three.js-Builds kein globales <script>-taugliches Bundle mehr liefern.
-// Seit v188: zusaetzlich die Postprocessing-Module fuer echtes Bloom (UnrealBloomPass) -
-// ebenfalls lokal mitgeliefert (jsm/-Ordner, keine CDN-Abhaengigkeit).
-// Seit v190 (Fix): KEINE Import-Map mehr (type=importmap-Tag entfernt). Die Addon-Dateien
-// importierten "three" bisher per bare specifier, aufgeloest ueber diese Import-Map, die erst
-// relativ neue Browser/WebViews unterstuetzen (z.B. erst ab iOS Safari 16.4) - auf einem
-// aelteren/eingebetteten Browser
-// wirft das einen Modul-Aufloesungsfehler, der hier als Promise-Rejection landet und bisher
-// nur zu einer generischen Fehlermeldung fuehrte. Die jsm/-Dateien importieren "three" jetzt
-// per direktem relativem Pfad (../../three.module.min.js) - funktioniert ueberall, wo ES-
-// Module ueberhaupt laufen, ganz ohne Import-Map.
-Promise.all([
- import("./three.module.min.js"),
- import("./jsm/postprocessing/EffectComposer.js"),
- import("./jsm/postprocessing/RenderPass.js"),
- import("./jsm/postprocessing/UnrealBloomPass.js"),
- import("./jsm/postprocessing/OutputPass.js")
-]).then(function(mods){
- window.THREE=mods[0];
- window.THREE.EffectComposer=mods[1].EffectComposer;
- window.THREE.RenderPass=mods[2].RenderPass;
- window.THREE.UnrealBloomPass=mods[3].UnrealBloomPass;
- window.THREE.OutputPass=mods[4].OutputPass;
- window.__EC3D_STATE="ready";
-}).catch(function(err){
- window.__EC3D_STATE="failed";
- window.__EC3D_FAILMSG=(err&&err.message)?String(err.message):String(err);
-});
-</script>
+<script type="module" src="./ec3d-loader.js"></script>
 </head>
 <body>
 <div id="app"></div>
