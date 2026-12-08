@@ -133,6 +133,28 @@ h2{font-size:30px;margin-bottom:4px}
 .phone{border-radius:32px;background:#000;border:1px solid #262626}
 .wid{border-radius:22px}
 nav{border-top-color:var(--line)}
+/* Wochenplan-Redesign Schritt A (v192): kompakte Wochenuebersicht + aufgewertete Tageskarten.
+   Eigene Klassen statt die bestehende .day-Klasse zu aendern, da .day auch in Plaene/Wettkampf/
+   Fokus-Listen wiederverwendet wird - dort soll sich optisch nichts aendern. */
+.wkStrip{display:flex;gap:6px;margin:4px 0 10px}
+.wkDay{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 7px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);position:relative;min-width:0}
+.wkDay.hart{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.wkDay.ruhe{background:transparent;border-style:dashed}
+.wkDay.pause{background:repeating-linear-gradient(45deg,var(--surface),var(--surface) 5px,var(--line) 5px,var(--line) 10px)}
+.wkDayName{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;opacity:.75}
+.wkDayNum{font-size:15px;font-weight:700}
+.wkDayDot{position:absolute;top:4px;right:5px;font-size:7px;line-height:1;color:var(--accent2)}
+.wkDay.hart .wkDayDot{color:var(--on-accent)}
+.wkStats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute);margin:0 0 14px}
+.wkStats b{color:var(--ink);font-size:13px}
+.wday{border-radius:20px;box-shadow:0 6px 20px var(--shadow)}
+.wday>button{padding:16px}
+.dayHead{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.dayCount{font-size:12px;color:var(--mute);font-weight:500}
+.dayStatus{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--mute);white-space:nowrap}
+.dayStatus.done{background:var(--accent);color:var(--on-accent)}
+.dayStatus.teil{background:var(--tcviolettint,rgba(139,92,246,.15));color:var(--accent2)}
+.dayChev{flex:none;color:var(--mute);font-size:12px;margin-left:4px}
 .goal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:14px}
 .goal b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px}
 .goal span{font-size:13px;color:var(--mute);text-align:right}
@@ -3017,7 +3039,49 @@ function offUI(){
 function todayIdx(){return(new Date().getDay()+6)%7}
 function dayType(d){if(!d.ss.length)return"ruhe";for(var i=0;i<d.ss.length;i++)if(d.ss[i].h)return"hart";return"leicht"}
 function hasKey(d){for(var i=0;i<d.ss.length;i++)if(d.ss[i].key)return true;return false}
+function hasFix(d){for(var i=0;i<d.ss.length;i++)if(d.ss[i].fix)return true;return false}
 function mk(sl,k,h,key){return{sl:sl,k:k,h:h,key:!!key}}
+// Wochenplan-Redesign Schritt A (v192): Hilfsfunktionen fuer die neue Wochenuebersicht und die
+// aufgewerteten Tageskarten. dayFullyDone() spiegelt bewusst dieselbe Erledigt-Logik wie die
+// q()-Funktion in calcStreak() (keine neue Definition von "erledigt" erfinden) - dupliziert statt
+// calcStreak() umzubauen, um am bestehenden Streak-Code nichts zu riskieren. Funktioniert auch fuer
+// HEUTE, weil snapshotToday() den heutigen s.hist-Eintrag bei jedem render() aktuell haelt.
+function dayFullyDone(dt){var k=dk(dt),rec=s.hist[k];
+ if(s.off[k])return true;
+ if(!rec)return false;
+ if(rec.type==="pause")return true;
+ var ok1=(rec.type==="ruhe"&&rec.total===0)||(rec.total>0&&rec.done>=rec.total);
+ if(rec.type2===undefined)return ok1;
+ var ok2=(rec.type2==="ruhe"&&rec.total2===0)||(rec.total2>0&&rec.done2>=rec.total2);
+ return ok1&&ok2}
+// Erledigungsstatus fuer die geschlossene Tageskarte - null bedeutet "kein Status anzeigen"
+// (Zukunft, oder Ruhetag ohne jede Einheit), damit nicht faelschlich "Offen" bei einem Tag steht,
+// der einfach noch gar nicht dran war.
+function dayStatusLbl(dt,isRuhe,isPause){
+ var today=new Date();today.setHours(0,0,0,0);
+ if(isPause)return"Pause";
+ if(isRuhe)return null;
+ if(dt>today)return null;
+ var rec=s.hist[dk(dt)];
+ if(!rec)return null;
+ var total=(rec.total||0)+(rec.total2||0),done=(rec.done||0)+(rec.done2||0);
+ if(total===0)return null;
+ if(done>=total)return"Erledigt";
+ if(done>0)return"Teilweise";
+ return"Offen"}
+// Zaehlt Belastungsarten + erledigte Trainingstage fuer die Wochenuebersicht - ausschliesslich aus
+// echten, bereits vorhandenen Daten (TW-Array wie beim bestehenden Drei-harte-Tage-Check, s.hist
+// fuer den Erledigt-Stand). trainDaysSoFar zaehlt nur Tage bis einschliesslich heute, damit
+// kuenftige Trainingstage den Nenner nicht kuenstlich aufblaehen.
+function weekLoadStats(TW,wv){
+ var today=new Date();today.setHours(0,0,0,0);
+ var hart=0,leicht=0,ruhe=0,doneDays=0,trainDaysSoFar=0;
+ for(var i=0;i<7;i++){
+  var t=TW[i];
+  if(t==="hart")hart++;else if(t==="leicht")leicht++;else if(t==="ruhe")ruhe++;
+  if(t==="hart"||t==="leicht"){var dt=wdate(wv,i);if(dt<=today){trainDaysSoFar++;if(dayFullyDone(dt))doneDays++}}
+ }
+ return{hart:hart,leicht:leicht,ruhe:ruhe,doneDays:doneDays,trainDaysSoFar:trainDaysSoFar}}
 function dayFor(ty){if(ty==="ruhe")return{ss:[]};var T=SP().t,ss=[ty==="leicht"?mk("Abends",T.leicht,false,false):mk("Abends",T.hart,true,ty==="spitze")];if(s.freq==="Zweimal täglich")ss.unshift(mk("Morgens","Athletik",false,false));return{ss:ss}}
 function typeFor(slot){return slot===2?s.type2:s.type}
 function easeBackSoften(ty){return easeBackActive()&&(ty==="hart"||ty==="spitze")?"leicht":ty}
@@ -3597,6 +3661,13 @@ function woche(){
  if(s.infoOpen==="woche")return infoOverlay("Wie der Wochenplan funktioniert",INFOTXT.woche);
  var W=wkOf(s.wv),run=0,max=0,ov=!!s.ovr[kd(mon(s.wv))];var TW=W.map(function(d,i){return s.off[dk(wdate(s.wv,i))]?"pause":dayType(d)});TW.concat(TW).forEach(function(x){run=x==="hart"?run+1:0;max=Math.max(max,run)});
  var h='<h2>Dein Wochenplan<button class="introbtn" data-a="infoopen" data-v="woche" aria-label="Hinweis zum Wochenplan zeigen">ℹ️</button></h2><div class="seg" role="group" aria-label="Woche">'+[[0,"Diese Woche"],[1,"Nächste Woche"]].map(function(x){return'<button data-a="wv" data-v="'+x[0]+'" aria-pressed="'+(s.wv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><p class="why">'+rng(s.wv)+'. Ziel: '+s.goal+'.</p>';
+ // Wochenplan-Redesign Schritt A (v192): kompakte 7-Tage-Uebersicht + Kennzahlen, aus TW/s.hist
+ // berechnet, keine neuen Datenfelder. Tippen auf einen Tag oeffnet/schliesst dieselbe Karte
+ // weiter unten (data-a="wo", identischer Mechanismus).
+ h+='<div class="wkStrip">'+W.map(function(d,i){var dt=wdate(s.wv,i),t=TW[i],key=hasKey(d),fix=hasFix(d);
+  return'<button class="wkDay '+t+'" data-a="wo" data-v="'+i+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+'</button>'}).join("")+'</div>';
+ var wls=weekLoadStats(TW,s.wv);
+ h+='<div class="wkStats"><span><b>'+wls.hart+'</b> intensiv</span><span><b>'+wls.leicht+'</b> leicht</span><span><b>'+wls.ruhe+'</b> Ruhe</span>'+(wls.trainDaysSoFar>0?'<span><b>'+wls.doneDays+'/'+wls.trainDaysSoFar+'</b> erledigt</span>':'')+'</div>';
  h+=ov?'<div class="det" style="margin:0 0 12px"><b>Diese Woche angepasst.</b> Deine Vorlage bleibt unverändert.<br><button class="link" data-a="ovr0">Zurück zur Vorlage</button></div>':'<div class="det" style="margin:0 0 12px"><b>Jede Woche so.</b> Änderungen gelten für alle Wochen.<br><button class="link" data-a="ovr1">Nur diese Woche anders planen</button></div>';
  h+=offUI();if(max>=3)h+='<div class="warn">Drei harte Tage hintereinander. Atlas empfiehlt dazwischen einen leichten Tag. <button class="link" data-a="warn">Verstanden</button></div>';
  if(s.sports2.length||s.wk){var hcd=hardConflictDays(W);if(hcd.length)h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen (Boxing Science; Übersichtsarbeit zu Kraft- und Ausdauertraining). <button class="link" data-a="warn">Verstanden</button></div>';
@@ -3604,7 +3675,11 @@ function woche(){
  if(s.freq==="Zweimal täglich")h+='<div class="warn">Zweimal täglich ist viel. Der Ruhetag ist Pflicht, nicht optional.</div>';
  h+=W.map(function(d,i){var dt=wdate(s.wv,i),r=s.off[dk(dt)],t=r?"pause":dayType(d),w=weekWhy(i),o=s.wopen===i;
   var sum=r?'<div>Pause</div>':d.ss.length?d.ss.map(function(x,j){return'<div>'+(d.ss.length>1?'<b>Einheit '+(j+1)+'</b> · ':'')+esc(x.k||"Neue Einheit")+(x.key?' · '+peak():'')+(x.h?'':' (leicht)')+(x.fix?' · fester Termin':'')+(x.pl?' · Plan':'')+(x.tx?'<br><small>'+esc(x.tx)+'</small>':'')+'</div>'}).join(""):'<div>Ruhetag</div>';
-  return'<div class="day"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b><span class="badge '+t+'">'+tl(t)+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){var id=i+","+j,multi=d.ss.length>1,
+  // Wochenplan-Redesign Schritt A: geschlossener Zustand zeigt zusaetzlich die Anzahl geplanter
+  // Einheiten, den Erledigungsstatus (dayStatusLbl, nur wenn aussagekraeftig) und einen Pfeil.
+  var cnt=r?0:d.ss.length,stLbl=dayStatusLbl(dt,t==="ruhe",!!r),stCls=stLbl==="Erledigt"?"done":stLbl==="Teilweise"?"teil":"";
+  var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b><span class="dayCount">'+(cnt?cnt+(cnt===1?' Einheit':' Einheiten'):'')+'</span><span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'')+'<span class="dayChev" aria-hidden="true">'+(o?'▴':'▾')+'</span>';
+  return'<div class="day wday"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){var id=i+","+j,multi=d.ss.length>1,
    head=(multi?'<div class="t" style="margin:0 0 6px">Einheit '+(j+1)+'</div>':'')+'<input class="inp" style="margin:0 0 8px;padding:12px;font-size:16px" data-k="sess:'+id+',k" type="text" maxlength="40" placeholder="Name der Einheit (z. B. Boxen Technik, Laufen)" value="'+esc(x.k)+'">',
    note='<button class="link" data-a="sn" data-v="'+id+'" style="margin:4px 0;display:block">'+(x.noteO?'Notiz ausblenden':(x.tx?'Notiz bearbeiten':'Einheit dokumentieren?'))+'</button>'+(x.noteO?'<textarea class="inp" style="margin:6px 0 0;padding:12px;font-size:15px" rows="3" data-k="sess:'+id+',tx" placeholder="Was genau hast du gemacht? (optional)">'+esc(x.tx||"")+'</textarea>':(x.tx?'<div style="font-size:13px;opacity:.75;margin:2px 0 6px">'+esc(x.tx)+'</div>':'')),
    reorder=multi?'<button data-a="sup" data-v="'+id+'"'+(j===0?' disabled':'')+' aria-label="Einheit nach oben">↑</button><button data-a="sdn" data-v="'+id+'"'+(j===d.ss.length-1?' disabled':'')+' aria-label="Einheit nach unten">↓</button>':'';
