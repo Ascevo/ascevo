@@ -316,6 +316,8 @@ nav{border-top-color:var(--line)}
 .tcSub{display:block;font-size:11px;font-weight:400;color:var(--mute2);text-align:right;margin-top:1px}
 .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
 .tclink{font-size:13px}
+.tcInp{width:140px;max-width:45vw;padding:5px 9px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);text-align:right}
+.tcInp:focus-visible{outline:2px solid var(--ink)}
 .atlasbox{display:block;width:100%;text-align:left;font:inherit;margin-top:6px;padding:13px 14px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--line);position:relative;z-index:1;cursor:pointer}
 .atlashead{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .atlasdot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
@@ -441,7 +443,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{}};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
@@ -2971,12 +2973,16 @@ function nextEvent(){var td=todayMid(),best=null;Object.keys(s.events).forEach(f
  if(end>=td&&(!best||dt<best.date))best={k:k,date:dt,type:e.type,days:days}});return best}
 function eventNudge(){if(nextEvent())return"";if(s.notifEvent===false)return"";if(s.evAskAfter&&todayMid()<pdk(s.evAskAfter))return"";
  return'<div class="det" style="margin:0 0 12px"><b>Nächster Termin?</b><p class="small" style="margin:6px 0 8px">Trag im Kalender ein, wann dein nächster Wettkampf, Turnier oder Saisonstart ist.</p><div class="fb"><button data-a="tab" data-v="kalender">Im Kalender eintragen</button><button class="link" data-a="evsnooze">Weiß ich noch nicht</button></div></div>'}
-function eventInfo(){var e=nextEvent();if(!e)return"";
+// Liefert Label+Text fuer den naechsten Wettkampf/Stichtag als einzelne Zeile - zieht seit v181
+// bewusst als Zeile in die Daily-Pulse-Karte (tagUeberblick) statt wie zuvor als eigene .det-Box
+// unter "Mehr anzeigen"; frueher eventInfo() genannt, gleiche Berechnung, nur Rueckgabeform
+// angepasst (Objekt statt fertigem HTML-Block), damit sie als normale tcRow passt.
+function eventLine(){var e=nextEvent();if(!e)return null;
  var dl=Math.round((e.date-todayMid())/86400000),txt;
  if(dl>0)txt="Noch "+dl+(dl===1?" Tag":" Tage")+" bis "+(e.type==="saison"?"zum Saisonstart":e.type==="turnier"?"zum Turnierstart":"zum Wettkampf");
  else if(e.type==="turnier")txt="Turnier läuft (Tag "+(1-dl)+" von "+e.days+")";
  else txt=e.type==="saison"?"Heute ist Saisonstart.":"Heute ist es so weit.";
- return'<div class="det" style="margin:0 0 12px"><b>'+evLabel(e.type)+'</b><br>'+txt+'</div>'}
+ return{label:evLabel(e.type),txt:txt}}
 function cornerSlot(){return easeBackCard()||recHint()||stufeCard()||eventNudge()||""}
 function wdate(off,i){var d=mon(off);d.setDate(d.getDate()+i);return d}
 function todayOff(){return s.off[dk(new Date())]||null}
@@ -3322,6 +3328,12 @@ function tagUeberblick(){
  var h='<div class="tagcard'+(all?" done":"")+'"><div class="glow-v" aria-hidden="true"></div><div class="glow-i" aria-hidden="true"></div>';
  h+='<div class="tcTop"><div class="tcOrb" aria-hidden="true"></div><div><span class="tcGreet">Dein Tag im Überblick</span><span class="tcStatusTxt">'+esc(greet)+'</span></div></div>';
  h+='<div class="tcRow"><span class="tcLbl">Training</span><span class="tcVal">'+esc(typLbl)+' · '+esc(statusLbl)+(ltToday&&ltToday.durationSec!=null?'<span class="tcSub">'+esc(fmtWearDur(ltToday.durationSec))+(ltToday.sport?' · '+esc(fmtWearSport(ltToday.sport)):'')+'</span>':(core>0?'<span class="tcSub">'+cd+' von '+core+' Kernpunkten</span>':''))+'</span></div>';
+ var today=dk(new Date()),dgVal=s.dgoal[today]||"";
+ if(s.dgoalOpen)h+='<div class="tcRow" style="align-items:center"><span class="tcLbl">Tagesziel</span><span style="display:flex;gap:6px;align-items:center"><input class="tcInp" data-k="dgoal:'+today+'" value="'+esc(dgVal)+'" placeholder="z.B. Technik sauber" maxlength="40"><button class="link tclink" data-a="dgoalopen">Fertig</button></span></div>';
+ else if(dgVal.trim())h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><span class="tcVal">'+esc(dgVal)+'<button class="link tclink" data-a="dgoalopen" style="display:block;margin-top:2px;text-align:right">Ändern</button></span></div>';
+ else h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><button class="link tclink" data-a="dgoalopen">Eintragen</button></div>';
+ var ev=eventLine();
+ if(ev)h+='<div class="tcRow"><span class="tcLbl">'+esc(ev.label)+'</span><span class="tcVal">'+esc(ev.txt)+'</span></div>';
  if(rpeAvg!=null)h+='<div class="tcRow"><span class="tcLbl">Trainingsintensität</span><span class="tcVal">'+rpeAvg+' / 10<span class="tcSub">'+rpeLabel(rpeAvg)+'</span></span></div>';
  if(feelWorst!=null)h+='<div class="tcRow"><span class="tcLbl">Körpergefühl</span><span class="pill pill-v">'+SF[feelWorst][0]+' '+SF[feelWorst][1]+'</span></div>';
  if(energyLbl)h+='<div class="tcRow"><span class="tcLbl">Energielevel</span><span class="pill pill-i">'+esc(energyLbl)+'</span></div>';
@@ -3455,7 +3467,7 @@ function heute(){
  h+=r?pauseUI(r):'<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:12px 0 0" data-a="offt">Ich konnte nicht trainieren</button>';
  h+=prFlagRecent();
  h+='<button class="link" data-a="heutemore" style="margin-top:8px;display:block">'+(s.heuteMore?'Weniger anzeigen':'Mehr anzeigen')+'</button>';
- if(s.heuteMore){h+=cornerSlot();h+=stufeCard2();h+=eventInfo();h+=modRow();h+=loadCard()}
+ if(s.heuteMore){h+=cornerSlot();h+=stufeCard2();h+=modRow();h+=loadCard()}
  h+='<button class="link" data-a="feelchg" style="margin-top:12px">'+(f!==undefined?'Gefühl heute ändern ('+FE[f][0]+' '+FE[f][1]+')':'Wie fühlst du dich heute?')+'</button>';
  h+='<button class="link" data-a="prtoggle" style="margin-top:4px;display:block">'+(s.prOpen?'Abbrechen':'Bestwert erreicht?')+'</button>';
  if(s.prOpen)h+='<div class="det" style="margin:10px 0 0"><label class="lab">Was genau war dein Bestwert?<textarea class="inp" data-k="prText" rows="2" maxlength="120" placeholder="z. B. 60kg Bankdrücken x8">'+esc(s.prText)+'</textarea></label><button class="cta" data-a="prsave">Eintragen</button><p class="small" style="margin-top:6px">Sichtbar für deine Crew, kein Zahlenvergleich - nur damit sie sich mit dir freuen können.</p></div>';
@@ -3768,6 +3780,7 @@ function act(a,v){
  if(a==="prtoggle"){s.prOpen=!s.prOpen;s.prText=""}
  if(a==="heutemore")s.heuteMore=!s.heuteMore;
  if(a==="ectoggle")s.ecOpen=!s.ecOpen;
+ if(a==="dgoalopen")s.dgoalOpen=!s.dgoalOpen;
  if(a==="prsave"){var ptxt=(s.prText||"").trim();if(!ptxt){toast("Schreib kurz, was dein Bestwert war.");return}s.pr.push({date:dk(new Date()),text:ptxt});if(s.pr.length>20)s.pr.shift();s.prOpen=false;s.prText="";toast(starGlyph()+"Bestwert eingetragen. Stark!");return}
  if(a==="mtest"){var tk=dk(new Date());delete s.feel[tk];delete s.skip[tk];var pre3=tk+"_";Object.keys(s.done).forEach(function(k){if(k.indexOf(pre3)===0&&/_s\d/.test(k))delete s.done[k]});s.mstep=0;s.setO=false;if(!inWin(nowH()))s.simH=String(+s.winFrom)}
  if(a==="offt"){s.off[dk(new Date())]="Pause";toast("Pause eingetragen. Dein Streak läuft weiter.");return}
@@ -3909,6 +3922,7 @@ document.getElementById("app").addEventListener("input",function(e){var k=e.targ
  if(k.indexOf("sess:")===0){var p=k.slice(5).split(","),dd=wkOf(s.wv)[+p[0]],x=dd.ss[+p[1]];x[p[2]]=e.target.value;save();return}
  if(k.indexOf("birth:")===0){setBirthPart(k.slice(6),e.target.value);render();return}
  if(k.indexOf("log:")===0){if(!s.logDraft)s.logDraft={};s.logDraft[k.slice(4)]=e.target.value;if(e.target.tagName==="SELECT")render();else save();return}
+ if(k.indexOf("dgoal:")===0){s.dgoal[k.slice(6)]=e.target.value;save();return}
  s[k]=e.target.value;if(k==="birth")s.goal="";var c=document.querySelector(".cta");if(c)c.disabled=!valid();if(e.target.tagName==="SELECT")render();else save()});
 document.getElementById("app").addEventListener("focusout",function(e){var k=e.target.dataset.k;if(!k||k.indexOf("sess:")!==0)return;
  var old=e.target.parentNode&&e.target.parentNode.querySelector(".savedhint");if(old)old.parentNode.removeChild(old);
