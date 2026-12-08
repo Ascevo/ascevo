@@ -329,10 +329,11 @@ nav{border-top-color:var(--line)}
 .atlastxt{font-size:13px;line-height:1.5;color:var(--ink);margin:0}
 @keyframes tcpulse{0%,100%{transform:perspective(260px) rotateX(8deg) rotateY(-6deg) scale(1)}50%{transform:perspective(260px) rotateX(8deg) rotateY(-6deg) scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.tcOrb{animation:none!important}}
-.ecWrap{width:100%;display:flex;justify-content:center;margin:2px 0 10px}
+.ecWrap{width:100%;display:flex;justify-content:center;margin:2px 0 10px;position:relative}
 .ecStage{position:relative;width:clamp(150px,45%,210px);aspect-ratio:1/1;transform-style:preserve-3d;transform:perspective(900px) rotateX(-12deg) rotateY(0deg);cursor:grab;touch-action:none;will-change:transform}
 .ecStage:active{cursor:grabbing}
-.ecCore{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--surface2),var(--accent) 55%,var(--ink) 100%);box-shadow:0 0 calc(6px + 26px*var(--ec-energy,0)) calc(1px + 8px*var(--ec-energy,0)) var(--accent),inset -8px -8px 16px rgba(0,0,0,.35),inset 6px 6px 14px rgba(255,255,255,.2);transform-style:preserve-3d}
+.ecCore{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--surface2),var(--accent) 55%,var(--ink) 100%);box-shadow:0 0 calc(6px + 26px*var(--ec-energy,0)) calc(1px + 8px*var(--ec-energy,0)) var(--accent),inset -8px -8px 16px rgba(0,0,0,.35),inset 6px 6px 14px rgba(255,255,255,.2);filter:brightness(calc(.55 + .45*var(--ec-energy,0))) saturate(calc(.55 + .45*var(--ec-energy,0)));transform-style:preserve-3d}
+.ecBlockRing{position:absolute;top:0;left:50%;transform:translateX(-50%) scale(1.08);width:clamp(150px,45%,210px);aspect-ratio:1/1;border-radius:50%;background:conic-gradient(var(--accent2) calc(var(--ec-block,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));opacity:.6;pointer-events:none}
 .ecRing{position:absolute;inset:4%;border-radius:50%;border:1.6px solid var(--accent2);opacity:calc(.3 + .4*var(--ec-energy,0));transform-style:preserve-3d}
 .ecRing.r1{transform:rotateX(78deg)}
 .ecRing.r2{transform:rotateY(65deg) rotateX(78deg)}
@@ -3337,15 +3338,24 @@ function energyCoreProgress(){
  return{r:r,cd:cd,core:core,pct:core>0?cd/core:0}
 }
 var ECDOTS=[[0,6,74],[60,-10,70],[120,8,72],[180,-6,76],[240,10,71],[300,-8,73]];
+function energyCoreBlockPct(){
+ var e=G();
+ if(!e||!e.tw)return null;
+ var wk=elapsedWk();
+ return Math.max(0,Math.min(1,wk/e.tw))
+}
 function energyCore(){
  var p=energyCoreProgress(),pct=p.r?0:p.pct,today=dk(new Date());
  var isFull=!p.r&&p.core>0&&p.cd>=p.core,justActivated=false;
  if(isFull&&!s.ecFullSeen[today]){s.ecFullSeen[today]=true;justActivated=true}
  if(!isFull&&s.ecFullSeen[today])s.ecFullSeen[today]=false;
+ var blockPct=energyCoreBlockPct();
  var h='<div class="ecWrap'+(justActivated?" ecfull":"")+'" aria-hidden="true"><div class="ecStage" style="--ec-energy:'+pct.toFixed(3)+'">';
  h+='<div class="ecRing r1"></div><div class="ecRing r2"></div><div class="ecRing r3"></div><div class="ecCore"></div>';
  h+='<div class="ecDots">'+ECDOTS.map(function(d){return'<span class="ecDot" style="transform:rotateY('+d[0]+'deg) rotateX('+d[1]+'deg) translateZ('+d[2]+'px)"></span>'}).join("")+'</div>';
- h+='</div></div>';
+ h+='</div>';
+ if(blockPct!==null)h+='<div class="ecBlockRing" style="--ec-block:'+blockPct.toFixed(3)+'"></div>';
+ h+='</div>';
  h+='<div id="ec3dDiag" class="mute" style="font-size:11px;text-align:center;margin:-8px 0 10px;display:none"></div>';
  h+='<button class="link ecInfoBtn" data-a="ectoggle" style="display:block;margin:0 auto 14px;text-align:center">'+(s.ecOpen?"Werte ausblenden":"Tageswerte anzeigen")+'</button>';
  if(s.ecOpen)h+=ecOverview(p);
