@@ -350,6 +350,18 @@ nav{border-top-color:var(--line)}
 .ecSumTxt b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700;margin-bottom:2px;text-transform:uppercase}
 .ecSumChev{flex:none;color:var(--mute);font-size:12px}
 .ecOverview .ecRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.trHead{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin:12px 0 0;text-align:left;box-shadow:0 6px 20px var(--shadow)}
+.trIcon{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcicesoft,rgba(127,217,255,.15));color:var(--accent2)}
+.trLbl{flex:1;font-size:13px;line-height:1.3;color:var(--mute)}
+.trLbl b{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.trChev{flex:none;color:var(--mute);font-size:12px;transition:transform .25s ease}
+.trHead.open .trChev{transform:rotate(180deg)}
+.trBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.trBody.open{grid-template-rows:1fr}
+.trBodyInner{overflow:hidden;min-height:0;opacity:0;transition:opacity .25s ease}
+.trBody.open .trBodyInner{opacity:1}
+.trBodyInner>:first-child{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.trBody,.trBodyInner,.trChev{transition:none}}
 @keyframes ecflash{0%,100%{filter:brightness(1)}30%{filter:brightness(1.9)}}
 .ecWrap.ecfull .ecCore{animation:ecflash 1.1s ease-out}
 @media(prefers-reduced-motion:reduce){.ecWrap.ecfull .ecCore{animation:none!important}}
@@ -3539,6 +3551,22 @@ function einheitBlock(slot){
  h+='<div class="list">'+L.map(function(i){var d=s.done[keyFor(slot,i)],row='<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="'+slot+'|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>';if(d&&isSessItem(i.id))row+=feelRow(keyFor(slot,i));return row}).join("")+'</div>';
  h+='<p class="why">'+txt+'<button data-a="'+(slot===2?"src2":"src")+'">Quelle</button></p>'+(openK?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
  return h}
+var TRAINICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="6" height="10" rx="1"/><path d="M5 10v4M3 9v6M19 10v4M21 9v6"/></svg>';
+// Trainingseinheiten-Bereich einklappbar (v189, auf Nutzerwunsch): fasst Tagestyp-Auswahl,
+// Checkliste und Begruendungstext (bzw. bei "Zweimal taeglich" beide einheitBlock()s) in EINE
+// Dashboard-Karte zusammen, die standardmaessig geschlossen ist (s.trOpen). Bewusst NICHT ueber
+// den normalen act()/render()-Zyklus animiert (render() ersetzt bei jedem Klick das komplette
+// #app-innerHTML neu - ein frisch eingefuegter Knoten kann nicht von einem Vorzustand aus
+// uebergangsanimiert werden). Der Klick-Handler unten greift bei data-a="trtoggle" deshalb VOR
+// act() ein und schaltet die vorhandenen DOM-Knoten direkt um (gleiches Prinzip wie beim Energy
+// Core, der aus demselben Grund ausserhalb von render() lebt) - dadurch kann die CSS-Transition
+// (grid-template-rows + Opacity) wirklich zwischen zwei Zustaenden desselben Knotens animieren.
+function trainCard(inner,count,isPause){
+ var open=!!s.trOpen,label=isPause?"Pause heute":(count+(count===1?" Einheit":" Einheiten"));
+ var h='<button class="trHead'+(open?" open":"")+'" data-a="trtoggle" aria-expanded="'+open+'" aria-controls="trBody">';
+ h+='<span class="trIcon">'+TRAINICON+'</span><span class="trLbl"><b>Trainingseinheiten</b>'+label+'</span><span class="trChev" aria-hidden="true">▾</span></button>';
+ h+='<div class="trBody'+(open?" open":"")+'" id="trBody"><div class="trBodyInner">'+inner+'</div></div>';
+ return h}
 function heute(){
  if(s.infoOpen==="heute")return infoOverlay("Wie die Heute-Seite funktioniert",INFOTXT.heute);
  var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
@@ -3554,15 +3582,16 @@ function heute(){
   var L1s=itemsFor(1),c1s=L1s.filter(function(i){return i.core}),cd1s=c1s.filter(function(i){return s.done[keyFor(1,i)]}).length;
   var L2s=itemsFor(2),c2s=L2s.filter(function(i){return i.core}),cd2s=c2s.filter(function(i){return s.done[keyFor(2,i)]}).length;
   h+='<div class="det" style="margin:0 0 4px"><b>Heute gesamt</b><br>'+(cd1s+cd2s)+' von '+(c1s.length+c2s.length)+' Kernpunkten (1. + 2. Einheit zusammen)</div>';
-  h+=einheitBlock(1)+einheit2Hint()+einheitBlock(2);
+  h+=trainCard(einheitBlock(1)+einheit2Hint()+einheitBlock(2),2,false);
  } else {
   var L=itemsFor(1),core=L.filter(function(i){return i.core}),cd=core.filter(function(i){return s.done[keyFor(1,i)]}).length,all=cd===core.length;
   var w=r?["Pause ist Teil des Weges, besonders bei Krankheit oder Verletzung. Der Streak läuft weiter.","Quelle folgt (medizinisch zu prüfen)"]:WHY[ctxTFor(1)],txt=w[0].replace("{P}",peak());
   var line=r?"Pause heute. Dein Streak läuft weiter. Erhol dich.":all?"Kernpunkte erledigt. Der Streak läuft.":CORNER[ctxTFor(1)].replace("{P}",peak());
-  h+=r?'':'<div class="seg" role="group" aria-label="Tagestyp">'+TYPES.map(function(t){return'<button data-a="type" data-v="'+t+'" aria-pressed="'+(s.type===t)+'">'+tl(t)+'</button>'}).join("")+'</div>';
   h+='<div class="corner'+(!r&&s.type==="hart"?" hart":"")+'"><div class="cornerRow">'+progressRing(cd,core.length)+'<div><p>'+line+'</p><span>Kernpunkte '+cd+' von '+core.length+'</span></div></div></div>';
-  h+='<div class="list">'+L.map(function(i){var d=s.done[keyFor(1,i)],row='<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="1|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>';if(d&&isSessItem(i.id))row+=feelRow(keyFor(1,i));return row}).join("")+'</div>';
-  h+='<p class="why">'+txt+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
+  var trInner=r?'':'<div class="seg" role="group" aria-label="Tagestyp">'+TYPES.map(function(t){return'<button data-a="type" data-v="'+t+'" aria-pressed="'+(s.type===t)+'">'+tl(t)+'</button>'}).join("")+'</div>';
+  trInner+='<div class="list">'+L.map(function(i){var d=s.done[keyFor(1,i)],row='<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="1|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>';if(d&&isSessItem(i.id))row+=feelRow(keyFor(1,i));return row}).join("")+'</div>';
+  trInner+='<p class="why">'+txt+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
+  h+=trainCard(trInner,1,r);
  }
  h+=r?pauseUI(r):'<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:12px 0 0" data-a="offt">Ich konnte nicht trainieren</button>';
  h+=prFlagRecent();
@@ -4017,6 +4046,19 @@ function act(a,v){
  render();
 }
 document.getElementById("app").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||busy)return;var a=b.dataset.a,v=b.dataset.v,ap=document.getElementById("app");
+ if(a==="trtoggle"){
+  // Bewusst AUSSERHALB von act()/render(): render() ersetzt bei jedem Aufruf das komplette
+  // #app-innerHTML, wodurch ein frisch eingefuegter Knoten nie von einem Vorzustand aus
+  // uebergangsanimiert werden kann. Hier bleiben die bestehenden DOM-Knoten erhalten, nur ihre
+  // Klassen/Attribute wechseln - dadurch kann die CSS-Transition (grid-template-rows + Opacity)
+  // tatsaechlich zwischen zwei Zustaenden desselben Knotens animieren (gleiches Prinzip wie der
+  // Energy Core, der aus demselben Grund ausserhalb von render() lebt).
+  s.trOpen=!s.trOpen;save();
+  var body=document.getElementById(b.getAttribute("aria-controls"));
+  b.setAttribute("aria-expanded",s.trOpen);b.classList.toggle("open",s.trOpen);
+  if(body)body.classList.toggle("open",s.trOpen);
+  return
+ }
  if((a==="next"||a==="back")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){busy=true;ap.classList.add("fo");setTimeout(function(){act(a,v);ap.classList.remove("fo");ap.classList.add("fi");busy=false;setTimeout(function(){ap.classList.remove("fi")},300)},180)}else act(a,v)});
 document.getElementById("app").addEventListener("input",function(e){var k=e.target.dataset.k;if(!k)return;
  if(k.indexOf("sess:")===0){var p=k.slice(5).split(","),dd=wkOf(s.wv)[+p[0]],x=dd.ss[+p[1]];x[p[2]]=e.target.value;save();return}
