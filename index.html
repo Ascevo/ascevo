@@ -369,15 +369,21 @@ nav{border-top-color:var(--line)}
 .ec3dCanvas{position:fixed;touch-action:none;cursor:grab;z-index:8}
 .ec3dCanvas:active{cursor:grabbing}
 </style>
-<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module">
 // Atlas Energy Core (v180): laedt Three.js als ES-Modul aus einer eigenen, mitgelieferten
 // Datei (kein CDN - gleicher Ursprung, kein Netzwerk-Risiko, in sw.js separat cachebar).
 // Erfolg/Fehlschlag landet in window.__EC3D_STATE, das der Haupt-Code (unten, kein Modul)
 // pollt, da moderne Three.js-Builds kein globales <script>-taugliches Bundle mehr liefern.
 // Seit v188: zusaetzlich die Postprocessing-Module fuer echtes Bloom (UnrealBloomPass) -
-// ebenfalls lokal mitgeliefert (jsm/-Ordner, keine CDN-Abhaengigkeit), ueber die obige
-// Import-Map aufloesbar (die Addon-Dateien importieren intern per bare specifier "three").
+// ebenfalls lokal mitgeliefert (jsm/-Ordner, keine CDN-Abhaengigkeit).
+// Seit v190 (Fix): KEINE Import-Map mehr (type=importmap-Tag entfernt). Die Addon-Dateien
+// importierten "three" bisher per bare specifier, aufgeloest ueber diese Import-Map, die erst
+// relativ neue Browser/WebViews unterstuetzen (z.B. erst ab iOS Safari 16.4) - auf einem
+// aelteren/eingebetteten Browser
+// wirft das einen Modul-Aufloesungsfehler, der hier als Promise-Rejection landet und bisher
+// nur zu einer generischen Fehlermeldung fuehrte. Die jsm/-Dateien importieren "three" jetzt
+// per direktem relativem Pfad (../../three.module.min.js) - funktioniert ueberall, wo ES-
+// Module ueberhaupt laufen, ganz ohne Import-Map.
 Promise.all([
  import("./three.module.min.js"),
  import("./jsm/postprocessing/EffectComposer.js"),
@@ -391,7 +397,10 @@ Promise.all([
  window.THREE.UnrealBloomPass=mods[3].UnrealBloomPass;
  window.THREE.OutputPass=mods[4].OutputPass;
  window.__EC3D_STATE="ready";
-}).catch(function(){window.__EC3D_STATE="failed"});
+}).catch(function(err){
+ window.__EC3D_STATE="failed";
+ window.__EC3D_FAILMSG=(err&&err.message)?String(err.message):String(err);
+});
 </script>
 </head>
 <body>
@@ -4111,7 +4120,7 @@ var EC3D={supported:null,hasWebgl2:null,active:false,inited:false,failed:false,f
  tryInit:function(){
   if(this.inited||this.failed)return;
   if(!this.webglOk()){this.failed=true;this.failReason="WebGL ist in diesem Browser/Geraet nicht verfuegbar.";return}
-  if(window.__EC3D_STATE==="failed"){this.failed=true;this.failReason="Die 3D-Bibliothek (three.module.min.js) konnte nicht geladen werden (Netzwerk- oder Dateifehler).";return}
+  if(window.__EC3D_STATE==="failed"){this.failed=true;this.failReason="Die 3D-Bibliothek konnte nicht geladen werden"+(window.__EC3D_FAILMSG?" ("+window.__EC3D_FAILMSG+")":" (Netzwerk- oder Dateifehler).");return}
   if(window.__EC3D_STATE!=="ready"||!window.THREE){
    var now0=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
    if(now0-EC3D_T0>12000){this.failed=true;this.failReason="Die 3D-Bibliothek laedt seit ueber 12 Sekunden nicht fertig (sehr langsame oder blockierte Verbindung)."}
