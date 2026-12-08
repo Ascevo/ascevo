@@ -3281,7 +3281,7 @@ function render(){
  if(!s.onboard&&s.week&&s.week.length){snapshotToday();var curStreak=calcStreak();if(curStreak>(s.bestStreak||0))s.bestStreak=curStreak}
  var h=s.onboard?onboard():(s.tab==="heute"?heute():s.tab==="woche"?woche():s.tab==="plaene"?plaene():s.tab==="wettkampf"?wettkampf():s.tab==="log"?logTab():s.tab==="kalender"?kalender():s.tab==="crew"?crew():widget());
  if(!s.onboard)h=notifBell()+profileBtn()+h;
- if(!s.onboard)h+='<nav><div>'+[["heute","Heute",HEUTEICON],["woche","Woche",WOCHEICON],["plaene","Pläne",null],["wettkampf","Wettkampf",WETTKAMPFICON],["log",logLabel(),LOGICON],["kalender","Kalender",KALENDERICON],["crew","Crew",CREWICON]].map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(s.tab===t[0]?' aria-current="page"':'')+(t[2]?' aria-label="'+t[1]+'"':'')+'>'+(t[2]||t[1])+'</button>'}).join("")+'</div></nav>';
+ if(!s.onboard)h+='<nav><div>'+[["heute","Heute",HEUTEICON],["woche","Woche",WOCHEICON],["plaene","Pläne",PLAENEICON],["wettkampf","Wettkampf",WETTKAMPFICON],["log",logLabel(),LOGICON],["kalender","Kalender",KALENDERICON],["crew","Crew",CREWICON]].map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(s.tab===t[0]?' aria-current="page"':'')+(t[2]?' aria-label="'+t[1]+'"':'')+'>'+(t[2]||t[1])+'</button>'}).join("")+'</div></nav>';
  if(!s.onboard){if(s.setO)h+=settings();h+='<button class="fab" data-a="chatopen" aria-label="Frag Atlas">'+compassGlyph()+'</button>';if(s.chatOpen)h+=chat();if(s.notifOpen)h+=notifPanel();if(s.mstep===1||morningDue()||s.mforce)h+=morning()}
  if(s.toast)h+='<div class="toast" role="status">'+s.toast+'</div>';
  document.getElementById("app").innerHTML=h;
@@ -3468,6 +3468,7 @@ var WOCHEICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
 var KALENDERICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg>';
 var WETTKAMPFICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
 var LOGICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 7 2 2-4 9-4-9 2-2z"/><path d="M9.5 10h5"/></svg>';
+var PLAENEICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg>';
 var MOCKCREW=[
  {name:"Jonas",sport:"Boxen",today:"hart",week:4,best:7,pr:{text:"Sparring, 3 Runden ohne Pause durchgehalten",when:"vor 2 Tagen"}},
  {name:"Lea",sport:"Laufen",today:null,week:3,best:14,pr:null},
