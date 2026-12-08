@@ -496,11 +496,15 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{}};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={}}}catch(e){}})();
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
+ // Trainingsplan-Zuweisungssystem (Schritt B): offene Auswahl-/Busy-/Fehlerzustaende sind rein
+ // transient und werden wie die anderen Modal-/Busy-Flags oben bei jedem Laden zurueckgesetzt;
+ // die eigenen ausgehenden Zuweisungen und lokalen "Nicht jetzt"-Dismisses bleiben erhalten.
+ s.assignCompose=null;s.assignBusy=false;s.assignMsg="";if(!s.crewAssignmentsOut)s.crewAssignmentsOut={};if(!s.assignDismiss)s.assignDismiss={}}}catch(e){}})();
 // Geraete-Kennzeichen fuer die Wearable-Anbindung: bewusst NICHT Teil von s/ascevo_state,
 // damit es ein "Alle Daten loeschen" ueberlebt (serverseitige Tokens haengen daran).
 var DEVICE_ID=(function(){try{var id=localStorage.getItem("ascevo_device_id");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("ascevo_device_id",id)}return id}catch(e){return ""}})();
@@ -2893,6 +2897,7 @@ function planDetail(b){var q=PLANS[s.sport][b],onAM=!!(s.plan&&s.plan.b===b),onP
  else if(twice&&s.plan&&s.planPM){h+='<div class="mute" style="margin-top:10px">Morgens und abends sind schon belegt. Beende zuerst einen Bereich, um zu diesem zu wechseln.</div>'}
  else{var lbl=!twice?(s.plan?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)'):(!s.plan&&!s.planPM?'Plan starten (Stufe 1)':(s.plan?'Zusätzlich abends starten (Stufe 1)':'Zusätzlich morgens starten (Stufe 1)'));
   h+='<button class="cta" data-a="pstart" data-v="'+b+'">'+lbl+'</button>'}
+ if(s.crewPeers&&s.crewPeers.length)h+='<button class="link" data-a="assignopen" data-v="own|'+esc(b)+'" style="margin-top:8px">An Crew-Mitglied senden</button>';
  h+=exportBtn("plan|"+s.sport+"|"+b);
  return h}
 function planDetail2(sport,b){var q=PLANS[sport][b],cur=s.plans2.filter(function(x){return x.sport===sport})[0],on=cur&&cur.b===b,h='<button class="back pback" data-a="pv2x" aria-label="Zurück">←</button>';
@@ -2907,6 +2912,7 @@ function planDetail2(sport,b){var q=PLANS[sport][b],cur=s.plans2.filter(function
  h+=(s.planConfirm&&s.planConfirm.kind==="pstart2"&&s.planConfirm.v===(sport+"|"+b))?'<div class="det" style="margin-top:10px"><b>Bereich wechseln?</b> Du hast aktuell '+esc(s.planConfirm.from)+' (Stufe '+s.planConfirm.fromSt+' von 3) für '+esc(sport)+' aktiv. Das wird beendet und durch '+esc(b)+' ersetzt.<br><button class="cta" style="margin-top:10px" data-a="pstartgo">Ja, wechseln</button> <button class="link" data-a="pstartcancel">Abbrechen</button></div>'
   :on?'<button class="cta" data-a="pend2" data-v="'+esc(sport)+'">Plan beenden</button>'+(cur.st>1?'<button class="link" data-a="pdown2" data-v="'+esc(sport)+'" style="margin-top:8px">Eine Stufe zurück</button>':'')
   :'<button class="cta" data-a="pstart2" data-v="'+esc(sport)+'|'+b+'">'+(cur?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)')+'</button>';
+ if(s.crewPeers&&s.crewPeers.length)h+='<button class="link" data-a="assignopen" data-v="comb|'+esc(sport)+'|'+esc(b)+'" style="margin-top:8px">An Crew-Mitglied senden</button>';
  h+=exportBtn("plan|"+sport+"|"+b);
  return h}
 function raceDetail(typ){var q=RACEPLANS[typ],on=s.race&&s.race.typ===typ,rp=on?racePhase(typ,s.race.datum):null;
@@ -3062,9 +3068,9 @@ function doPstart(v){
   else if(!s.planPM)s.planPM={b:v,st:1};
   else{toast("Du hast schon zwei Bereiche aktiv (morgens und abends). Beende zuerst einen, um zu wechseln.");return}
  } else s.plan={b:v,st:1};
- s.simW="0";s.race=null;applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.")}
+ s.simW="0";s.race=null;applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");ackIfAssigned(s.sport,v)}
 function doPstart2(v){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1);
- s.plans2=s.plans2.filter(function(x){return x.sport!==psport});s.plans2.push({sport:psport,b:pb,st:1});s.simW="0";applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.")}
+ s.plans2=s.plans2.filter(function(x){return x.sport!==psport});s.plans2.push({sport:psport,b:pb,st:1});s.simW="0";applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");ackIfAssigned(psport,pb)}
 // TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): eine Karte pro Bereich, fuer die eigene
 // Leitsportart UND fuer kombinierte Sportarten gleichermassen nutzbar (bereichStatus() kennt
 // beide Faelle). "has" steuert den deaktivierten "bald"-Zustand (noch kein Plan hinterlegt).
@@ -3076,6 +3082,7 @@ function bereichCard(sport,b,has){
  +(has?'<div class="tcRow"><span class="tcLbl">Dauer pro Einheit</span><span class="tcVal">'+(dur||'–')+'</span></div><div class="tcRow"><span class="tcLbl">Stufen</span><span class="tcVal">3</span></div>':'')
  +'<button class="cta" style="margin-top:12px"'+(has?openAttr:' disabled')+'>'+(has?'Öffnen':'Bald verfügbar')+'</button></div>'}
 function plaene(){var P=PLANS[s.sport];
+ if(s.assignCompose)return assignComposeView();
  if(!s.planIntroSeen||s.planIntroOpen)return planIntro();
  if(s.pv2){var q2=s.pv2.split("|");if(PLANS[q2[0]]&&PLANS[q2[0]][q2[1]])return planDetail2(q2[0],q2[1])}
  if(!P)return'<h2>Pläne</h2><div class="det">Für '+esc(s.sport)+' gibt es noch keinen eigenen Plan. Atlas arbeitet daran, bis dahin gilt der allgemeine Wochenplan. Hier erscheinen immer nur Pläne deiner eigenen Sportart.</div>';
@@ -3086,6 +3093,18 @@ function plaene(){var P=PLANS[s.sport];
  if(s.planPM){var ePM=elig2(s.planPM);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv (abends): '+s.planPM.b+' · Stufe '+s.planPM.st+' von 3</b><br>'+ePM.msg+(ePM.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="PM">Auf Stufe '+(s.planPM.st+1)+' steigern</button>':'')+'</div>'}
  if(s.freq==="Zweimal täglich"&&!s.plan&&!s.planPM)h+='<p class="mute" style="margin:0 0 12px">Bei Zweimal täglich kannst du zwei Bereiche gleichzeitig laufen lassen – einen morgens, einen abends.</p>';
  if(s.sport==="Laufen"&&s.race&&RACEPLANS[s.race.typ]){var rp2=racePhase(s.race.typ,s.race.datum);if(rp2)h+='<div class="det" style="margin:0 0 12px"><b>Aktiv: Rennplan '+s.race.typ+' · '+rp2.phase.n+'</b><br>'+(rp2.wtr>=0?'Noch '+rp2.wtr+(rp2.wtr===1?' Woche':' Wochen')+' bis zum Rennen':'Renndatum liegt in der Vergangenheit')+'</div>'}
+ // TRAININGSPLAN-ZUWEISUNGSSYSTEM (Schritt B): eingehende Zuweisungen verbundener Personen -
+ // ausgeblendet, sobald der Bereich entweder bereits aktiv ist (dann erledigt sich das von selbst,
+ // siehe ackIfAssigned() in doPstart/doPstart2) oder lokal per "Nicht jetzt" verworfen wurde.
+ var incoming=(s.crewPeers||[]).map(function(p){var d=s.crewPeerData&&s.crewPeerData[p.deviceId];return(d&&d.assignment)?{peerDeviceId:p.deviceId,name:d.name||"Verbindung",sport:d.assignment.sport,b:d.assignment.bereich}:null}).filter(Boolean).filter(function(a){
+  if(s.assignDismiss[a.peerDeviceId+"|"+a.sport+"|"+a.b])return false;
+  if(a.sport===s.sport){if(s.plan&&s.plan.b===a.b)return false;if(s.planPM&&s.planPM.b===a.b)return false}
+  else{var curA=s.plans2.filter(function(x){return x.sport===a.sport})[0];if(curA&&curA.b===a.b)return false}
+  return true});
+ if(incoming.length)h+='<h3 style="margin:22px 0 10px">Zugewiesene Trainingspläne</h3>'+incoming.map(function(a){
+  var openAttr=a.sport===s.sport?'data-a="pv" data-v="'+esc(a.b)+'"':'data-a="pv2" data-v="'+esc(a.sport)+'|'+esc(a.b)+'"';
+  return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+bereichIcon(a.b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">VON '+esc((a.name||"").toUpperCase())+'</span><span class="tcStatusTxt">'+esc(a.b)+(a.sport!==s.sport?' · '+esc(a.sport):'')+'</span></div></div><button class="cta" '+openAttr+'>Übernehmen</button> <button class="link" data-a="assigndismiss" data-v="'+esc(a.peerDeviceId+"|"+a.sport+"|"+a.b)+'" style="margin-left:8px">Nicht jetzt</button></div>'
+ }).join("");
  // Andere Einschaetzung Punkt 1 (bestaetigt): EINE Kartenart statt zwei getrennten Abschnitten
  // "Programme"/"Einzelne Plaene" fuer dieselben Daten - FOCUS[sport] IST der Bereich mit 3 Stufen.
  h+='<h3 style="margin:22px 0 10px">Deine Trainingsbereiche</h3><input class="psearch" data-k="planQ" type="search" placeholder="Bereich oder Ziel suchen" value="'+esc(s.planQ||"")+'">';
@@ -4039,6 +4058,13 @@ function crewProfile(p){
   }else{
    h+='<div class="det"><b>Belastung, 14 Tage</b><p class="small" style="margin-top:6px;opacity:.7">Diese Person hat ihren Belastungsverlauf (noch) nicht freigegeben.</p></div>';
   }
+  // Trainingsplan-Zuweisungssystem (Schritt B): eigene ausgehende Zuweisung (s.crewAssignmentsOut,
+  // von "status" geladen) gegen den Annahme-Status dieser Person (ack, von "peerData" geladen)
+  // spiegeln - zeigt nur "Angenommen", wenn der Ack wirklich zur AKTUELLEN Zuweisung passt (sonst
+  // koennte ein alter Ack nach einer neuen Zuweisung faelschlich als angenommen erscheinen).
+  var outAssign=s.crewAssignmentsOut&&s.crewAssignmentsOut[p.deviceId],ackE=s.crewPeerData&&s.crewPeerData[p.deviceId]&&s.crewPeerData[p.deviceId].ack;
+  var ackMatches=!!(ackE&&outAssign&&ackE.sport===outAssign.sport&&ackE.bereich===outAssign.bereich);
+  h+='<div class="det"><b>Trainingsplan-Zuweisung</b>'+(outAssign?'<p class="small" style="margin-top:6px">Du hast zugewiesen: '+esc(outAssign.sport)+' · '+esc(outAssign.bereich)+'<br>'+(ackMatches?'✓ Angenommen':'Noch nicht angenommen')+'</p>':'<p class="small" style="margin-top:6px;opacity:.7">Noch nichts zugewiesen.</p>')+'<button class="link" data-a="assignopenpeer" data-v="'+esc(p.deviceId)+'" style="margin-top:8px">Trainingsplan zuweisen</button></div>';
  }
  return h;
 }
@@ -4068,6 +4094,85 @@ function realPeerObj(deviceId){
   hasStatus:!!d.status,hasBestwerte:!!d.bestwerte,hasBelastung:!!d.belastung,belastung:d.belastung||null
  }
 }
+// Trainingsplan-Zuweisungssystem (Schritt B): gebuendelter Abruf von eigenem Code/Peers/
+// ausgehenden Zuweisungen (action "status") plus - sofern mindestens eine Verbindung besteht -
+// dem eigenen Snapshot-Push und dem gefilterten Datenabruf pro verbundener Person (action
+// "peerData", liefert jetzt auch "assignment" und "ack" mit). pushSnap=false fuer Aufrufe
+// ausserhalb des Crew-Tabs (z. B. beim Oeffnen der Bibliothek) - der eigene Trainingsstand wird
+// bewusst nur beim tatsaechlichen Besuch des Crew-Tabs neu hochgeladen.
+function refreshCrewData(pushSnap){
+ if(!DEVICE_ID)return;
+ fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"status"})}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j&&j.ok){
+   s.crewCode=j.code||s.crewCode;s.crewPeers=j.peers||[];s.crewAssignmentsOut=j.assignmentsOut||{};render();
+   if(s.crewPeers.length){
+    // Nur Daten an den Server schicken, wenn ueberhaupt mindestens eine Verbindung besteht -
+    // wer die Crew-Funktion nie nutzt, laedt auch nie Trainingsdaten hoch.
+    if(pushSnap)fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"pushSnapshot",snapshot:crewSnapshot()})}).catch(function(){});
+    s.crewPeers.forEach(function(p){
+     fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"peerData",peerDeviceId:p.deviceId})}).then(function(r){return r.ok?r.json():null}).then(function(j2){if(j2&&j2.ok){s.crewPeerData=s.crewPeerData||{};s.crewPeerData[p.deviceId]=j2;render()}}).catch(function(){})
+    })
+   }
+  }
+ }).catch(function(){})
+}
+// Trainingsplan-Zuweisungssystem (Schritt B): sendet eine Zuweisung (sport+bereich) an
+// peerDeviceId. Optimistisches Update von s.crewAssignmentsOut, damit der Annahme-Status (noch
+// kein "ack") sofort sichtbar ist, ohne auf den naechsten status-Abruf zu warten.
+function sendAssign(peerDeviceId,sport,b){
+ s.assignBusy=true;s.assignMsg="";render();
+ fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"assign",peerDeviceId:peerDeviceId,sport:sport,bereich:b})}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  s.assignBusy=false;
+  if(j&&j.ok){s.crewAssignmentsOut=j.assignmentsOut||s.crewAssignmentsOut;s.assignCompose=null;toast("Zugewiesen.")}
+  else s.assignMsg="Zuweisen fehlgeschlagen — später erneut versuchen.";
+  render()
+ }).catch(function(){s.assignBusy=false;s.assignMsg="Keine Verbindung zum Server.";render()});
+}
+// Trainingsplan-Zuweisungssystem (Schritt B): bestaetigt (fire-and-forget, kein UI-Feedback
+// noetig) dass eine erhaltene Zuweisung uebernommen wurde - wird aus doPstart()/doPstart2()
+// aufgerufen, sobald der zugewiesene Bereich tatsaechlich gestartet wird.
+function sendAck(peerDeviceId,sport,b){
+ if(!DEVICE_ID)return;
+ fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"ack",peerDeviceId:peerDeviceId,sport:sport,bereich:b})}).catch(function(){})
+}
+// Prueft, ob fuer sport+b eine (noch nicht client-seitig verworfene) eingehende Zuweisung von
+// irgendeiner verbundenen Person vorliegt, und loest bei Treffer sendAck() an alle Treffer aus -
+// mehrere Personen koennten theoretisch denselben Bereich zugewiesen haben.
+function ackIfAssigned(sport,b){
+ (s.crewPeers||[]).forEach(function(p){
+  var d=s.crewPeerData&&s.crewPeerData[p.deviceId],a=d&&d.assignment;
+  if(a&&a.sport===sport&&a.bereich===b)sendAck(p.deviceId,sport,b)
+ })
+}
+// Trainingsplan-Zuweisungssystem (Schritt B): ein gemeinsamer, kleiner Schritt-fuer-Schritt-
+// Bildschirm fuer Peer/Sportart/Bereich - je nachdem, welches Feld beim Oeffnen schon bekannt war
+// (von der Detailseite: Sportart+Bereich; vom Crew-Profil: Peer), wird nur das jeweils fehlende
+// abgefragt. "Aendern"-Links erlauben, einen bereits gewaehlten Schritt zu korrigieren.
+function assignComposeView(){
+ var ac=s.assignCompose,h='<button class="back" data-a="assignclose" aria-label="Zurück">←</button><h2>Trainingsplan zuweisen</h2>';
+ if(!ac.peerDeviceId){
+  h+='<p class="why">An wen soll das zugewiesen werden?</p>';
+  if(!s.crewPeers||!s.crewPeers.length)h+='<div class="det">Noch keine Crew-Verbindung. Lade zuerst jemanden ein, bevor du etwas zuweisen kannst.</div>';
+  else h+='<div class="list">'+s.crewPeers.map(function(p){var nm=(s.crewPeerData&&s.crewPeerData[p.deviceId]&&s.crewPeerData[p.deviceId].name)||"Verbindung";
+   return'<button class="item crewrow" data-a="assignpeer" data-v="'+esc(p.deviceId)+'"><span class="box crewav">'+esc((nm||"?").trim().charAt(0).toUpperCase()||"?")+'</span><span class="lbl">'+esc(nm)+'</span></button>'}).join("")+'</div>';
+  return h}
+ var peerName=(s.crewPeerData&&s.crewPeerData[ac.peerDeviceId]&&s.crewPeerData[ac.peerDeviceId].name)||"diese Person";
+ h+='<p class="why">An <b>'+esc(peerName)+'</b>'+(ac.sport?' · '+esc(ac.sport):'')+(ac.b?' · '+esc(ac.b):'')+'</p>';
+ if(!ac.sport){
+  h+='<button class="link" data-a="assignpeer" data-v="" style="margin-bottom:10px">Andere Person wählen</button>';
+  var sportsWithPlans=Object.keys(PLANS).filter(function(sp){return Object.keys(PLANS[sp]).length>0});
+  h+='<p class="why">Welche Sportart?</p><div class="chips">'+sportsWithPlans.map(function(sp){return'<button data-a="assignsport" data-v="'+esc(sp)+'">'+esc(sp)+'</button>'}).join("")+'</div>';
+  return h}
+ if(!ac.b){
+  h+='<button class="link" data-a="assignsport" data-v="" style="margin-bottom:10px">Andere Sportart wählen</button>';
+  var bereicheHere=(FOCUS[ac.sport]||[]).filter(function(b){return !!(PLANS[ac.sport]&&PLANS[ac.sport][b])});
+  h+='<p class="why">Welcher Bereich?</p><div class="chips">'+bereicheHere.map(function(b){return'<button data-a="assignb" data-v="'+esc(b)+'">'+esc(b)+'</button>'}).join("")+'</div>';
+  return h}
+ h+='<button class="link" data-a="assignb" data-v="" style="margin-bottom:10px">Anderen Bereich wählen</button>';
+ h+='<div class="det"><b>Ziel:</b> '+esc(PLANS[ac.sport][ac.b].ziel)+'</div>';
+ h+='<button class="cta" data-a="assignsend"'+(s.assignBusy?' disabled aria-busy="true"':'')+' style="margin-top:10px">'+(s.assignBusy?"Wird gesendet…":"Zuweisen")+'</button>';
+ if(s.assignMsg)h+='<p class="small" style="margin-top:6px">'+esc(s.assignMsg)+'</p>';
+ return h}
 function crewInviteView(){
  var h='<button class="back" data-a="crewinviteclose" aria-label="Zurück">←</button>';
  h+='<h2>Crew-Mitglied einladen</h2>';
@@ -4101,6 +4206,7 @@ function crewInviteView(){
  return h;
 }
 function crew(){
+ if(s.assignCompose)return assignComposeView();
  if(s.crewInviteOpen)return crewInviteView();
  var meL=items(),meCore=meL.filter(function(i){return i.core}),meCd=meCore.filter(function(i){return s.done[key(i)]}).length;
  var me={name:s.name||"Du",sport:s.sport,today:todayOff()?"pause":(meCd>0?s.type:null),week:myWeekCount(),isMe:true,best:s.bestStreak||0};
@@ -4146,21 +4252,11 @@ function act(a,v){
   else{s.step--;if(STEPS[s.step].k==="sport"&&GS().length===1)s.step--}
  }else if(s.ready)s.onboard=false}
  if(a==="tab"){s.tab=v;s.crewView=null;
-  if(v==="crew"&&DEVICE_ID){
-   fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"status"})}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(j&&j.ok){
-     s.crewCode=j.code||s.crewCode;s.crewPeers=j.peers||[];render();
-     if(s.crewPeers.length){
-      // Nur Daten an den Server schicken, wenn ueberhaupt mindestens eine Verbindung besteht -
-      // wer die Crew-Funktion nie nutzt, laedt auch nie Trainingsdaten hoch.
-      fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"pushSnapshot",snapshot:crewSnapshot()})}).catch(function(){});
-      s.crewPeers.forEach(function(p){
-       fetch("/.netlify/functions/crew-pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:DEVICE_ID,action:"peerData",peerDeviceId:p.deviceId})}).then(function(r){return r.ok?r.json():null}).then(function(j2){if(j2&&j2.ok){s.crewPeerData=s.crewPeerData||{};s.crewPeerData[p.deviceId]=j2;render()}}).catch(function(){})
-      })
-     }
-    }
-   }).catch(function(){})
-  }
+  if(v==="crew"&&DEVICE_ID)refreshCrewData(true);
+  // Trainingsplan-Zuweisungssystem (Schritt B): auch beim Oeffnen der Bibliothek selbst einmal
+  // abrufen, sonst wuerden zugewiesene Plaene erst sichtbar, nachdem man zusaetzlich den
+  // Crew-Tab geoeffnet haette. Kein Snapshot-Push hier (das bleibt dem Crew-Tab vorbehalten).
+  if(v==="plaene"&&DEVICE_ID&&s.crewPeers.length)refreshCrewData(false);
  }
  if(a==="notiftoggle")s.notifOpen=!s.notifOpen;
  if(a==="notifclose")s.notifOpen=false;
@@ -4373,6 +4469,20 @@ function act(a,v){
   return}
  if(a==="crewopen")s.crewView=v;
  if(a==="crewback")s.crewView=null;
+ // TRAININGSPLAN-ZUWEISUNGSSYSTEM (Schritt B, symmetrisch ueber Crew, keine Rollen): die
+ // Zusammenstellung (Peer/Sportart/Bereich) laeuft ueber ein gemeinsames s.assignCompose-Objekt,
+ // egal ob sie von der Detailseite eines Bereichs (Sportart+Bereich schon bekannt, Peer offen)
+ // oder vom Crew-Profil einer Person (Peer schon bekannt, Sportart+Bereich offen) gestartet wurde.
+ if(a==="assignopen"){var aoParts=(v||"").split("|"),aoKind=aoParts[0];
+  s.assignCompose=aoKind==="comb"?{peerDeviceId:"",sport:aoParts[1],b:aoParts[2]}:{peerDeviceId:"",sport:s.sport,b:aoParts[1]};
+  s.assignMsg="";if(s.crewPeers&&s.crewPeers.length)refreshCrewData(false);return}
+ if(a==="assignopenpeer"){s.assignCompose={peerDeviceId:v,sport:"",b:""};s.assignMsg="";return}
+ if(a==="assignclose"){s.assignCompose=null;s.assignMsg="";return}
+ if(a==="assignpeer"){if(s.assignCompose)s.assignCompose.peerDeviceId=v;return}
+ if(a==="assignsport"){if(s.assignCompose){s.assignCompose.sport=v;s.assignCompose.b=""}return}
+ if(a==="assignb"){if(s.assignCompose)s.assignCompose.b=v;return}
+ if(a==="assignsend"){var ac=s.assignCompose;if(!ac||!ac.peerDeviceId||!ac.sport||!ac.b)return;sendAssign(ac.peerDeviceId,ac.sport,ac.b);return}
+ if(a==="assigndismiss"){s.assignDismiss[v]=true;return}
  if(a==="datadelete2"){var th=s.theme;s=JSON.parse(INIT_S_JSON);s.theme=th;toast("Alle Daten gelöscht.")}
  if(a==="wearconnect"){window.location.href="/.netlify/functions/oauth-start?provider="+encodeURIComponent(v)+"&deviceId="+encodeURIComponent(DEVICE_ID);return}
  if(a==="weardisconnect"){var wdprov=v;s.wearDisconnecting=s.wearDisconnecting||{};s.wearDisconnecting[wdprov]=true;render();

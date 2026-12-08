@@ -140,6 +140,15 @@ async function pushSnapshot(deviceId, snapshot) {
 // umgekehrt). Der Name ist nie gegated (ohne ihn ist eine Verbindung in der
 // Liste nicht benutzbar; beide Seiten kennen sich bereits durch den
 // Pairing-Code-Austausch).
+//
+// Traegt seit dem Trainingsplan-Zuweisungssystem (symmetrisch ueber Crew,
+// keine Rollen) zusaetzlich zwei ungegatete Felder, weil eine Zuweisung
+// selbst schon eine bewusste, adressierte Handlung ist (kein "share"-Opt-in
+// noetig, genau wie bei pair()):
+//  - "assignment": was peerDeviceId MIR (deviceId) zugewiesen hat
+//    (liegt in theirs.assignmentsOut[deviceId])
+//  - "ack": ob peerDeviceId meine (deviceId's) letzte Zuweisung AN SIE
+//    angenommen hat (liegt in theirs.assignmentAcks[deviceId])
 async function getPeerData(deviceId, peerDeviceId) {
   const theirs = await getCrewRecord(peerDeviceId);
   const entry = theirs.peers.find((p) => p.deviceId === deviceId);
@@ -150,7 +159,36 @@ async function getPeerData(deviceId, peerDeviceId) {
   if (share.status) out.status = snap ? snap.status : null;
   if (share.bestwerte) out.bestwerte = snap ? snap.bestwerte : null;
   if (share.belastung) out.belastung = snap ? snap.belastung : null;
+  out.assignment = (theirs.assignmentsOut && theirs.assignmentsOut[deviceId]) || null;
+  out.ack = (theirs.assignmentAcks && theirs.assignmentAcks[deviceId]) || null;
   return out;
 }
 
-module.exports = { getCrewRecord, getOrCreateCode, pair, unpair, setShare, pushSnapshot, getPeerData };
+// Weist "peerDeviceId" einen Trainingsplan (sport+bereich) zu - liegt auf dem
+// EIGENEN Datensatz des Absenders, adressiert an die Zielperson (genau wie
+// "share"). Genau ein aktiver Eintrag pro Zielperson, wird bei erneutem
+// Zuweisen ueberschrieben - keine Warteschlange/Historie, passend zum Rest
+// des Zuweisungssystems (symmetrisch, keine Rollen, bewusst schlank).
+async function assignPlan(deviceId, peerDeviceId, sport, bereich) {
+  const mine = await getCrewRecord(deviceId);
+  if (!mine.peers.some((p) => p.deviceId === peerDeviceId)) return { ok: false, reason: "not_paired" };
+  mine.assignmentsOut = mine.assignmentsOut || {};
+  mine.assignmentsOut[peerDeviceId] = { sport, bereich, createdAt: Date.now() };
+  await store().setJSON(deviceId, mine);
+  return { ok: true, assignmentsOut: mine.assignmentsOut };
+}
+
+// Bestaetigt (auf dem EIGENEN Datensatz der annehmenden Person, adressiert an
+// die urspruengliche absendende Person), dass eine Zuweisung uebernommen
+// wurde - keine Rueckfrage/Workflow auf Serverseite, nur ein Zeitstempel,
+// den die absendende Person beim naechsten peerData-Abruf sieht.
+async function ackAssignment(deviceId, peerDeviceId, sport, bereich) {
+  const mine = await getCrewRecord(deviceId);
+  if (!mine.peers.some((p) => p.deviceId === peerDeviceId)) return { ok: false, reason: "not_paired" };
+  mine.assignmentAcks = mine.assignmentAcks || {};
+  mine.assignmentAcks[peerDeviceId] = { sport, bereich, acceptedAt: Date.now() };
+  await store().setJSON(deviceId, mine);
+  return { ok: true };
+}
+
+module.exports = { getCrewRecord, getOrCreateCode, pair, unpair, setShare, pushSnapshot, getPeerData, assignPlan, ackAssignment };
