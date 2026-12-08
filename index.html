@@ -251,6 +251,20 @@ nav{border-top-color:var(--line)}
 .sessDur{font-size:12px;color:var(--mute);white-space:nowrap;flex:none}
 .sess.sessOpen .more{padding:0 2px 12px}
 .sess.sessClosed .sessHead{padding:10px 2px}
+/* Wochenplan-Redesign Schritt B: Kebab-Menue (⋮) pro Tag fuer die drei neuen Tag-Funktionen
+   (duplizieren/verschieben/loeschen). dayHeadRow ersetzt den bisherigen direkten ".day>button"-
+   Aufbau NUR fuer die Wochenplan-Tageskarte (.wday) - .dayToggle bekommt deshalb hier exakt
+   dieselbe Flex-Optik, die vorher ueber ".day>button" kam, damit sich am Aussehen der
+   Kopfzeile selbst nichts aendert. Bewusst KEIN schwebendes Popup-Menue (an keiner anderen
+   Stelle der App verwendet, auf Mobilgeraeten fehleranfaelliger) - stattdessen ein einfacher,
+   eingebetteter Block darunter, gleiches Prinzip wie der bestehende "Woche duplizieren"-Bestaetigungsdialog. */
+.dayHeadRow{display:flex;align-items:stretch}
+.dayHeadRow .dayToggle{display:flex;justify-content:space-between;align-items:center;flex:1;padding:14px;text-align:left;min-width:0}
+.kebabBtn{flex:none;width:44px;font-size:20px;color:var(--mute);line-height:1}
+.kebabMenu{display:flex;flex-direction:column;padding:4px 14px 10px;gap:2px}
+.kebabMenu button{padding:10px 8px;text-align:left;font-size:15px;font-weight:600;color:var(--ink);border-radius:6px}
+.kebabMenu button:disabled{color:var(--mute);opacity:.5;font-weight:400}
+.kebabMenu button.danger{color:var(--corner)}
 .cd.t-pause{background:repeating-linear-gradient(45deg,var(--surface),var(--surface) 5px,var(--line) 5px,var(--line) 10px)}.badge.pause{border-style:dashed}
 
 .feel{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -520,7 +534,14 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{}};
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},
+// Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
+// Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
+// s.wopen, aber unabhaengig davon, ob die Tageskarte selbst auf- oder zugeklappt ist). dayDup/
+// dayMove halten {fromK,toK} mit Datums-Schluesseln (wie s.move bei einzelnen Einheiten, nur fuer
+// den GANZEN Tag). dayDelConfirm haelt den Datums-Schluessel des Tages, der per Bestaetigung
+// geloescht werden soll (gleiches Prinzip wie s.dupConfirm bei "Woche duplizieren").
+dayMenu:null,dayDup:null,dayMove:null,dayDelConfirm:null};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
@@ -3322,6 +3343,86 @@ function moveSession(fromDt,idx,toDt){
  td2.ss.push(item);
  initTypes();
  return true}
+// Wochenplan-Redesign Schritt B: drei neue Tag-Funktionen fuers Kebab-Menue (⋮). Alle drei lesen
+// und schreiben ausschliesslich echte, bereits vorhandene Datenstrukturen (weekAt()/d.ss) - keine
+// neuen, parallelen Speicherorte. "dk(...)" liefert ueberall denselben Datums-Schluessel wie beim
+// einzelnen Verschieben, damit Zieltag-Picker/Ueberlastungswarnung 1:1 wiederverwendet werden koennen.
+//
+// Tag duplizieren: additive Kopie - der Quelltag bleibt vollstaendig unveraendert, am Zieltag
+// werden tiefe Kopien ALLER Einheiten (auch feste Termine - "verschiebt Atlas nie" gilt fuers
+// VERSCHIEBEN, nicht fuers Duplizieren, eine Kopie des Originals aendert daran nichts) angehaengt,
+// nicht ersetzt (bestehende Einheiten am Zieltag bleiben erhalten). Eine kopierte Einheit ist nicht
+// "verschoben" - x.moved wird deshalb bewusst NICHT mitkopiert (gaebe sonst einen falschen
+// Verschoben-Status fuer eine brandneue Kopie).
+function duplicateDaySessions(fromDt,toDt){
+ var fw=weekAt(fromDt),fd=fw[(fromDt.getDay()+6)%7];
+ if(!fd.ss.length)return 0;
+ var tw=weekAt(toDt),td2=tw[(toDt.getDay()+6)%7];
+ // Sicherheitsnetz (siehe weekAt()): ohne individuellen Override teilen sich ALLE Wochen mit
+ // demselben Wochentag dasselbe Vorlage-Tagesobjekt - fd und td2 waeren dann exakt dasselbe
+ // Objekt. Ein "Duplizieren auf sich selbst" wuerde die Einheiten sonst verdoppeln statt eine
+ // echte Kopie auf einen anderen Tag anzulegen. dayTargetPicker() filtert solche Zieltage
+ // bereits aus der Auswahl heraus - dieser Check bleibt als zusaetzliche Absicherung bestehen.
+ if(fd===td2)return 0;
+ var copies=fd.ss.map(function(x){var c=JSON.parse(JSON.stringify(x));delete c.moved;return c});
+ td2.ss=td2.ss.concat(copies);
+ initTypes();
+ return copies.length}
+// Trainingstag verschieben (ganzer Tag): batched ueber dieselbe Grundlage wie moveSession() (jede
+// verschobene Einheit bekommt x.moved=true), nur fuer alle Einheiten eines Tages auf einmal statt
+// einzeln. Feste Termine werden - wie beim Verschieben einzelner Einheiten - NIE verschoben (siehe
+// bestehendes Versprechen im Hinweistext unten in woche()) und bleiben am Quelltag stehen; das wird
+// im Bestaetigungs-Toast sichtbar gemacht, damit das nicht stillschweigend passiert.
+function moveDaySessions(fromDt,toDt){
+ if(dk(fromDt)===dk(toDt))return{moved:0,skippedFixed:0};
+ var fw=weekAt(fromDt),fd=fw[(fromDt.getDay()+6)%7];
+ var tw=weekAt(toDt),td2=tw[(toDt.getDay()+6)%7];
+ // Gleiches Sicherheitsnetz wie bei duplicateDaySessions() - ohne Override teilen sich
+ // gleichwoechentliche Tage dasselbe Objekt, ein "Verschieben auf sich selbst" darf nichts
+ // kaputtmachen (dayTargetPicker() filtert das bereits vorher heraus).
+ if(fd===td2)return{moved:0,skippedFixed:0};
+ var movable=fd.ss.filter(function(x){return!x.fix}),stayFix=fd.ss.filter(function(x){return x.fix});
+ if(!movable.length)return{moved:0,skippedFixed:stayFix.length};
+ movable.forEach(function(x){x.moved=true});
+ td2.ss=td2.ss.concat(movable);
+ fd.ss=stayFix;
+ initTypes();
+ return{moved:movable.length,skippedFixed:stayFix.length}}
+// Tag loeschen: leert den Tag vollstaendig (wird dadurch automatisch zum Ruhetag, dayType() kennt
+// keinen Sonderzustand "geloescht" - ein Tag ohne Einheiten IST ein Ruhetag). Betrifft NUR die
+// geplanten Einheiten, nicht s.off/s.hist (eine bereits dokumentierte Erledigung fuer diesen Tag
+// bleibt unangetastet, genau wie beim Entfernen einzelner Einheiten ueber "Entfernen" auch schon).
+function deleteDaySessions(dt){
+ var w=weekAt(dt),d=w[(dt.getDay()+6)%7];
+ var had=d.ss.length;
+ d.ss=[];
+ initTypes();
+ return had}
+// Gemeinsamer Zieltag-Picker fuer "Tag duplizieren" und "Trainingstag verschieben" - identisches
+// 14-Tage-Fenster und dieselbe Ueberlastungswarnung (moveOverloadWarn) wie beim Verschieben
+// einzelner Einheiten (moveUI oben), nur generisch ueber die Aktionsnamen statt fest auf "mvt"/
+// "mvgo"/"mvcancel" verdrahtet, damit sich Duplizieren und Verschieben dieselbe Darstellung teilen.
+function dayTargetPicker(dt,actT,actGo,actCancel,toK,label,movedHart){
+ var fk=dk(dt),fday=weekAt(dt)[(dt.getDay()+6)%7];
+ var h='<div class="det" style="margin:4px 0 10px"><b>'+DAYS[(dt.getDay()+6)%7]+' '+label+':</b><div class="chips" style="margin:8px 0">';
+ for(var i=0;i<14;i++){
+  var dt2=new Date();dt2.setHours(0,0,0,0);dt2.setDate(dt2.getDate()+i);var tk=dk(dt2);
+  // Ohne individuellen Wochen-Override (s.ovr) teilen sich alle Wochen mit demselben Wochentag
+  // dasselbe Vorlage-Tagesobjekt (siehe weekAt()) - ein Zieltag, der auf genau dasselbe Objekt
+  // wie der Quelltag zeigt (derselbe Kalendertag ODER derselbe Wochentag eine/zwei Wochen
+  // weiter, falls fuer keine der beiden Wochen ein Override existiert), wird deshalb gar nicht
+  // erst zur Auswahl angeboten - "auf sich selbst" duplizieren/verschieben waere bedeutungslos
+  // und wuerde ohne diese Pruefung sogar Daten verdoppeln (siehe Sicherheitsnetz in
+  // duplicateDaySessions()/moveDaySessions()).
+  if(tk===fk||weekAt(dt2)[(dt2.getDay()+6)%7]===fday)continue;
+  h+='<button data-a="'+actT+'" data-v="'+tk+'" aria-pressed="'+(toK===tk)+'">'+DAYS[(dt2.getDay()+6)%7].slice(0,2)+' '+p2(dt2.getDate())+'.</button>'
+ }
+ h+='</div>';
+ if(toK){
+  if(moveOverloadWarn(pdk(toK),movedHart))h+='<div class="warn">Das würde zu drei harten Tagen hintereinander führen. Dein Corner warnt nur, macht aber trotzdem weiter, wenn du bestätigst.</div>';
+  h+='<div class="fb"><button data-a="'+actGo+'">Bestätigen</button><button class="link" data-a="'+actCancel+'">Abbrechen</button></div>';
+ }else h+='<button class="link" data-a="'+actCancel+'">Abbrechen</button>';
+ return h+'</div>'}
 // Status-Text fuer eine Kalender-Tageszelle/-Detailansicht: seit Wochenplan-Redesign Schritt A
 // steckt die komplette Herleitung (inkl. "Ausgefallen" bei einem vergangenen Tag ohne
 // Erledigung) direkt in dayStatusLbl() - hier bleibt nur noch die Weiterleitung, damit Wochenplan
@@ -4054,7 +4155,22 @@ function woche(){
    cntTxt=(stLbl&&cntTotal>0)?(((cntRec.done||0)+(cntRec.done2||0))+' von '+cntTotal+(cntTotal===1?' Einheit':' Einheiten')+' erledigt'):(cnt+(cnt===1?' Einheit':' Einheiten'))
   }
   var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b><span class="dayCount">'+cntTxt+'</span><span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'')+'<span class="dayChev" aria-hidden="true">'+(o?'▴':'▾')+'</span>';
-  return'<div class="day wday"><button data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button><div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length,j===0,j===d.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+'<p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
+  // Wochenplan-Redesign Schritt B: Kebab-Menue (⋮) + die drei neuen Tag-Funktionen (duplizieren/
+  // verschieben/loeschen). Kein schwebendes Popup (siehe CSS-Kommentar oben) - stattdessen ein
+  // eingebetteter Block direkt unter der Kopfzeile, unabhaengig davon, ob die Tageskarte selbst
+  // auf- oder zugeklappt ist (o). Bei einem Pausetag (r) gibt es nichts zu duplizieren/verschieben/
+  // loeschen (das deckt bereits "Doch trainiert" ab) - kein Kebab-Button in diesem Fall.
+  var fk=dk(dt),hasSessions=d.ss.length>0;
+  var kebabBtn=r?'':'<button class="kebabBtn" data-a="daykebab" data-v="'+i+'" aria-haspopup="true" aria-expanded="'+(s.dayMenu===i)+'" aria-label="Weitere Optionen für '+DAYS[i]+'">⋮</button>';
+  var kebabMenu=(!r&&s.dayMenu===i)?'<div class="kebabMenu" role="menu">'+
+    '<button role="menuitem" data-a="ddupstart" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Tag duplizieren</button>'+
+    '<button role="menuitem" data-a="dmvstart" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Trainingstag verschieben</button>'+
+    '<button role="menuitem" class="danger" data-a="ddelask" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Tag löschen</button>'+
+   '</div>':'';
+  var dupUI=(s.dayDup&&s.dayDup.fromK===fk)?dayTargetPicker(dt,"ddupt","ddupgo","ddupcancel",s.dayDup.toK,"duplizieren nach",d.ss.some(function(x){return!!x.h})):'';
+  var mvUI=(s.dayMove&&s.dayMove.fromK===fk)?dayTargetPicker(dt,"dmvt","dmvgo","dmvcancel",s.dayMove.toK,"verschieben nach",d.ss.some(function(x){return!x.fix&&x.h})):'';
+  var delUI=s.dayDelConfirm===fk?'<div class="det" style="margin:4px 0 10px"><b>Tag wirklich löschen?</b> Alle geplanten Einheiten an diesem Tag werden entfernt (bereits erledigte/dokumentierte Einheiten bleiben in deiner Historie erhalten).<br><button class="link" data-a="ddelgo" data-v="'+fk+'">Ja, löschen</button> <button class="link" data-a="ddelcancel">Abbrechen</button></div>':'';
+  return'<div class="day wday"><div class="dayHeadRow"><button class="dayToggle" data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button>'+kebabBtn+'</div>'+kebabMenu+dupUI+mvUI+delUI+'<div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length,j===0,j===d.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+'<p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
  h+='<button class="cta" style="margin-top:8px" data-a="ok">'+(s.wv===1?'Nächste Woche passt':'Passt')+'</button><p class="hint">Feste Termine (Vereinstraining, Spiel) verschiebt Atlas nie. Quellen sind Beispiele für den Prototyp und werden vor dem Start von Fachleuten geprüft.</p>';
  return h;
 }
@@ -4369,7 +4485,7 @@ function act(a,v){
  if(a==="sugno"){s.sugSeen[dk(new Date())]=true}
  if(a==="nu"){s.nu=!s.nu}
  if(a==="chk"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});s.done[k]=!s.done[k];if(!s.done[k]&&/^s\d/.test(cid)){var pre2=dk(new Date())+"_"+(cslot===2?"b2_":"")+typeFor(cslot);Object.keys(s.done).forEach(function(x){if(x.indexOf(pre2+"_fu")===0||x===pre2+"_joint")delete s.done[x]})}}
- if(a==="wo"){s.wopen=s.wopen==+v?null:+v;s.move=null}
+ if(a==="wo"){s.wopen=s.wopen==+v?null:+v;s.move=null;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
  if(a==="pv"){s.pv=v;s.pst=0;s.planConfirm=null}
  if(a==="pst")s.pst=s.pst===+v?-1:+v;
  if(a==="uw"){s.uwOpen=s.uwOpen||{};s.uwOpen[v]=!s.uwOpen[v]}
@@ -4445,7 +4561,7 @@ function act(a,v){
  if(a==="offd"){var ix=s.offD.indexOf(+v);if(ix>-1)s.offD.splice(ix,1);else s.offD.push(+v)}
  if(a==="offx")delete s.off[v];
  if(a==="offok"){s.offD.forEach(function(i){s.off[dk(wdate(s.wv,i))]="Pause"});s.offO=false;toast("Eingetragen. Gute Besserung, dein Streak läuft weiter.");return}
- if(a==="wv"){s.wv=+v;s.wopen=null;s.move=null;s.dupConfirm=false}
+ if(a==="wv"){s.wv=+v;s.wopen=null;s.move=null;s.dupConfirm=false;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
  if(a==="ovr1")s.ovr[kd(mon(s.wv))]=JSON.parse(JSON.stringify(s.week));
  if(a==="ovr0")delete s.ovr[kd(mon(s.wv))];
  if(a==="ovr1"||a==="ovr0")initTypes();
@@ -4473,10 +4589,27 @@ function act(a,v){
   if(a==="sr")dd.ss.splice(+q[1],1);if(a==="sa")dd.ss.push({sl:"",k:"",h:true,key:false,lvl:"hart",man:true,tx:"",noteO:false});
   initTypes()}
  // Verschieben (gemeinsam von Wochenplan und Kalender genutzt, siehe moveSession()/moveUI() oben).
- if(a==="mv"){var mp=String(v).split(",");s.move={fromK:mp[0],idx:+mp[1],toK:null}}
+ if(a==="mv"){var mp=String(v).split(",");s.move={fromK:mp[0],idx:+mp[1],toK:null};s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
  if(a==="mvt")s.move.toK=v;
  if(a==="mvcancel"){s.move=null;return}
  if(a==="mvgo"){var mok=moveSession(pdk(s.move.fromK),s.move.idx,pdk(s.move.toK));s.move=null;toast(mok?"Einheit verschoben.":"Verschieben hat nicht geklappt.");return}
+ // Wochenplan-Redesign Schritt B: Kebab-Menue (⋮) pro Tag + die drei neuen Tag-Funktionen
+ // (duplizieren/verschieben/loeschen). Jede der drei startenden Aktionen schliesst bewusst alle
+ // anderen offenen Tag-/Einheiten-Flows (s.move, die jeweils anderen beiden Tag-Flows), damit nie
+ // zwei widerspruechliche Bestaetigungs-UIs gleichzeitig sichtbar sind.
+ if(a==="daykebab"){s.dayMenu=s.dayMenu===+v?null:+v;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null;s.move=null;return}
+ if(a==="ddupstart"){s.dayDup={fromK:v,toK:null};s.dayMenu=null;s.dayMove=null;s.dayDelConfirm=null;s.move=null;return}
+ if(a==="ddupt"){s.dayDup.toK=v;return}
+ if(a==="ddupcancel"){s.dayDup=null;return}
+ if(a==="ddupgo"){var dupN=duplicateDaySessions(pdk(s.dayDup.fromK),pdk(s.dayDup.toK));s.dayDup=null;toast(dupN?(dupN+(dupN===1?" Einheit":" Einheiten")+" dupliziert."):"Nichts zu duplizieren.");return}
+ if(a==="dmvstart"){s.dayMove={fromK:v,toK:null};s.dayMenu=null;s.dayDup=null;s.dayDelConfirm=null;s.move=null;return}
+ if(a==="dmvt"){s.dayMove.toK=v;return}
+ if(a==="dmvcancel"){s.dayMove=null;return}
+ if(a==="dmvgo"){var dmRes=moveDaySessions(pdk(s.dayMove.fromK),pdk(s.dayMove.toK));s.dayMove=null;
+  toast(dmRes.moved?(dmRes.moved+(dmRes.moved===1?" Einheit":" Einheiten")+" verschoben."+(dmRes.skippedFixed?" Feste Termine bleiben am Ursprungstag.":"")):(dmRes.skippedFixed?"Nur feste Termine - die verschiebt Atlas nie.":"Nichts zu verschieben."));return}
+ if(a==="ddelask"){s.dayDelConfirm=v;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.move=null;return}
+ if(a==="ddelcancel"){s.dayDelConfirm=null;return}
+ if(a==="ddelgo"){var delN=deleteDaySessions(pdk(v));s.dayDelConfirm=null;toast(delN?"Tag geleert.":"War schon leer.");return}
  // "Alternative Einheit waehlen" (Wochenplan-Redesign Schritt B): tauscht Name+Intensitaet gegen
  // die jeweils andere Variante der Sportart (SP().t.hart/.leicht) - siehe altSessionFor() oben.
  if(a==="salt"){var aq=String(v).split(","),adt=pdk(aq[0]),add=weekAt(adt)[(adt.getDay()+6)%7],ax=add.ss[+aq[1]];
