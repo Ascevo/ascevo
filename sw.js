@@ -1,4 +1,4 @@
-var CACHE="ascevo-v199";
+var CACHE="ascevo-v200";
 var ASSETS=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon-64.png","./three.module.min.js","./ec3d-loader.js","./jsm/postprocessing/EffectComposer.js","./jsm/postprocessing/RenderPass.js","./jsm/postprocessing/UnrealBloomPass.js","./jsm/postprocessing/OutputPass.js","./jsm/postprocessing/Pass.js","./jsm/postprocessing/ShaderPass.js","./jsm/postprocessing/MaskPass.js","./jsm/shaders/CopyShader.js","./jsm/shaders/LuminosityHighPassShader.js","./jsm/shaders/OutputShader.js"];
 self.addEventListener("install",function(e){
  self.skipWaiting();

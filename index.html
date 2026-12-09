@@ -25,8 +25,6 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root:not([data-theme="light"]) .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 :root:not([data-theme="light"]) .glow-v{display:block;position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tcvioletsoft) 0%,rgba(0,0,0,0) 70%);top:-80px;right:-60px;filter:blur(8px);pointer-events:none}
 :root:not([data-theme="light"]) .glow-i{display:block;position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--tcicesoft) 0%,rgba(0,0,0,0) 70%);bottom:-60px;left:-50px;filter:blur(8px);pointer-events:none}
-:root:not([data-theme="light"]) .tcOrb{opacity:1;background:radial-gradient(circle at 32% 28%,#c4b5fd 0%,var(--tcviolet) 38%,#4c2a9e 75%,#2b1a5c 100%);box-shadow:0 0 20px 3px var(--tcvioletsoft),inset -5px -5px 10px rgba(0,0,0,.35),inset 3px 3px 8px rgba(255,255,255,.22);transform:perspective(260px) rotateX(8deg) rotateY(-6deg);animation:tcpulse 3.4s ease-in-out infinite}
-:root:not([data-theme="light"]) .tagcard.done .tcOrb{box-shadow:0 0 26px 6px var(--tcvioletsoft),0 0 46px 14px var(--tcicesoft),inset -5px -5px 10px rgba(0,0,0,.3),inset 3px 3px 8px rgba(255,255,255,.3)}
 :root:not([data-theme="light"]) .tcRow{border-top-color:rgba(255,255,255,.07)}
 :root:not([data-theme="light"]) .pill-v{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(139,92,246,.35)}
 :root:not([data-theme="light"]) .pill-i{background:var(--tcicetint);color:var(--tcicepill);border-color:rgba(56,189,248,.3)}
@@ -42,8 +40,6 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"] .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 :root[data-theme="dark"] .glow-v{display:block;position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tcvioletsoft) 0%,rgba(0,0,0,0) 70%);top:-80px;right:-60px;filter:blur(8px);pointer-events:none}
 :root[data-theme="dark"] .glow-i{display:block;position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--tcicesoft) 0%,rgba(0,0,0,0) 70%);bottom:-60px;left:-50px;filter:blur(8px);pointer-events:none}
-:root[data-theme="dark"] .tcOrb{opacity:1;background:radial-gradient(circle at 32% 28%,#c4b5fd 0%,var(--tcviolet) 38%,#4c2a9e 75%,#2b1a5c 100%);box-shadow:0 0 20px 3px var(--tcvioletsoft),inset -5px -5px 10px rgba(0,0,0,.35),inset 3px 3px 8px rgba(255,255,255,.22);transform:perspective(260px) rotateX(8deg) rotateY(-6deg);animation:tcpulse 3.4s ease-in-out infinite}
-:root[data-theme="dark"] .tagcard.done .tcOrb{box-shadow:0 0 26px 6px var(--tcvioletsoft),0 0 46px 14px var(--tcicesoft),inset -5px -5px 10px rgba(0,0,0,.3),inset 3px 3px 8px rgba(255,255,255,.3)}
 :root[data-theme="dark"] .tcRow{border-top-color:rgba(255,255,255,.07)}
 :root[data-theme="dark"] .pill-v{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(139,92,246,.35)}
 :root[data-theme="dark"] .pill-i{background:var(--tcicetint);color:var(--tcicepill);border-color:rgba(56,189,248,.3)}
@@ -376,7 +372,6 @@ nav{border-top-color:var(--line)}
 .tagcard{position:relative;border-radius:20px;padding:20px 18px 18px;margin:0 0 16px;overflow:hidden;background:var(--surface);border:1.5px solid var(--line)}
 .glow-v,.glow-i{display:none}
 .tcTop{display:flex;align-items:center;gap:13px;position:relative;z-index:1;margin-bottom:14px}
-.tcOrb{width:50px;height:50px;border-radius:50%;flex-shrink:0;background:var(--ink);opacity:.14}
 .tcGreet{display:block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .tcStatusTxt{display:block;font-size:15.5px;font-weight:700;color:var(--ink)}
 .tcRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);position:relative;z-index:1;width:100%;background:none;border-left:none;border-right:none;text-align:left;font:inherit;color:inherit;cursor:default}
@@ -399,8 +394,7 @@ nav{border-top-color:var(--line)}
 .atlasdot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
 .atlaslabel{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .atlastxt{font-size:13px;line-height:1.5;color:var(--ink);margin:0}
-@keyframes tcpulse{0%,100%{transform:perspective(260px) rotateX(8deg) rotateY(-6deg) scale(1)}50%{transform:perspective(260px) rotateX(8deg) rotateY(-6deg) scale(1.06)}}
-@media(prefers-reduced-motion:reduce){.tcOrb{animation:none!important}}
+.ascCoreLbl{display:block;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 2px}
 .ecWrap{width:100%;display:flex;justify-content:center;margin:2px 0 10px;position:relative}
 .ecStage{position:relative;width:clamp(150px,45%,210px);aspect-ratio:1/1;transform-style:preserve-3d;transform:perspective(900px) rotateX(-12deg) rotateY(0deg);cursor:grab;touch-action:none;will-change:transform}
 .ecStage:active{cursor:grabbing}
@@ -3926,7 +3920,12 @@ function energyCore(){
  if(!isFull&&s.ecFullSeen[today])s.ecFullSeen[today]=false;
  var blockPct=energyCoreBlockPct();
  var flags=p.r?[]:energyCoreDoneFlags(),orbitPos=ecOrbitPositions(flags.length);
- var h='<div class="ecWrap'+(justActivated?" ecfull":"")+'" aria-hidden="true"><div class="ecStage" data-ec-done="'+flags.join(",")+'" style="--ec-energy:'+pct.toFixed(3)+'">';
+ // Heute-Redesign Schritt 2: "Core-Ueberschrift" umbenannt - vorher gab es dafuer ueberhaupt
+ // keinen sichtbaren/zugaenglichen Text (ecWrap war komplett aria-hidden), jetzt eine kleine
+ // Beschriftung "Ascevo Core" davor (ecWrap selbst bleibt aria-hidden, weiterhin rein dekorativ -
+ // die echte Information liefert die ecSummary-Leiste direkt darunter).
+ var h='<span class="ascCoreLbl">Ascevo Core</span>';
+ h+='<div class="ecWrap'+(justActivated?" ecfull":"")+'" aria-hidden="true"><div class="ecStage" data-ec-done="'+flags.join(",")+'" style="--ec-energy:'+pct.toFixed(3)+'">';
  h+='<div class="ecRing r1"></div><div class="ecRing r2"></div><div class="ecCore"></div>';
  h+='<div class="ecDots">'+orbitPos.map(function(d,i){return'<span class="ecDot'+(flags[i]?" on":"")+'" style="transform:rotateY('+d[0]+'deg) rotateX('+d[1]+'deg) translateZ('+d[2]+'px)"></span>'}).join("")+'</div>';
  h+='</div>';
@@ -3961,8 +3960,11 @@ function tagUeberblick(){
  var lt=lastTrainingSummary(),ltToday=lt&&lt.date&&dk(new Date(lt.date))===dk(new Date())?lt:null;
  var greet=r?"Pause heute. Dein Streak läuft weiter.":all?"Du bist auf einem guten Weg.":cd>0?"Weiter so, du bist mittendrin.":"Dein Tag liegt noch vor dir.";
  var h='<div class="tagcard'+(all?" done":"")+'"><div class="glow-v" aria-hidden="true"></div><div class="glow-i" aria-hidden="true"></div>';
- h+='<div class="tcTop"><div class="tcOrb" aria-hidden="true"></div><div><span class="tcGreet">Dein Tag im Überblick</span><span class="tcStatusTxt">'+esc(greet)+'</span></div></div>';
- h+='<div class="tcRow"><span class="tcLbl">Training</span><span class="tcVal">'+esc(typLbl)+' · '+esc(statusLbl)+(ltToday&&ltToday.durationSec!=null?'<span class="tcSub">'+esc(fmtWearDur(ltToday.durationSec))+(ltToday.sport?' · '+esc(fmtWearSport(ltToday.sport)):'')+'</span>':(core>0?'<span class="tcSub">'+cd+' von '+core+' Kernpunkten</span>':''))+'</span></div>';
+ h+='<div class="tcTop"><div><span class="tcGreet">Dein Tag im Überblick</span><span class="tcStatusTxt">'+esc(greet)+'</span></div></div>';
+ // Heute-Redesign Schritt 2, Nutzer-bestaetigt: die Kernpunkte-Zahl stand hier als Dopplung der
+ // zentralen ecSummary-Fortschrittsanzeige weiter oben - nur noch die Wearable-Trainingsdauer
+ // (falls vorhanden) als Zusatzinfo, sonst kein zweiter Fortschrittswert mehr.
+ h+='<div class="tcRow"><span class="tcLbl">Training</span><span class="tcVal">'+esc(typLbl)+' · '+esc(statusLbl)+(ltToday&&ltToday.durationSec!=null?'<span class="tcSub">'+esc(fmtWearDur(ltToday.durationSec))+(ltToday.sport?' · '+esc(fmtWearSport(ltToday.sport)):'')+'</span>':'')+'</span></div>';
  var today=dk(new Date()),dgVal=s.dgoal[today]||"";
  if(s.dgoalOpen)h+='<div class="tcRow" style="align-items:center"><span class="tcLbl">Tagesziel</span><span style="display:flex;gap:6px;align-items:center"><input class="tcInp" data-k="dgoal:'+today+'" value="'+esc(dgVal)+'" placeholder="z.B. Technik sauber" maxlength="40"><button class="link tclink" data-a="dgoalopen">Fertig</button></span></div>';
  else if(dgVal.trim())h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><span class="tcVal">'+esc(dgVal)+'<button class="link tclink" data-a="dgoalopen" style="display:block;margin-top:2px;text-align:right">Ändern</button></span></div>';
@@ -3976,7 +3978,7 @@ function tagUeberblick(){
  if(soreMax!=null)h+='<div class="tcRow"><span class="tcLbl">Muskelkater</span><span class="tcVal">'+SORE[soreMax]+'</span></div>';
  var regen=regenHint(r,all,typ,rpeAvg,soreMax);
  if(regen)h+='<div class="tcRow"><span class="tcLbl">Regeneration</span><span class="tcVal" style="font-weight:400;text-align:right">'+esc(regen)+'</span></div>';
- h+='<button class="atlasbox" data-a="chatopen" aria-label="Atlas-Insight im Chat öffnen"><div class="atlashead"><span class="atlasdot" aria-hidden="true"></span><span class="atlaslabel">Atlas Insight</span></div><p class="atlastxt">'+esc(atlasInsight(r,all,cd,core,rpeAvg,feelWorst,energyLbl))+'</p></button>';
+ h+='<button class="atlasbox" data-a="chatopen" aria-label="Ascevo-Insight im Chat öffnen"><div class="atlashead"><span class="atlasdot" aria-hidden="true"></span><span class="atlaslabel">Ascevo Insight</span></div><p class="atlastxt">'+esc(atlasInsight(r,all,cd,core,rpeAvg,feelWorst,energyLbl))+'</p></button>';
  return h+'</div>'}
 // Zeigt einen frisch eingetragenen Bestwert (heute/gestern) noch einmal sichtbar an - nicht
 // dauerhaft, damit die Heute-Seite nicht mit alten Bestwerten zugestellt wird.
@@ -4106,8 +4108,12 @@ function heute(){
  var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">ℹ️</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
  if(s.redoConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Wirklich neu starten?</b> Dein aktiver Plan, deine Wochen-Änderungen und dein Rennplan gehen dabei verloren.<div class="fb"><button class="cta" data-a="redo2">Ja, neu starten</button><button class="link" data-a="redocancel">Abbrechen</button></div></div>';
  h+='<div class="goal"><b>Ziel: '+s.goal+'</b><span>'+phText(G())+(fx()?' · Fokus: '+esc(fx()):'')+'</span></div>';
+ // Heute-Redesign Schritt 2: neue Abschnitts-Reihenfolge (abgestimmt) - Performance Core +
+ // zentrale Fortschrittsanzeige (energyCore()) zuerst, dann das einklappbare "Dein Training"
+ // (Wearable-Hinweis + Trainingskarte), DANACH erst "Dein Tag im Ueberblick" (tagUeberblick(),
+ // darin am Ende "Ascevo Insight"). Vorher stand tagUeberblick() vor der Trainingskarte - reine
+ // Reihenfolge-Aenderung, keine der beiden Funktionen inhaltlich veraendert.
  if(s.ready&&!s.redoConfirm)h+=energyCore();
- if(s.ready&&!s.redoConfirm)h+=tagUeberblick();
  h+=wearTodaySuggestion();
  if(twice){
   var L1s=itemsFor(1),c1s=L1s.filter(function(i){return i.core}),cd1s=c1s.filter(function(i){return s.done[keyFor(1,i)]}).length;
@@ -4124,6 +4130,7 @@ function heute(){
   trInner+='<p class="why">'+txt+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
   h+=trainCard(trInner,1,r);
  }
+ if(s.ready&&!s.redoConfirm)h+=tagUeberblick();
  h+=r?pauseUI(r):'<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:12px 0 0" data-a="offt">Ich konnte nicht trainieren</button>';
  h+=prFlagRecent();
  h+='<button class="link" data-a="heutemore" style="margin-top:8px;display:block">'+(s.heuteMore?'Weniger anzeigen':'Mehr anzeigen')+'</button>';
