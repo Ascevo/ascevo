@@ -28,7 +28,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root:not([data-theme="light"]) .tcRow{border-top-color:rgba(255,255,255,.07)}
 :root:not([data-theme="light"]) .pill-v{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(139,92,246,.35)}
 :root:not([data-theme="light"]) .pill-i{background:var(--tcicetint);color:var(--tcicepill);border-color:rgba(56,189,248,.3)}
-:root:not([data-theme="light"]) .atlasbox{background:var(--tcviolettint);border-color:rgba(139,92,246,.22)}
+:root:not([data-theme="light"]) .atlasbox{background:var(--tcviolettint);border-color:rgba(139,92,246,.22)}.wkFocusCard{background:var(--tcviolettint);border-color:rgba(139,92,246,.3);border-left:3px solid var(--tcice)}
 :root:not([data-theme="light"]) .atlasdot{background:var(--tcvioletpill);box-shadow:0 0 7px 2px rgba(196,181,253,.6)}
 :root:not([data-theme="light"]) .atlaslabel{color:var(--tcvioletpill)}
 :root:not([data-theme="light"]) .ecCore{background:radial-gradient(circle at 35% 28%,#e4d9ff 0%,var(--tcviolet) 40%,#3a1f78 78%,#1a0f3a 100%);box-shadow:0 0 calc(10px + 40px*var(--ec-energy,0)) calc(2px + 14px*var(--ec-energy,0)) var(--tcvioletsoft),inset -8px -8px 16px rgba(0,0,0,.4),inset 6px 6px 14px rgba(255,255,255,.25)}
@@ -43,7 +43,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"] .tcRow{border-top-color:rgba(255,255,255,.07)}
 :root[data-theme="dark"] .pill-v{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(139,92,246,.35)}
 :root[data-theme="dark"] .pill-i{background:var(--tcicetint);color:var(--tcicepill);border-color:rgba(56,189,248,.3)}
-:root[data-theme="dark"] .atlasbox{background:var(--tcviolettint);border-color:rgba(139,92,246,.22)}
+:root[data-theme="dark"] .atlasbox{background:var(--tcviolettint);border-color:rgba(139,92,246,.22)}.wkFocusCard{background:var(--tcviolettint);border-color:rgba(139,92,246,.3);border-left:3px solid var(--tcice)}
 :root[data-theme="dark"] .atlasdot{background:var(--tcvioletpill);box-shadow:0 0 7px 2px rgba(196,181,253,.6)}
 :root[data-theme="dark"] .atlaslabel{color:var(--tcvioletpill)}
 :root[data-theme="dark"] .ecCore{background:radial-gradient(circle at 35% 28%,#e4d9ff 0%,var(--tcviolet) 40%,#3a1f78 78%,#1a0f3a 100%);box-shadow:0 0 calc(10px + 40px*var(--ec-energy,0)) calc(2px + 14px*var(--ec-energy,0)) var(--tcvioletsoft),inset -8px -8px 16px rgba(0,0,0,.4),inset 6px 6px 14px rgba(255,255,255,.25)}
@@ -384,6 +384,19 @@ nav{border-top-color:var(--line)}
 .plibIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink));border:1.5px solid var(--line)}
 .psearch{width:100%;box-sizing:border-box;padding:11px 14px;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);margin:0 0 12px}
 .psearch:focus-visible{outline:2px solid var(--accent,var(--ink))}
+/* WETTKAMPF-MODUS-REDESIGN: kompaktes 2-Spalten-Grid (fest, keine breiten-basierte @media-Regel -
+   die App nutzt durchgehend keine einzige, siehe Begruendung im Heute-Redesign-Eintrag), kein
+   Abschneiden von Namen (word-break statt ellipsis/nowrap). */
+.wkGroupHead{display:block;width:100%;text-align:left;background:none;border:none;padding:0;margin:16px 0 8px;font:inherit;font-weight:700;font-size:15px;color:inherit}
+.wkGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 4px}
+.wkTile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:left}
+.wkTileIcon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink))}
+.wkTileName{font-size:14px;font-weight:600;line-height:1.25;word-break:break-word;overflow-wrap:break-word}
+.wkTile .badge{align-self:flex-start}
+.wkFocusCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.wkEvalBox{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:2px;margin:0 0 20px}
+.wkEvalCard{display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid var(--line)}
+.wkEvalCard:first-child{border-top:none}
 .pblkhead{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font:inherit;font-size:13.5px;font-weight:700;padding:10px 0;background:none;border:none;border-top:1px solid var(--line);color:var(--ink);cursor:pointer}
 .pblkhead:first-child{border-top:none}
 .tclink{font-size:13px}
@@ -535,11 +548,16 @@ week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:
 // dayMove halten {fromK,toK} mit Datums-Schluesseln (wie s.move bei einzelnen Einheiten, nur fuer
 // den GANZEN Tag). dayDelConfirm haelt den Datums-Schluessel des Tages, der per Bestaetigung
 // geloescht werden soll (gleiches Prinzip wie s.dupConfirm bei "Woche duplizieren").
-dayMenu:null,dayDup:null,dayMove:null,dayDelConfirm:null,archOpen:false,planArchive:[]};
+dayMenu:null,dayDup:null,dayMove:null,dayDelConfirm:null,archOpen:false,planArchive:[],
+// WETTKAMPF-MODUS-REDESIGN: wkSearch = Text im kompakten Suchfeld ueber dem Sportarten-Grid,
+// wkGroupClosed = welche der WKGROUPS-Gruppen eingeklappt sind (Key fehlt/false = aufgeklappt,
+// also per Default alle offen - "kompakt und einklappbar" heisst einklappbar, nicht
+// standardmaessig eingeklappt, damit die Sportarten sofort auffindbar bleiben).
+wkSearch:"",wkGroupClosed:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(s.wkSearch===undefined)s.wkSearch="";if(!s.wkGroupClosed)s.wkGroupClosed={};if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
  // Trainingsplan-Zuweisungssystem (Schritt B): offene Auswahl-/Busy-/Fehlerzustaende sind rein
  // transient und werden wie die anderen Modal-/Busy-Flags oben bei jedem Laden zurueckgesetzt;
  // die eigenen ausgehenden Zuweisungen und lokalen "Nicht jetzt"-Dismisses bleiben erhalten.
@@ -575,6 +593,44 @@ var GEN={"Abnehmen":{ph:"Abnehmen: langsam und verträglich",wy:"Regelmäßige E
 "Gewicht halten":{ph:"Form und Gewicht stabil halten",wy:"Gleichmäßige Belastung mit festen Ruhetagen hält deine Form stabil.",sr:"Quelle folgt (wird noch fachlich geprüft)"}};
 var PAT={"1–2 Einheiten":"hart ruhe ruhe leicht ruhe ruhe ruhe","3–4 Einheiten":"hart ruhe leicht hart ruhe spitze ruhe","5–6 Einheiten":"hart leicht hart leicht spitze leicht ruhe","Täglich":"hart leicht hart leicht spitze leicht leicht","Zweimal täglich":"hart leicht hart leicht spitze leicht ruhe"};
 var GROUPS=[["Kampfsport",["Boxen","Kickboxen und MMA","Judo","Ringen"]],["Mannschaftssport",["Fußball","Handball","Basketball","Volleyball","Eishockey","American Football","Baseball","Rugby"]],["Ausdauersport",["Laufen","Schwimmen","Radsport","Triathlon","Rudern"]],["Rückschlagsport",["Tennis"]],["Kraft und Technik",["Kraft","Turnen"]],["Hybridsport",["Hyrox"]]];
+// WETTKAMPF-MODUS-REDESIGN: eigene Gruppierung NUR fuer die kompakte Sportarten-Uebersicht im
+// Wettkampf-Modus (3er-Schema wie im Auftrag gewuenscht, inkl. Hyrox unter Ausdauer - so im
+// Auftrag selbst vorgeschlagen). Bewusst GETRENNT von GROUPS/GS() oben (die bleiben fuer das
+// Onboarding unveraendert) - WKGROUPS enthaelt KEIN "Laufen" (das laeuft separat ueber
+// Renndistanz-Plaene in der Bibliothek, nie Teil des Wettkampf-Modus) und deckt stattdessen
+// alle 20 Sportarten aus wkAvail()+mcAvail() ab. "Weitere Sportarten" ist eine bewusste,
+// transparent gemachte Ergaenzung: Tennis/Kraft/Turnen passen in keine der drei vom Auftrag
+// vorgeschlagenen Gruppen (Kampfsport/Ausdauer/Mannschaftssport) und muessen trotzdem
+// auftauchen (siehe bestaetigte Antwort "alle 20 Sportarten").
+var WKGROUPS=[["Kampfsport",["Boxen","Kickboxen und MMA","Judo","Ringen"]],["Ausdauer",["Schwimmen","Radsport","Rudern","Triathlon","Hyrox"]],["Mannschaftssport",["Eishockey","American Football","Baseball","Rugby","Fußball","Handball","Basketball","Volleyball"]],["Weitere Sportarten",["Kraft","Turnen","Tennis"]]];
+// Einfache, abstrakte Strich-Icons im bestehenden Stil (vgl. BEREICHICON_*/WETTKAMPFICON: 20px,
+// stroke-width 1.8, currentColor) - es gab bisher KEIN Sportarten-Icon-Set im Code, diese
+// Icons sind daher neu entworfen. Bewusst schematisch statt fotorealistisch gehalten (z. B.
+// zwei ueberlappende Kreise fuer Kampfsport-Ringkampf, ein Hantel-Symbol fuer Kraft) - der
+// Sportname im Text traegt die genaue Identifikation, das Icon nur die visuelle Wiedererkennung
+// auf einen Blick, wie vom Auftrag selbst so vorgesehen ("Icon + Sportname + Status").
+var WKICONS={
+punch:'<circle cx="12" cy="13" r="5"/><path d="M12 3v3M8 5l1.5 2M16 5l-1.5 2"/>',
+kick:'<path d="M4 18c2-6 8-10 14-9"/><circle cx="19" cy="9" r="1.6" fill="currentColor" stroke="none"/>',
+grapple:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
+wave:'<path d="M2 15c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
+bike:'<circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M6 17l5-9h4M11 8l4 9M9 17h9"/>',
+boat:'<path d="M3 16h18l-3 4H6z"/><path d="M12 16V5M8 9h8"/>',
+cycle:'<path d="M12 4a8 8 0 1 1-6.5 3.3"/><path d="M4 4v4h4"/>',
+kbell:'<circle cx="12" cy="14" r="6"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+puck:'<path d="M5 19 17 5"/><ellipse cx="18" cy="18" rx="3.2" ry="1.4"/>',
+oval:'<ellipse cx="12" cy="12" rx="9" ry="5.2" transform="rotate(-20 12 12)"/><path d="M7 12h10" transform="rotate(-20 12 12)"/>',
+baseball:'<circle cx="12" cy="12" r="8"/><path d="M6 8c2 1.5 2 6 0 8M18 8c-2 1.5-2 6 0 8"/>',
+ball:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+dumbbell:'<rect x="3" y="10" width="3" height="4" rx="1"/><rect x="18" y="10" width="3" height="4" rx="1"/><path d="M6 12h12"/><rect x="7.5" y="8.5" width="2" height="7" rx="1"/><rect x="14.5" y="8.5" width="2" height="7" rx="1"/>',
+rings:'<path d="M8 4v4M16 4v4"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/>',
+racket:'<circle cx="10" cy="9" r="6"/><path d="M10 3v12M4 9h12"/><path d="M14.2 13.2L20 19"/>'};
+var WKICONKEY={"Boxen":"punch","Kickboxen und MMA":"kick","Judo":"grapple","Ringen":"grapple",
+"Schwimmen":"wave","Radsport":"bike","Rudern":"boat","Triathlon":"cycle","Hyrox":"kbell",
+"Eishockey":"puck","American Football":"oval","Rugby":"oval","Baseball":"baseball",
+"Fußball":"ball","Handball":"ball","Basketball":"ball","Volleyball":"ball",
+"Kraft":"dumbbell","Turnen":"rings","Tennis":"racket"};
+function wkSportIcon(sport){return'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(WKICONS[WKICONKEY[sport]]||WKICONS.ball)+'</svg>'}
 function al(n,peak,ex,h,l,f){SPORTS[n]={peak:peak,ex:ex,t:{hart:h,leicht:l,spitze:peak},grp:true};FOCUS[n]=f}
 var FK=FOCUS["Boxen"],FM=FOCUS["Fußball"],FA=["Grundlagenausdauer","Tempo","Kraft","Technik"];
 SPORTS["Schwimmen"]={peak:"Lange Einheit",ex:"Schultern dehnen",t:{hart:"Intervalle im Wasser",leicht:"Lockeres Schwimmen",spitze:"Lange Einheit"},goals:["Wettkampfvorbereitung","Wettkampfform halten","Schneller werden"],g:{
@@ -3016,20 +3072,60 @@ function jpDetail(){var def=JPDEF[s.sport];
  h+=def.phases.map(function(ph,i){var active=now&&now.idx===i;return'<div class="det" style="margin:0 0 10px'+(active?';border-color:var(--ink)':'')+'"><b>'+(i+1)+'. '+esc(ph.name)+'</b>'+(active?' <span class="badge hart">Jetzt</span>':'')+'<p class="small" style="margin:6px 0 0">'+esc(ph.focus)+'</p></div>'}).join("");
  h+='<p class="small" style="margin-top:4px">'+esc(def.lvl)+'</p>';
  return h}
+// WETTKAMPF-MODUS-REDESIGN: kompakte Kachel fuer eine einzelne Sportart im Grid. kind ist "wk"
+// (Stichtag-Sportart, RACEPLANS) oder "mc" (Spieltag-Zyklus, MATCHCYCLES) - steuert nur, welche
+// bestehende Dispatcher-Aktion (wkv/mcv) der Klick ausloest, sonst unveraendert.
+function wkTile(name,kind){var active=kind==="wk"?!!(s.wk&&s.wk.typ===name):!!(s.mc&&s.mc.typ===name);
+ return'<button class="wkTile" data-a="'+(kind==="wk"?"wkv":"mcv")+'" data-v="'+name+'"><span class="wkTileIcon" aria-hidden="true">'+wkSportIcon(name)+'</span><span class="wkTileName">'+esc(name)+'</span><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button>'}
+// Eine WKGROUPS-Gruppe: Kopfzeile (ein-/ausklappbar) + 2-Spalten-Grid. Waehrend einer aktiven
+// Suche (q gesetzt) bleibt die Gruppe immer aufgeklappt, egal ob sie zuvor eingeklappt war -
+// sonst koennten Suchtreffer in einer eingeklappten Gruppe unsichtbar bleiben. Eine Gruppe ohne
+// (mehr) passende Sportart (leerer Suchtreffer) wird komplett ausgeblendet, inkl. Kopfzeile.
+function wkGroupSection(label,sports,q){
+ var members=q?sports.filter(function(sp){return sp.toLowerCase().indexOf(q)>-1}):sports;
+ if(!members.length)return'';
+ var closed=!!(s.wkGroupClosed&&s.wkGroupClosed[label])&&!q;
+ var h='<button class="wkGroupHead" data-a="wkgopen" data-v="'+label+'" aria-expanded="'+(!closed)+'">'+(closed?'▸':'▾')+' '+label+'</button>';
+ if(closed)return h;
+ var mav=mcAvail();
+ h+='<div class="wkGrid">'+members.map(function(sp){return wkTile(sp,mav.indexOf(sp)>-1?"mc":"wk")}).join("")+'</div>';
+ return h}
 function wettkampf(){
  if(!s.wkPaid)return wkPaywall();
+ if(s.infoOpen==="wettkampf")return infoOverlay("Wie der Wettkampf-Modus funktioniert",INFOTXT.wettkampf);
  if(s.jpOpen)return jpDetail();
  if(s.wkv&&RACEPLANS[s.wkv])return wkDetail(s.wkv);
  if(s.mcv&&MATCHCYCLES[s.mcv])return mcDetail(s.mcv);
- var h='<h2>Wettkampf-Modus</h2><p class="why">Trag ein Stichtagsdatum ein (Kampf, Wettkampf, Turnier) - Atlas rechnet die Trainingsphasen rückwärts und passt deine Wochenvorlage automatisch an, mit Taper vor dem Stichtag. Läuft parallel zu deinem normalen Plan, nicht statt ihm. <b>Entwurf, ungeprüft.</b></p>';
- var av=wkAvail();
- if(!av.length&&!mcAvail().length)h+='<div class="det">Für deine Sportart gibt es noch keinen Wettkampf-Modus. Atlas baut diese Pläne Sportart für Sportart aus (Forschung pro Sportgruppe nötig), als nächstes stehen weitere Sportarten an.</div>';
- h+=av.map(function(t){var active=s.wk&&s.wk.typ===t;return'<div class="day"><button data-a="wkv" data-v="'+t+'"><b>'+t+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button></div>'}).join("");
- var mav=mcAvail();
- if(mav.length){h+='<h3 style="margin:26px 0 10px">Mannschaftssport · wöchentlicher Spieltag-Zyklus</h3><p class="why">Für Mannschaftssportarten gibt es keinen einmaligen Stichtag, sondern einen wiederkehrenden wöchentlichen Zyklus rund um den Spieltag (MD-5 bis MD+1). Trag deinen Spieltag ein, Atlas passt Belastung und Regeneration jede Woche automatisch daran aus.</p>';
-  h+=mav.map(function(t){var active=s.mc&&s.mc.typ===t;return'<div class="day"><button data-a="mcv" data-v="'+t+'"><b>'+t+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button></div>'}).join("")}
- h+='<h3 style="margin:26px 0 10px">Jahresüberblick</h3><p class="why">Eine typische Jahres-/Zyklusstruktur für '+esc(s.sport)+', zur Orientierung - ohne Einfluss auf deine heutige Trainingsempfehlung.</p><button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink)" data-a="jpopen">Jahresüberblick ansehen</button>';
- h+='<h3 style="margin:26px 0 10px">Trainer-Bericht</h3><p class="why">Ein Bericht zum Teilen statt einer Live-Ansicht: fasst deine heutige Trainingsempfehlung, deinen Stimmungs-/Belastungsverlauf der letzten 14 Tage, dein '+esc(logLabel())+' und deinen Jahresüberblick-Stand in einem PDF zusammen - du verschickst es selbst, nichts wird automatisch geteilt.</p><button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink)" data-a="printopen" data-v="trainer">Trainer-Bericht erstellen</button>';
+ var h='<div style="display:flex;align-items:center;gap:6px"><h2>Wettkampf-Modus</h2><button class="introbtn" data-a="infoopen" data-v="wettkampf" aria-label="Hinweis zum Wettkampf-Modus zeigen">ℹ️</button></div>';
+ h+='<p class="why">Plane deinen Wettkampf und steuere deine Trainingsphasen gezielt auf deinen Stichtag.</p>';
+ // AKTIVER WETTKAMPF-FOKUS (Auftrag Punkt 2): zeigt jede aktuell aktive Sportart (s.wk UND/ODER
+ // s.mc, beide koennen gleichzeitig gesetzt sein) oben in eigenem Abschnitt. Klick oeffnet
+ // dieselbe bestehende Detailansicht wie die Kachel weiter unten - keine neue Zuweisungs-Logik,
+ // nur ein zusaetzlicher, bereits vorhandene Daten anzeigender Einstieg.
+ var activeList=[];
+ if(s.wk&&RACEPLANS[s.wk.typ])activeList.push({name:s.wk.typ,kind:"wk"});
+ if(s.mc&&MATCHCYCLES[s.mc.typ])activeList.push({name:s.mc.typ,kind:"mc"});
+ if(activeList.length){h+='<h3 style="margin:22px 0 8px">Aktiver Wettkampf</h3>';
+  h+=activeList.map(function(a){return'<button class="wkFocusCard" data-a="'+(a.kind==="wk"?"wkv":"mcv")+'" data-v="'+a.name+'"><span class="wkTileIcon" aria-hidden="true">'+wkSportIcon(a.name)+'</span><span style="flex:1 1 auto;min-width:0;text-align:left"><span class="tcGreet">AKTIVER WETTKAMPF</span><span class="tcStatusTxt">'+esc(a.name)+' – Aktiv</span></span></button>'}).join("")}
+ // SPORTARTEN (Auftrag Punkt 3+4): kompaktes, gruppiertes 2-Spalten-Grid statt flacher Liste.
+ // Alle 20 bestehenden Sportarten aus wkAvail()+mcAvail() (bestaetigt: alle, nicht nur die 13 im
+ // Auftrag namentlich genannten), gruppiert nach WKGROUPS (bestaetigt: 3er-Schema wie im
+ // Auftrag + "Weitere Sportarten" fuer Tennis/Kraft/Turnen, die in keine der drei Gruppen
+ // passen). Suche ist rein client-seitig ueber die bestehenden Namen, erfindet nichts dazu.
+ var av=wkAvail(),mav=mcAvail();
+ h+='<h3 style="margin:22px 0 8px">Sportarten</h3>';
+ if(!av.length&&!mav.length)h+='<div class="det">Für deine Sportart gibt es noch keinen Wettkampf-Modus. Atlas baut diese Pläne Sportart für Sportart aus.</div>';
+ else{h+='<input class="psearch" data-k="wkSearch" type="search" placeholder="Sportart suchen" value="'+esc(s.wkSearch||"")+'">';
+  var q=(s.wkSearch||"").trim().toLowerCase(),all=av.concat(mav);
+  h+=WKGROUPS.map(function(g){return wkGroupSection(g[0],g[1].filter(function(sp){return all.indexOf(sp)>-1}),q)}).join("")}
+ // AUSWERTUNGEN (Auftrag Punkt 5): Jahresueberblick + Trainer-Bericht nur optisch unter einer
+ // gemeinsamen Ueberschrift zusammengefasst. Bewusst UNVERAENDERT: beide bleiben an s.sport
+ // (eigene Leitsportart) gebunden, nicht an die aktive Wettkampf-Sportart (bestaetigte Antwort) -
+ // gleiche Dispatcher-Aktionen (jpopen/printopen|trainer), gleicher Inhalt wie zuvor.
+ h+='<h3 style="margin:26px 0 10px">Auswertungen</h3><div class="wkEvalBox">';
+ h+='<div class="wkEvalCard"><span class="plibIcon" aria-hidden="true">'+KALENDERICON+'</span><div style="flex:1 1 auto;min-width:0"><b>Jahresüberblick</b><div class="small mute">Trainingsphasen und Jahresplanung</div></div><button class="link" data-a="jpopen">Jahresüberblick öffnen</button></div>';
+ h+='<div class="wkEvalCard"><span class="plibIcon" aria-hidden="true">'+PLAENEICON+'</span><div style="flex:1 1 auto;min-width:0"><b>Trainer-Bericht</b><div class="small mute">Deine Trainingsentwicklung als PDF</div></div><button class="link" data-a="printopen" data-v="trainer">Bericht erstellen</button></div>';
+ h+='</div>';
  return h}
 var LOGPL={"Kampf":"Kämpfe","Rennen":"Rennen","Spiel":"Spiele","Match":"Matches","Wettkampf":"Wettkämpfe","Meet":"Meets"};
 function isoToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -3062,7 +3158,11 @@ function planIntro(){return'<div class="paper"><div class="pt">HINWEIS</div><h2 
 var INFOTXT={
 heute:["Hier siehst du dein <b>Ziel</b>, deinen aktuellen <b>Fokus</b> und bis zu 6 <b>Kernpunkte</b> für heute - hake ab, was du geschafft hast.","Oben zählt der <b>Streak</b> deine Tage in Folge. Ein Ruhetag oder eine ehrlich eingetragene Pause unterbricht ihn nicht.","Über <b>Tagestyp</b> (Hart/Leicht) kannst du den vorgeschlagenen Tagestyp manuell ändern, falls er heute nicht passt.","<b>Ich konnte nicht trainieren</b> trägst du ein, wenn aus echten Gründen (Krankheit, Verletzung, Termin) nichts ging - ehrlicher als Haken zu setzen, die nicht stimmen.","Neue Vorschläge von Atlas erkennst du am Hinweis <b>„Vorschlag von Atlas“</b> direkt am Punkt.","<b>Bestwert erreicht?</b> trägst du ein, wenn du eine persönliche Bestleistung geschafft hast - sichtbar für deine Crew."],
 woche:["Das ist deine <b>Vorlage „Jede Woche so“</b>: Hart-, Leicht- und Ruhetage für eine normale Woche.","Mit <b>„Nur diese Woche anders planen“</b> änderst du nur die aktuelle Woche, die Vorlage bleibt unberührt. Darüber kommst du jederzeit zurück zur Vorlage.","Tippe einen Tag an, um seine Einheiten zu sehen: dort kannst du sie als <b>Hart/Leicht</b> markieren, als <b>festen Termin</b> kennzeichnen (den verschiebt Atlas nie) oder dokumentieren, was du gemacht hast.","Drei harte Tage hintereinander oder eine Woche ganz ohne freien Tag zeigt Atlas als <b>Warnhinweis</b> an - geben kannst du trotzdem, es ist nur ein Hinweis."],
-kalender:["Jeder Tag ist nach <b>Tagestyp</b> eingefärbt: Hart, Leicht, Ruhetag oder Pause, so wie er in deiner Woche geplant ist oder tatsächlich gelaufen ist.","Tippe auf einen <b>Tag</b>, um die Einheiten dieses Tages im Detail zu sehen.","Eingetragene <b>Termine</b> (Wettkampf, Turnier, Saisonstart) erscheinen hier markiert, zusammen mit deinem eingetragenen Gefühl des Tages, falls vorhanden."]
+kalender:["Jeder Tag ist nach <b>Tagestyp</b> eingefärbt: Hart, Leicht, Ruhetag oder Pause, so wie er in deiner Woche geplant ist oder tatsächlich gelaufen ist.","Tippe auf einen <b>Tag</b>, um die Einheiten dieses Tages im Detail zu sehen.","Eingetragene <b>Termine</b> (Wettkampf, Turnier, Saisonstart) erscheinen hier markiert, zusammen mit deinem eingetragenen Gefühl des Tages, falls vorhanden."],
+// WETTKAMPF-MODUS-REDESIGN, Auftrag Punkt 6 ("Beschreibungstexte reduzieren"): die hier
+// gekuerzten Absaetze der Hauptseite sind woertlich hierher verschoben, nicht geloescht - ueber
+// das Info-Icon weiterhin vollstaendig erreichbar.
+wettkampf:["Trag ein Stichtagsdatum ein (Kampf, Wettkampf, Turnier) - Atlas rechnet die Trainingsphasen rückwärts und passt deine Wochenvorlage automatisch an, mit Taper vor dem Stichtag. Läuft parallel zu deinem normalen Plan, nicht statt ihm. <b>Entwurf, ungeprüft.</b>","Für <b>Mannschaftssportarten</b> gibt es keinen einmaligen Stichtag, sondern einen wiederkehrenden wöchentlichen Zyklus rund um den Spieltag (MD-5 bis MD+1). Trag deinen Spieltag ein, Atlas passt Belastung und Regeneration jede Woche automatisch daran aus.","Der <b>Jahresüberblick</b> zeigt eine typische Jahres-/Zyklusstruktur für deine Leitsportart, zur Orientierung - ohne Einfluss auf deine heutige Trainingsempfehlung.","Der <b>Trainer-Bericht</b> ist ein Bericht zum Teilen statt einer Live-Ansicht: fasst deine heutige Trainingsempfehlung, deinen Stimmungs-/Belastungsverlauf der letzten 14 Tage, dein Kampf-/Wettkampf-Log und deinen Jahresüberblick-Stand in einem PDF zusammen - du verschickst es selbst, nichts wird automatisch geteilt."]
 };
 function infoOverlay(title,items){return'<div class="paper"><div class="pt">HINWEIS</div><h2 style="font-size:26px">'+esc(title)+'</h2><div class="introtxt"><ul>'+items.map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul></div><button class="cta" data-a="infoclose" style="margin-top:14px">Verstanden</button></div>'}
 // TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): Hilfsfunktionen, die ausschliesslich aus
@@ -4585,6 +4685,7 @@ function act(a,v){
  if(a==="mcvx")s.mcv="";
  if(a==="mcstart"){s.mc={typ:v,matchday:+s.mcDatePick};applyPlan();toast("Spieltag-Zyklus gestartet. Die Einheiten stehen zusätzlich in deiner Wochenvorlage.");return}
  if(a==="mcend"){s.mc=null;applyPlan();toast("Spieltag-Zyklus beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
+ if(a==="wkgopen"){s.wkGroupClosed=s.wkGroupClosed||{};s.wkGroupClosed[v]=!s.wkGroupClosed[v];return}
  if(a==="set")s.setO=true;
  if(a==="setx"){s.setO=false;s.setView=null}
  if(a==="setcat")s.setView=v;
@@ -4823,6 +4924,7 @@ document.getElementById("app").addEventListener("input",function(e){var k=e.targ
  if(k.indexOf("log:")===0){if(!s.logDraft)s.logDraft={};s.logDraft[k.slice(4)]=e.target.value;if(e.target.tagName==="SELECT")render();else save();return}
  if(k.indexOf("dgoal:")===0){s.dgoal[k.slice(6)]=e.target.value;save();return}
  if(k==="planQ"){s.planQ=e.target.value;render();return}
+ if(k==="wkSearch"){s.wkSearch=e.target.value;render();return}
  s[k]=e.target.value;if(k==="birth")s.goal="";var c=document.querySelector(".cta");if(c)c.disabled=!valid();if(e.target.tagName==="SELECT")render();else save()});
 document.getElementById("app").addEventListener("focusout",function(e){var k=e.target.dataset.k;if(!k||k.indexOf("sess:")!==0)return;
  var old=e.target.parentNode&&e.target.parentNode.querySelector(".savedhint");if(old)old.parentNode.removeChild(old);
