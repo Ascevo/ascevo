@@ -153,7 +153,20 @@ nav{border-top-color:var(--line)}
 .wkDay.spitze{border-top-color:var(--int-spitze)}
 .wkDay.ruhe{background:transparent;border-style:dashed}
 .wkDay.pause{background:repeating-linear-gradient(45deg,var(--surface),var(--surface) 5px,var(--line) 5px,var(--line) 10px)}
-.wkDay.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.wkDay.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+/* WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Streifen bleibt beim Scrollen sichtbar (gleiches,
+   bereits bewaehrtes Sticky-Muster wie .pback/.exportbar), Tagesinhalt ist genau EIN Panel statt
+   einer Liste aller sieben Tage (ersetzt das Akkordeon aus Wochenplan-Redesign Schritt A/B). */
+.wkStrip{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:7;background:var(--bg);padding:6px 0 4px}
+.wkDayPanel{touch-action:pan-y}
+#wkDayPanel{transition:transform .2s cubic-bezier(.3,.7,.4,1),opacity .16s ease}
+#wkDayPanel.wkOutNext{transform:translateX(-26px);opacity:0}
+#wkDayPanel.wkOutPrev{transform:translateX(26px);opacity:0}
+@keyframes wkInNext{from{transform:translateX(26px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes wkInPrev{from{transform:translateX(-26px);opacity:0}to{transform:translateX(0);opacity:1}}
+#wkDayPanel.wkInNext{animation:wkInNext .22s cubic-bezier(.2,.8,.3,1) both}
+#wkDayPanel.wkInPrev{animation:wkInPrev .22s cubic-bezier(.2,.8,.3,1) both}
+@media(prefers-reduced-motion:reduce){#wkDayPanel{transition:none}#wkDayPanel.wkInNext,#wkDayPanel.wkInPrev{animation:none}}
 .wkDayName{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;opacity:.75}
 .wkDayNum{font-size:15px;font-weight:700}
 .wkDayDot{position:absolute;top:4px;right:5px;font-size:7px;line-height:1;color:var(--accent2)}
@@ -4254,15 +4267,27 @@ function nutri(){
  if(s.nu)h+='<ul><li>Dein Tagesbedarf an Energie und Makronährstoffen, passend zu Trainingstyp und Ziel</li><li>Mahlzeiten vor, während und nach dem Training</li><li>Anpassung an Hart-, Leicht- und Ruhetage</li><li>Jede Empfehlung mit Begründung und Quelle</li></ul><p class="small">Zusatzpaket, nicht Teil von Version 1. Die Pläne sollten von Sporternährungsfachleuten geprüft werden. Beispielquelle: Academy of Nutrition and Dietetics, Dietitians of Canada und ACSM 2016 (Ernährung und sportliche Leistung).</p>';
  return h+'</div>';
 }
+// WOCHENPLAN: HORIZONTALE TAGESNAVIGATION. Montag=0..Sonntag=6, gleiche Konvention wie ueberall
+// sonst im Code ((x.getDay()+6)%7).
+function wkTodayIdx(){return(new Date().getDay()+6)%7}
 function woche(){
  if(s.infoOpen==="woche")return infoOverlay("Wie der Wochenplan funktioniert",INFOTXT.woche);
+ // s.wopen bedeutete bisher "welcher Tag ist aufgeklappt (oder keiner, null)". Jetzt bedeutet es
+ // "welcher Tag ist gerade ausgewaehlt" - es gibt immer genau einen, nie "keinen" mehr. Nur beim
+ // allerersten Rendern (s.wopen noch null aus dem Default-State) wird auf den heutigen Wochentag
+ // initialisiert; ein Wochenwechsel (data-a="wv") aendert s.wopen bewusst NICHT mehr (siehe dort) -
+ // man bleibt auf demselben Wochentag, nur eine Woche weiter.
+ if(s.wopen==null||s.wopen<0||s.wopen>6)s.wopen=wkTodayIdx();
  var W=wkOf(s.wv),run=0,max=0,ov=!!s.ovr[kd(mon(s.wv))];var TW=W.map(function(d,i){return s.off[dk(wdate(s.wv,i))]?"pause":dayType(d)});TW.concat(TW).forEach(function(x){run=isHartLike(x)?run+1:0;max=Math.max(max,run)});
  var h='<h2>Dein Wochenplan<button class="introbtn" data-a="infoopen" data-v="woche" aria-label="Hinweis zum Wochenplan zeigen">ℹ️</button></h2><div class="seg" role="group" aria-label="Woche">'+[[0,"Diese Woche"],[1,"Nächste Woche"]].map(function(x){return'<button data-a="wv" data-v="'+x[0]+'" aria-pressed="'+(s.wv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><p class="why">'+rng(s.wv)+'. Ziel: '+s.goal+'.</p>';
- // Wochenplan-Redesign Schritt A (v192): kompakte 7-Tage-Uebersicht + Kennzahlen, aus TW/s.hist
- // berechnet, keine neuen Datenfelder. Tippen auf einen Tag oeffnet/schliesst dieselbe Karte
- // weiter unten (data-a="wo", identischer Mechanismus).
+ // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - der Streifen ist jetzt die EINZIGE Navigation
+ // (sticky, siehe CSS) statt nur einer Kurzuebersicht ueber einer zusaetzlichen Akkordeon-Liste
+ // aller sieben Tage. Tippen auf einen Tag WAEHLT ihn aus (kein Auf-/Zuklappen mehr), ebenso wie
+ // das horizontale Wischen weiter unten im Panel selbst (siehe wkGoto()/Touch-Handler). "sel"-
+ // Klasse (bereits seit Wochenplan-Redesign Schritt A im CSS vorbereitet, aber bisher nie
+ // gesetzt) markiert den ausgewaehlten Tag violett/dezent, wie im Auftrag gefordert.
  h+='<div class="wkStrip">'+W.map(function(d,i){var dt=wdate(s.wv,i),t=TW[i],key=hasKey(d),fix=hasFix(d);
-  return'<button class="wkDay '+t+'" data-a="wo" data-v="'+i+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+'</button>'}).join("")+'</div>';
+  return'<button class="wkDay '+t+(i===s.wopen?' sel':'')+'" data-a="wo" data-v="'+i+'" aria-pressed="'+(i===s.wopen)+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+'</button>'}).join("")+'</div>';
  var wls=weekLoadStats(TW,s.wv);
  // Wochenplan-Redesign Schritt A: "Mittel" nur zeigen, wenn es diese Woche tatsaechlich
  // vorkommt (keine "0 mittel"-Zeile fuer alle, die die Stufe nie nutzen) - intensiv/leicht/Ruhe
@@ -4281,44 +4306,40 @@ function woche(){
  if(s.sports2.length||s.wk){var hcd=hardConflictDays(W);if(hcd.length)h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen (Boxing Science; Übersichtsarbeit zu Kraft- und Ausdauertraining). <button class="link" data-a="warn">Verstanden</button></div>';
   if(!TW.some(function(x){return x==="ruhe"||x==="pause"}))h+='<div class="warn">Diese Woche hat keinen wirklich freien Tag mehr über alle kombinierten Sportarten/Pläne. Fachleute empfehlen mindestens einen Tag mit insgesamt niedriger Belastung (Polar, Combining Sports). <button class="link" data-a="warn">Verstanden</button></div>'}
  if(s.freq==="Zweimal täglich")h+='<div class="warn">Zweimal täglich ist viel. Der Ruhetag ist Pflicht, nicht optional.</div>';
- h+=W.map(function(d,i){var dt=wdate(s.wv,i),r=s.off[dk(dt)],t=r?"pause":dayType(d),w=weekWhy(i),o=s.wopen===i;
-  // Wochenplan-Redesign Schritt A: Ruhetag ist jetzt ein bewusst gestalteter Teil des Plans statt
-  // einer leer wirkenden Zeile - "Geplanter Ruhetag" plus derselbe echte Aktiv-Erholungs-Hinweis,
-  // den items() an einem Ruhetag in der Heute-Checkliste zeigt (ty==="ruhe"), keine neue Einheit
-  // wird dadurch angelegt, nur derselbe real vorhandene Hinweistext zusaetzlich hier sichtbar.
-  var sum=r?'<div>Pause</div>':d.ss.length?d.ss.map(function(x,j){return'<div>'+(d.ss.length>1?'<b>Einheit '+(j+1)+'</b> · ':'')+esc(x.k||"Neue Einheit")+(x.key?' · '+peak():'')+(x.h?'':(effLvl(x)==="mittel"?' (mittel)':' (leicht)'))+(x.fix?' · fester Termin':'')+(x.pl?' · Plan':'')+(x.tx?'<br><small>'+esc(x.tx)+'</small>':'')+'</div>'}).join(""):'<div>Geplanter Ruhetag · Aktive Regeneration empfohlen (Spaziergang oder Mobility)</div>';
-  // Wochenplan-Redesign Schritt A: geschlossener Zustand zeigt zusaetzlich die Anzahl geplanter
-  // Einheiten, den Erledigungsstatus (dayStatusLbl, nur wenn aussagekraeftig) und einen Pfeil.
-  // Ist fuer den Tag ein echter s.hist-Eintrag vorhanden (heute oder vergangen), wird daraus
-  // zusaetzlich "X von Y Einheiten erledigt" angezeigt statt nur der reinen Plan-Anzahl - exakt
-  // dieselben rec.total/rec.total2-Felder, die auch dayStatusLbl() und der Kalender nutzen, also
-  // garantiert dieselbe Zahl wie dort (keine zweite Zaehlweise).
-  var cnt=r?0:d.ss.length,stLbl=dayStatusLbl(dt,t==="ruhe",!!r),stCls=stLbl==="Erledigt"?"done":stLbl==="Begonnen"?"teil":"";
-  var cntTxt="";
-  if(cnt){
-   var cntRec=s.hist[dk(dt)],cntTotal=cntRec?(cntRec.total||0)+(cntRec.total2||0):0;
-   cntTxt=(stLbl&&cntTotal>0)?(((cntRec.done||0)+(cntRec.done2||0))+' von '+cntTotal+(cntTotal===1?' Einheit':' Einheiten')+' erledigt'):(cnt+(cnt===1?' Einheit':' Einheiten'))
-  }
-  var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b><span class="dayCount">'+cntTxt+'</span><span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'')+'<span class="dayChev" aria-hidden="true">'+(o?'▴':'▾')+'</span>';
-  // Wochenplan-Redesign Schritt B: Kebab-Menue (⋮) + die drei neuen Tag-Funktionen (duplizieren/
-  // verschieben/loeschen). Kein schwebendes Popup (siehe CSS-Kommentar oben) - stattdessen ein
-  // eingebetteter Block direkt unter der Kopfzeile, unabhaengig davon, ob die Tageskarte selbst
-  // auf- oder zugeklappt ist (o). Bei einem Pausetag (r) gibt es nichts zu duplizieren/verschieben/
-  // loeschen (das deckt bereits "Doch trainiert" ab) - kein Kebab-Button in diesem Fall.
-  var fk=dk(dt),hasSessions=d.ss.length>0;
-  var kebabBtn=r?'':'<button class="kebabBtn" data-a="daykebab" data-v="'+i+'" aria-haspopup="true" aria-expanded="'+(s.dayMenu===i)+'" aria-label="Weitere Optionen für '+DAYS[i]+'">⋮</button>';
-  var kebabMenu=(!r&&s.dayMenu===i)?'<div class="kebabMenu" role="menu">'+
-    '<button role="menuitem" data-a="ddupstart" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Tag duplizieren</button>'+
-    '<button role="menuitem" data-a="dmvstart" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Trainingstag verschieben</button>'+
-    '<button role="menuitem" class="danger" data-a="ddelask" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Tag löschen</button>'+
-   '</div>':'';
-  var dupUI=(s.dayDup&&s.dayDup.fromK===fk)?dayTargetPicker(dt,"ddupt","ddupgo","ddupcancel",s.dayDup.toK,"duplizieren nach",d.ss.some(function(x){return!!x.h})):'';
-  var mvUI=(s.dayMove&&s.dayMove.fromK===fk)?dayTargetPicker(dt,"dmvt","dmvgo","dmvcancel",s.dayMove.toK,"verschieben nach",d.ss.some(function(x){return!x.fix&&x.h})):'';
-  var delUI=s.dayDelConfirm===fk?'<div class="det" style="margin:4px 0 10px"><b>Tag wirklich löschen?</b> Alle geplanten Einheiten an diesem Tag werden entfernt (bereits erledigte/dokumentierte Einheiten bleiben in deiner Historie erhalten).<br><button class="link" data-a="ddelgo" data-v="'+fk+'">Ja, löschen</button> <button class="link" data-a="ddelcancel">Abbrechen</button></div>':'';
-  return'<div class="day wday"><div class="dayHeadRow"><button class="dayToggle" data-a="wo" data-v="'+i+'" aria-expanded="'+o+'"><span class="dayHead">'+head+'</span></button>'+kebabBtn+'</div>'+kebabMenu+dupUI+mvUI+delUI+'<div class="sum" data-a="wo" data-v="'+i+'" style="cursor:pointer">'+sum+'</div>'+(o?'<div class="more">'+(r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>':'')+d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length,j===0,j===d.ss.length-1)}).join("")+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+'<p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>':'')+'</div>'}).join("");
+ h+=wkDayPanel(W[s.wopen],s.wopen);
  h+='<button class="cta" style="margin-top:8px" data-a="ok">'+(s.wv===1?'Nächste Woche passt':'Passt')+'</button><p class="hint">Feste Termine (Vereinstraining, Spiel) verschiebt Atlas nie. Quellen sind Beispiele für den Prototyp und werden vor dem Start von Fachleuten geprüft.</p>';
  return h;
 }
+// WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - genau EIN Tag wird angezeigt (der ausgewaehlte),
+// kein Auf-/Zuklappen der Tageskarte mehr noetig (daher kein dayToggle/dayChev/"sum"-Vorschau
+// mehr - die einzelnen Einheiten zeigen ihre eigene kompakte Vorschau bereits selbst ueber
+// sessEditRow(), das unveraendert sein eigenes, von hier unabhaengiges s.sessOpen nutzt). Alles
+// andere (Kebab-Menue, Duplizieren/Verschieben/Loeschen, "+ Einheit", Warum-Text) 1:1 uebernommen
+// aus dem bisherigen Akkordeon-Eintrag, nur ohne das o/offene-Karte-Flag, weil die Karte jetzt
+// immer "offen" ist - id="wkDayPanel" ist der Angriffspunkt fuer die Wisch-/Klick-Animation.
+function wkDayPanel(d,i){
+ var dt=wdate(s.wv,i),r=s.off[dk(dt)],t=r?"pause":dayType(d),w=weekWhy(i);
+ var cnt=r?0:d.ss.length,stLbl=dayStatusLbl(dt,t==="ruhe",!!r),stCls=stLbl==="Erledigt"?"done":stLbl==="Begonnen"?"teil":"";
+ var cntTxt="";
+ if(cnt){
+  var cntRec=s.hist[dk(dt)],cntTotal=cntRec?(cntRec.total||0)+(cntRec.total2||0):0;
+  cntTxt=(stLbl&&cntTotal>0)?(((cntRec.done||0)+(cntRec.done2||0))+' von '+cntTotal+(cntTotal===1?' Einheit':' Einheiten')+' erledigt'):(cnt+(cnt===1?' Einheit':' Einheiten'))
+ }
+ var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b>'+(cntTxt?'<span class="dayCount">'+cntTxt+'</span>':'')+'<span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'');
+ var fk=dk(dt),hasSessions=d.ss.length>0;
+ var kebabBtn=r?'':'<button class="kebabBtn" data-a="daykebab" data-v="'+i+'" aria-haspopup="true" aria-expanded="'+(s.dayMenu===i)+'" aria-label="Weitere Optionen für '+DAYS[i]+'">⋮</button>';
+ var kebabMenu=(!r&&s.dayMenu===i)?'<div class="kebabMenu" role="menu">'+
+   '<button role="menuitem" data-a="ddupstart" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Tag duplizieren</button>'+
+   '<button role="menuitem" data-a="dmvstart" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Trainingstag verschieben</button>'+
+   '<button role="menuitem" class="danger" data-a="ddelask" data-v="'+fk+'"'+(hasSessions?'':' disabled')+'>Tag löschen</button>'+
+  '</div>':'';
+ var dupUI=(s.dayDup&&s.dayDup.fromK===fk)?dayTargetPicker(dt,"ddupt","ddupgo","ddupcancel",s.dayDup.toK,"duplizieren nach",d.ss.some(function(x){return!!x.h})):'';
+ var mvUI=(s.dayMove&&s.dayMove.fromK===fk)?dayTargetPicker(dt,"dmvt","dmvgo","dmvcancel",s.dayMove.toK,"verschieben nach",d.ss.some(function(x){return!x.fix&&x.h})):'';
+ var delUI=s.dayDelConfirm===fk?'<div class="det" style="margin:4px 0 10px"><b>Tag wirklich löschen?</b> Alle geplanten Einheiten an diesem Tag werden entfernt (bereits erledigte/dokumentierte Einheiten bleiben in deiner Historie erhalten).<br><button class="link" data-a="ddelgo" data-v="'+fk+'">Ja, löschen</button> <button class="link" data-a="ddelcancel">Abbrechen</button></div>':'';
+ var body=r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>'
+  :(d.ss.length?d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length,j===0,j===d.ss.length-1)}).join("")
+    :'<p style="margin:0 0 8px">Geplanter Ruhetag · Aktive Regeneration empfohlen (Spaziergang oder Mobility)</p>');
+ return'<div class="day wday wkDayPanel" id="wkDayPanel"><div class="dayHeadRow"><span class="dayHead">'+head+'</span>'+kebabBtn+'</div>'+kebabMenu+dupUI+mvUI+delUI+body+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+'<p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>'}
 function kalender(){
  if(s.infoOpen==="kalender")return infoOverlay("Wie der Kalender funktioniert",INFOTXT.kalender);
  if(!s.cal){var n=new Date();s.cal={y:n.getFullYear(),m:n.getMonth(),sel:n.getDate()}}
@@ -4596,6 +4617,30 @@ function crew(){
 }
 function toast(m){s.toast=m;render();setTimeout(function(){s.toast="";render()},1800)}
 var busy=false;
+// WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Tageswechsel mit gerichteter Slide-Animation,
+// bewusst AUSSERHALB von render() (gleiches Prinzip wie die next/back-Fade-Uebergaenge weiter
+// unten: render() ersetzt bei jedem Aufruf #app komplett, daher kann eine Austritts-Animation nur
+// auf dem NOCH VORHANDENEN Panel per Klassenwechsel laufen, die Eintritts-Animation erst NACH
+// dem Neu-Rendern auf dem dann frischen Panel). target ist der Ziel-Wochentag (0-6); ausserhalb
+// des gueltigen Bereichs (Wochenrand) oder waehrend bereits eine Animation laeuft, passiert
+// nichts - kein automatischer Sprung in die naechste/vorherige Kalenderwoche durchs Wischen,
+// dafuer bleibt der bestehende "Diese/Naechste Woche"-Umschalter der einzige Weg.
+function wkGoto(target){
+ if(target<0||target>6||target===s.wopen||busy)return;
+ var dir=target>s.wopen?"Next":"Prev";
+ var reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced){act("wo",target);window.scrollTo({top:0,behavior:"auto"});return}
+ var panel=document.getElementById("wkDayPanel");
+ busy=true;
+ if(panel)panel.classList.add("wkOut"+dir);
+ setTimeout(function(){
+  act("wo",target);
+  busy=false;
+  window.scrollTo({top:0,behavior:"auto"});
+  var np=document.getElementById("wkDayPanel");
+  if(np){np.classList.add("wkIn"+dir);setTimeout(function(){np&&np.classList.remove("wkIn"+dir)},240)}
+ },180)
+}
 function act(a,v){
  if(a==="chip"){var st=STEPS[s.step];if(st.multi){var i=s[st.k].indexOf(v);if(i>-1){s[st.k].splice(i,1);if(st.k==="sports2")s.plans2=s.plans2.filter(function(x){return x.sport!==v})}else{s[st.k].push(v);if(st.k==="focus"&&s[st.k].length>2)s[st.k].shift()}}else{s[st.k]=v;if(st.k==="group"){s.sport="";s.goal="";s.focus=[]}if(st.k==="sport"){s.goal="";s.focus=[];s.sports2=s.sports2.filter(function(x){return x!==v});s.plans2=s.plans2.filter(function(x){return x.sport!==v})}}}
  if(a==="next"){var curK=STEPS[s.step].k;
@@ -4630,7 +4675,11 @@ function act(a,v){
  if(a==="sugno"){s.sugSeen[dk(new Date())]=true}
  if(a==="nu"){s.nu=!s.nu}
  if(a==="chk"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});s.done[k]=!s.done[k];if(!s.done[k]&&/^s\d/.test(cid)){var pre2=dk(new Date())+"_"+(cslot===2?"b2_":"")+typeFor(cslot);Object.keys(s.done).forEach(function(x){if(x.indexOf(pre2+"_fu")===0||x===pre2+"_joint")delete s.done[x]})}}
- if(a==="wo"){s.wopen=s.wopen==+v?null:+v;s.move=null;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
+ // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - "wo" waehlt jetzt IMMER den Tag v aus (kein Toggle
+ // zu null mehr, da es keinen "kein Tag ausgewaehlt"-Zustand mehr gibt). Die Animation selbst
+ // passiert ausserhalb von act()/render() (siehe wkGoto() + Klick-/Touch-Handler ganz unten,
+ // gleiches Prinzip wie die next/back-Seitenuebergaenge) - hier wird nur der Zustand gesetzt.
+ if(a==="wo"){s.wopen=+v;s.move=null;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
  if(a==="pv"){s.pv=v;s.pst=0;s.planConfirm=null}
  if(a==="pst")s.pst=s.pst===+v?-1:+v;
  if(a==="uw"){s.uwOpen=s.uwOpen||{};s.uwOpen[v]=!s.uwOpen[v]}
@@ -4708,7 +4757,11 @@ function act(a,v){
  if(a==="offd"){var ix=s.offD.indexOf(+v);if(ix>-1)s.offD.splice(ix,1);else s.offD.push(+v)}
  if(a==="offx")delete s.off[v];
  if(a==="offok"){s.offD.forEach(function(i){s.off[dk(wdate(s.wv,i))]="Pause"});s.offO=false;toast("Eingetragen. Gute Besserung, dein Streak läuft weiter.");return}
- if(a==="wv"){s.wv=+v;s.wopen=null;s.move=null;s.dupConfirm=false;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
+ // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - s.wopen bewusst NICHT mehr zurueckgesetzt: der
+ // ausgewaehlte Wochentag bleibt beim Wechsel zwischen "Diese"/"Naechste Woche" erhalten (z.B.
+ // weiterhin Mittwoch, nur eine Woche weiter), statt auf einen inzwischen bedeutungslosen
+ // "keiner ausgewaehlt"-Zustand zu springen.
+ if(a==="wv"){s.wv=+v;s.move=null;s.dupConfirm=false;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
  if(a==="ovr1")s.ovr[kd(mon(s.wv))]=JSON.parse(JSON.stringify(s.week));
  if(a==="ovr0")delete s.ovr[kd(mon(s.wv))];
  if(a==="ovr1"||a==="ovr0")initTypes();
@@ -4917,7 +4970,35 @@ document.getElementById("app").addEventListener("click",function(e){var b=e.targ
   if(body)body.classList.toggle("open",s.trOpen);
   return
  }
+ // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Tippen auf einen Tag im Streifen geht ueber dieselbe
+ // gerichtete Animation wie das Wischen (wkGoto), statt direkt act() aufzurufen.
+ if(a==="wo"){wkGoto(+v);return}
  if((a==="next"||a==="back")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){busy=true;ap.classList.add("fo");setTimeout(function(){act(a,v);ap.classList.remove("fo");ap.classList.add("fi");busy=false;setTimeout(function(){ap.classList.remove("fi")},300)},180)}else act(a,v)});
+// WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Wisch-Geste auf dem Tagespanel (.wkDayPanel, per
+// CSS touch-action:pan-y - das ueberlaesst vertikales Scrollen vollstaendig dem Browser, ohne
+// dass hier manuell preventDefault() noetig waere, und JS bekommt trotzdem jede touchmove-
+// Bewegung gemeldet). Achsen-Entscheidung beim ersten spuerbaren Ausschlag (>10px): ueberwiegt
+// die horizontale Bewegung deutlich, gilt die Geste als Tageswechsel-Versuch, sonst wird sie
+// sofort losgelassen (kein Konflikt mit vertikalem Scrollen, auch nicht bei kleinen
+// unbeabsichtigten Fingerbewegungen). Erst ab 44px effektivem horizontalem Ausschlag beim
+// Loslassen wechselt tatsaechlich der Tag - alles darunter ist ohne Wirkung ("kein Swipe").
+var wkTouch=null;
+document.getElementById("app").addEventListener("touchstart",function(e){
+ var panel=e.target.closest("#wkDayPanel");
+ if(!panel||busy){wkTouch=null;return}
+ var t=e.touches[0];wkTouch={x:t.clientX,y:t.clientY,dx:0,lock:null}
+},{passive:true});
+document.getElementById("app").addEventListener("touchmove",function(e){
+ if(!wkTouch)return;
+ var t=e.touches[0],dx=t.clientX-wkTouch.x,dy=t.clientY-wkTouch.y;
+ if(wkTouch.lock===null&&(Math.abs(dx)>10||Math.abs(dy)>10))wkTouch.lock=Math.abs(dx)>Math.abs(dy)*1.3?"h":"v";
+ if(wkTouch.lock==="h")wkTouch.dx=dx;else if(wkTouch.lock==="v")wkTouch=null
+},{passive:true});
+document.getElementById("app").addEventListener("touchend",function(){
+ if(!wkTouch||wkTouch.lock!=="h"){wkTouch=null;return}
+ var dx=wkTouch.dx;wkTouch=null;
+ if(Math.abs(dx)>44)wkGoto(s.wopen+(dx<0?1:-1))
+},{passive:true});
 document.getElementById("app").addEventListener("input",function(e){var k=e.target.dataset.k;if(!k)return;
  if(k.indexOf("sess:")===0){var p=k.slice(5).split(","),pdt=pdk(p[0]),dd=weekAt(pdt)[(pdt.getDay()+6)%7],x=dd.ss[+p[1]];x[p[2]]=e.target.value;save();return}
  if(k.indexOf("birth:")===0){setBirthPart(k.slice(6),e.target.value);render();return}
