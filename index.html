@@ -541,11 +541,11 @@ week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:
 // dayMove halten {fromK,toK} mit Datums-Schluesseln (wie s.move bei einzelnen Einheiten, nur fuer
 // den GANZEN Tag). dayDelConfirm haelt den Datums-Schluessel des Tages, der per Bestaetigung
 // geloescht werden soll (gleiches Prinzip wie s.dupConfirm bei "Woche duplizieren").
-dayMenu:null,dayDup:null,dayMove:null,dayDelConfirm:null};
+dayMenu:null,dayDup:null,dayMove:null,dayDelConfirm:null,archOpen:false,planArchive:[]};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
  // Trainingsplan-Zuweisungssystem (Schritt B): offene Auswahl-/Busy-/Fehlerzustaende sind rein
  // transient und werden wie die anderen Modal-/Busy-Flags oben bei jedem Laden zurueckgesetzt;
  // die eigenen ausgehenden Zuweisungen und lokalen "Nicht jetzt"-Dismisses bleiben erhalten.
@@ -3112,15 +3112,52 @@ function bereichStatus(sport,b,has){
 // als auch der bestaetigte Wechsel (pstartgo, siehe Bestaetigungs-Dialog) dieselbe Logik nutzen.
 function doPstart(v){
  if(s.freq==="Zweimal täglich"){
-  if(s.plan&&s.plan.b===v)s.plan={b:v,st:1};
-  else if(s.planPM&&s.planPM.b===v)s.planPM={b:v,st:1};
-  else if(!s.plan)s.plan={b:v,st:1};
-  else if(!s.planPM)s.planPM={b:v,st:1};
+  if(s.plan&&s.plan.b===v)s.plan={b:v,st:1,startedAt:Date.now()};
+  else if(s.planPM&&s.planPM.b===v)s.planPM={b:v,st:1,startedAt:Date.now()};
+  else if(!s.plan)s.plan={b:v,st:1,startedAt:Date.now()};
+  else if(!s.planPM)s.planPM={b:v,st:1,startedAt:Date.now()};
   else{toast("Du hast schon zwei Bereiche aktiv (morgens und abends). Beende zuerst einen, um zu wechseln.");return}
- } else s.plan={b:v,st:1};
+ } else {
+  // Bibliothek-Redesign Schritt C, Andere-Einschaetzung-Punkt 2 (bestaetigt): ein Bereichswechsel
+  // beendet den alten Bereich genauso wie "Plan beenden" - also wandert er genauso ins Archiv.
+  if(s.plan&&s.plan.b!==v)archivePlan(s.sport,s.plan,"gewechselt");
+  s.plan={b:v,st:1,startedAt:Date.now()}
+ }
  s.simW="0";s.race=null;applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");ackIfAssigned(s.sport,v)}
 function doPstart2(v){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1);
- s.plans2=s.plans2.filter(function(x){return x.sport!==psport});s.plans2.push({sport:psport,b:pb,st:1});s.simW="0";applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");ackIfAssigned(psport,pb)}
+ var oldP2=s.plans2.filter(function(x){return x.sport===psport})[0];
+ if(oldP2&&oldP2.b!==pb)archivePlan(psport,oldP2,"gewechselt");
+ s.plans2=s.plans2.filter(function(x){return x.sport!==psport});s.plans2.push({sport:psport,b:pb,st:1,startedAt:Date.now()});s.simW="0";applyPlan();toast("Plan gestartet. Die Einheiten stehen in deiner Wochenvorlage.");ackIfAssigned(psport,pb)}
+// Bibliothek-Redesign Schritt C: Archiv fuer beendete Plaene. Wird vor jedem Entfernen eines
+// aktiven Plans aufgerufen (Dispatcher pend/pend2, sowie beim Bereichswechsel oben in doPstart/
+// doPstart2) und haelt Sportart, Bereich, erreichte Stufe sowie Start- (falls bekannt) und
+// Enddatum fest. Andere-Einschaetzung-Punkt 1 (bestaetigt): Plaene, die schon vor dieser
+// Aenderung aktiv waren, haben kein startedAt - die Archiv-Anzeige zeigt dann "Start unbekannt"
+// statt ein erfundenes Datum.
+function archivePlan(sport,p,reason){
+ if(!s.planArchive)s.planArchive=[];
+ s.planArchive.push({sport:sport,b:p.b,st:p.st,startedAt:p.startedAt||null,endedAt:Date.now(),reason:reason});
+ if(s.planArchive.length>50)s.planArchive.shift()}
+// Bibliothek-Redesign Schritt C, Andere-Einschaetzung-Punkt 4 (bestaetigt): eingeklappter
+// Abschnitt am Ende der Bibliothek-Seite, Oeffnen/Schliessen ueber s.archOpen (wie s.heuteMore
+// NICHT beim Laden zurueckgesetzt - bleibt so stehen, wie der Nutzer es verlassen hat).
+// Andere-Einschaetzung-Punkt 3 (bestaetigt): "Erneut starten" nutzt dieselben pstart/pstart2-
+// Dispatcher-Aktionen wie ein normaler Kaltstart (inkl. eventueller Bestaetigungs-Dialoge).
+function planArchiveSection(){
+ var list=(s.planArchive||[]).slice().sort(function(a,b){return b.endedAt-a.endedAt});
+ if(!list.length)return'';
+ var h='<h3 style="margin:26px 0 10px"><button class="link" data-a="archopen" aria-expanded="'+(!!s.archOpen)+'" style="font-weight:700;font-size:inherit">'+(s.archOpen?'▾':'▸')+' Archiv · '+list.length+(list.length===1?' beendeter Plan':' beendete Pläne')+'</button></h3>';
+ if(!s.archOpen)return h;
+ h+=list.map(function(e){
+  var canRestart=e.sport===s.sport||s.sports2.indexOf(e.sport)>-1;
+  var restartAttr=e.sport===s.sport?'data-a="pstart" data-v="'+esc(e.b)+'"':'data-a="pstart2" data-v="'+esc(e.sport)+'|'+esc(e.b)+'"';
+  var startTxt=e.startedAt?('Start: '+new Date(e.startedAt).toLocaleDateString("de-DE")):'Start unbekannt';
+  return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+bereichIcon(e.b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">'+(e.sport===s.sport?'BEREICH':esc(e.sport))+'</span><span class="tcStatusTxt">'+esc(e.b)+'</span></div><span class="pill">Stufe '+e.st+' von 3</span></div>'
+  +'<div class="tcRow"><span class="tcLbl">'+startTxt+'</span><span class="tcVal">Ende: '+new Date(e.endedAt).toLocaleDateString("de-DE")+'</span></div>'
+  +'<div class="tcRow"><span class="tcLbl">Grund</span><span class="tcVal">'+(e.reason==="gewechselt"?"Bereich gewechselt":"Beendet")+'</span></div>'
+  +(canRestart?'<button class="cta" style="margin-top:12px" '+restartAttr+'>Erneut starten</button>':'<p class="small mute" style="margin:12px 0 0">Diese Sportart ist aktuell nicht kombiniert - erst wieder hinzufügen, um neu zu starten.</p>')
+  +'</div>'}).join("");
+ return h}
 // TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): eine Karte pro Bereich, fuer die eigene
 // Leitsportart UND fuer kombinierte Sportarten gleichermassen nutzbar (bereichStatus() kennt
 // beide Faelle). "has" steuert den deaktivierten "bald"-Zustand (noch kein Plan hinterlegt).
@@ -3177,6 +3214,7 @@ function plaene(){var P=PLANS[s.sport];
   +'<div class="tcRow"><span class="tcLbl">Status</span><span class="tcVal">'+(cur?'Aktiv · '+esc(cur.b)+' · Stufe '+cur.st+' von 3':'Noch kein Plan aktiv')+'</span></div>'
   +'<div class="chips" style="margin:10px 0 0">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div>'}).join("");
  var avail=combAvail();h+=avail.length?'<p class="mute" style="margin:10px 0 6px">+ Sportart hinzufügen</p>'+groupedChips(avail,function(x){return'<button data-a="sport2add" data-v="'+esc(x)+'">'+esc(x)+'</button>'}):'<p class="small">Alle Sportarten sind bereits ausgewählt oder kombiniert.</p>';
+ h+=planArchiveSection();
  return h}
 var SLOTS=["Morgens","Mittags","Abends"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function p2(n){return("0"+n).slice(-2)}
@@ -4455,7 +4493,7 @@ function act(a,v){
  if(a==="chip"){var st=STEPS[s.step];if(st.multi){var i=s[st.k].indexOf(v);if(i>-1){s[st.k].splice(i,1);if(st.k==="sports2")s.plans2=s.plans2.filter(function(x){return x.sport!==v})}else{s[st.k].push(v);if(st.k==="focus"&&s[st.k].length>2)s[st.k].shift()}}else{s[st.k]=v;if(st.k==="group"){s.sport="";s.goal="";s.focus=[]}if(st.k==="sport"){s.goal="";s.focus=[];s.sports2=s.sports2.filter(function(x){return x!==v});s.plans2=s.plans2.filter(function(x){return x.sport!==v})}}}
  if(a==="next"){var curK=STEPS[s.step].k;
   if(curK==="sports2"){if(s.sports2.length){s.sport2PlanIdx=0;s.sport2plan=sport2PlanPrefill(0);s.step++}else s.step+=2}
-  else if(curK==="sport2plan"){var sp2cur=s.sports2[s.sport2PlanIdx];if(sp2cur&&s.sport2plan){s.plans2=s.plans2.filter(function(x){return x.sport!==sp2cur});s.plans2.push({sport:sp2cur,b:s.sport2plan,st:1})}s.sport2PlanIdx++;if(s.sport2PlanIdx<s.sports2.length)s.sport2plan=sport2PlanPrefill(s.sport2PlanIdx);else s.step++}
+  else if(curK==="sport2plan"){var sp2cur=s.sports2[s.sport2PlanIdx];if(sp2cur&&s.sport2plan){s.plans2=s.plans2.filter(function(x){return x.sport!==sp2cur});s.plans2.push({sport:sp2cur,b:s.sport2plan,st:1,startedAt:Date.now()})}s.sport2PlanIdx++;if(s.sport2PlanIdx<s.sports2.length)s.sport2plan=sport2PlanPrefill(s.sport2PlanIdx);else s.step++}
   else if(s.step<STEPS.length-1&&!(STEPS[s.step].k==="goal"&&s.goal!=="Leistung steigern")){s.step++;if(STEPS[s.step].k==="sport"&&GS().length===1){s.sport=GS()[0];s.step++}}
   else{s.onboard=false;s.ready=true;s.tab="heute";s.done={};s.week=weekFor().map(dayFor);s.ovr={};s.wv=0;s.plan=null;s.planPM=null;s.pv="";s.race=null;s.rv="";s.wk=null;s.wkDatePick="";s.wkPaid=true;applyPlan();initTypes()}}
  if(a==="redo"){s.redoConfirm=true}
@@ -4507,8 +4545,9 @@ function act(a,v){
  if(a==="pstartcancel"){s.planConfirm=null;return}
  if(a==="pup"){var slotU=v==="PM"?"planPM":"plan";if(s[slotU]){s[slotU].st=Math.min(3,s[slotU].st+1);s.simW="0";applyPlan();toast("Stufe "+s[slotU].st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown"){var slotD=v==="PM"?"planPM":"plan";if(s[slotD]){s[slotD].st=Math.max(1,s[slotD].st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
- if(a==="pend"){if(s.plan&&s.plan.b===v)s.plan=null;else if(s.planPM&&s.planPM.b===v)s.planPM=null;else s.plan=null;applyPlan();s.pv="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
+ if(a==="pend"){if(s.plan&&s.plan.b===v){archivePlan(s.sport,s.plan,"beendet");s.plan=null}else if(s.planPM&&s.planPM.b===v){archivePlan(s.sport,s.planPM,"beendet");s.planPM=null}else s.plan=null;applyPlan();s.pv="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
  if(a==="pdis"){if(v==="PM")s.pdismissPM[dk(new Date())]=true;else s.pdismiss[dk(new Date())]=true;}
+ if(a==="archopen"){s.archOpen=!s.archOpen;return}
  if(a==="sport2add"){if(v!==s.sport&&s.sports2.indexOf(v)===-1)s.sports2.push(v);return}
  if(a==="sport2rm"){var i2=s.sports2.indexOf(v);if(i2>-1)s.sports2.splice(i2,1);s.plans2=s.plans2.filter(function(x){return x.sport!==v});if(s.pv2.indexOf(v+"|")===0)s.pv2="";applyPlan();toast("Entfernt. Alle Einheiten dieser Sportart sind aus deiner Woche verschwunden.");return}
  if(a==="pv2"){s.pv2=v;s.pst=0;s.planConfirm=null}
@@ -4518,7 +4557,7 @@ function act(a,v){
   doPstart2(v);return}
  if(a==="pup2"){var pe=s.plans2.filter(function(x){return x.sport===v})[0];if(pe){pe.st=Math.min(3,pe.st+1);s.simW="0";applyPlan();toast("Stufe "+pe.st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown2"){var pd=s.plans2.filter(function(x){return x.sport===v})[0];if(pd){pd.st=Math.max(1,pd.st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
- if(a==="pend2"){s.plans2=s.plans2.filter(function(x){return x.sport!==v});applyPlan();s.pv2="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
+ if(a==="pend2"){var oldPe=s.plans2.filter(function(x){return x.sport===v})[0];if(oldPe)archivePlan(v,oldPe,"beendet");s.plans2=s.plans2.filter(function(x){return x.sport!==v});applyPlan();s.pv2="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
  if(a==="pdis2")s.pdismiss2[v]=dk(new Date());
  if(a==="pblk"){var pbOpen=libBlockOpen(v,+v.slice(v.lastIndexOf("_")+1));s.pblkOpen=s.pblkOpen||{};s.pblkOpen[v]=!pbOpen;return}
  if(a==="planfi")s.planFI=s.planFI===v?"":v;
