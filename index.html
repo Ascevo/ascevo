@@ -159,14 +159,53 @@ nav{border-top-color:var(--line)}
    einer Liste aller sieben Tage (ersetzt das Akkordeon aus Wochenplan-Redesign Schritt A/B). */
 .wkStrip{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:7;background:var(--bg);padding:6px 0 4px}
 .wkDayPanel{touch-action:pan-y}
-#wkDayPanel{transition:transform .2s cubic-bezier(.3,.7,.4,1),opacity .16s ease}
-#wkDayPanel.wkOutNext{transform:translateX(-26px);opacity:0}
-#wkDayPanel.wkOutPrev{transform:translateX(26px);opacity:0}
-@keyframes wkInNext{from{transform:translateX(26px);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes wkInPrev{from{transform:translateX(-26px);opacity:0}to{transform:translateX(0);opacity:1}}
-#wkDayPanel.wkInNext{animation:wkInNext .22s cubic-bezier(.2,.8,.3,1) both}
-#wkDayPanel.wkInPrev{animation:wkInPrev .22s cubic-bezier(.2,.8,.3,1) both}
+/* WOCHENPLAN: GROESSERE TAGESANSICHT UND VERBESSERTE SWIPE-ANIMATION (v204). Auftrag Punkt 3/4:
+   deutlich sichtbarerer horizontaler Seitenwechsel (vorher nur 26px Verschiebung, kaum als
+   "Slide" wahrnehmbar) in insgesamt ca. 300ms (Vorgabe 250-350ms) statt vorher ca. 400ms.
+   Prozentual statt fix in px, damit die Weite auf jeder Telefongroesse proportional gleich wirkt
+   (bezogen auf die Panel-Breite, die der verfuegbaren #app-Breite entspricht). Technik bewusst
+   UNVERAENDERT (zwei-Phasen Austritt-dann-Eintritt auf demselben #wkDayPanel-Knoten, siehe
+   wkGoto() - kein zweites Gestensystem, nur die bestehende Animation verbessert, Auftrag Punkt 7). */
+#wkDayPanel{transition:transform .14s cubic-bezier(.3,.7,.4,1),opacity .14s ease}
+#wkDayPanel.wkOutNext{transform:translateX(-18%);opacity:0}
+#wkDayPanel.wkOutPrev{transform:translateX(18%);opacity:0}
+@keyframes wkInNext{from{transform:translateX(18%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes wkInPrev{from{transform:translateX(-18%);opacity:0}to{transform:translateX(0);opacity:1}}
+#wkDayPanel.wkInNext{animation:wkInNext .19s cubic-bezier(.2,.8,.3,1) both}
+#wkDayPanel.wkInPrev{animation:wkInPrev .19s cubic-bezier(.2,.8,.3,1) both}
 @media(prefers-reduced-motion:reduce){#wkDayPanel{transition:none}#wkDayPanel.wkInNext,#wkDayPanel.wkInPrev{animation:none}}
+/* Der ausgewaehlte Tag im Streifen hebt sich jetzt mit einem kurzen, weichen Uebergang hervor
+   statt abrupt umzuspringen - laeuft synchron zum Panel-Wechsel (Auftrag Punkt 4). */
+.wkDay{transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+@media(prefers-reduced-motion:reduce){.wkDay{transition:none}}
+/* Kleiner Erledigungsstatus-Indikator im Tages-Streifen (Auftrag Punkt 2) - bewusst NACH wkDayDot
+   im Markup, eigene Bedeutung (nicht mit Schluesseleinheit/fester-Termin-Punkt vermischt). */
+.wkDayStat{position:absolute;top:4px;right:6px;font-size:10px;line-height:1;color:var(--mute);opacity:.8}
+.wkDayStat.done{color:var(--accent);font-weight:700}
+.wkDayStat.teil{color:var(--accent2)}
+.wkDayStat.miss{opacity:.45}
+/* WOCHENPLAN: GROESSERE TAGESANSICHT - das Tagespanel selbst bekommt eine eigene, groessere
+   Kopfzeile (Tagesname gross, Datum klar sichtbar darunter, Auftrag Punkt 1). Bewusst nur ueber
+   die #wkDayPanel-ID skaliert, NICHT an den geteilten Klassen .dayHead/.badge/.dayStatus/.sess*
+   selbst - dieselben Klassen rendern unveraendert kompakt im Kalender-Tagesdetail (siehe dort). */
+#wkDayPanel .dayHeadRow{padding:18px 8px 6px 20px}
+#wkDayPanel .dayHead{flex-direction:column;align-items:flex-start;gap:6px}
+#wkDayPanel .kebabBtn{display:flex;align-items:center;justify-content:center}
+.wkHeadTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wkHeadName{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;font-weight:700;color:var(--ink);line-height:1.05}
+.wkHeadSub{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wkHeadDate{font-size:15px;color:var(--mute);font-weight:500}
+#wkDayPanel .badge{font-size:14px;padding:5px 13px}
+#wkDayPanel .dayStatus{font-size:12px;padding:4px 11px}
+#wkDayPanel .dayCount{font-size:13px}
+/* Mehr Platz je Trainingseinheit, eigene seitliche Polsterung statt der bisherigen 2px (Auftrag
+   Punkt 1: "mehr Platz zwischen den Trainingseinheiten", "nicht unnoetig komprimieren"). */
+#wkDayPanel>.sess{padding:0 20px}
+#wkDayPanel .sessHead{padding:16px 0;gap:12px}
+#wkDayPanel .sessName{font-size:16px}
+#wkDayPanel .sess.sessOpen .more{padding:0 0 16px}
+#wkDayPanel>button[data-a="sa"]{margin-left:6px;margin-right:6px}
+#wkDayPanel>button.link[data-a="calpauseset"],#wkDayPanel>p{margin-left:20px;margin-right:20px}
 .wkDayName{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;opacity:.75}
 .wkDayNum{font-size:15px;font-weight:700}
 .wkDayDot{position:absolute;top:4px;right:5px;font-size:7px;line-height:1;color:var(--accent2)}
@@ -4300,8 +4339,14 @@ function woche(){
  // das horizontale Wischen weiter unten im Panel selbst (siehe wkGoto()/Touch-Handler). "sel"-
  // Klasse (bereits seit Wochenplan-Redesign Schritt A im CSS vorbereitet, aber bisher nie
  // gesetzt) markiert den ausgewaehlten Tag violett/dezent, wie im Auftrag gefordert.
+ // WOCHENPLAN: GROESSERE TAGESANSICHT (v204, Auftrag Punkt 2) - der Streifen zeigt jetzt
+ // zusaetzlich den Erledigungsstatus pro Tag (wiederverwendet dayStatusLbl(), dieselbe Funktion
+ // wie im Panel selbst - keine zweite, abweichende Berechnung). Bewusst als kleines, eigenes
+ // Element NACH wkDayDot angehaengt (nicht mit ihm vermischt), damit Schluesseleinheit/fester-
+ // Termin-Punkt und Erledigungsstatus zwei klar unterscheidbare Bedeutungen behalten.
  h+='<div class="wkStrip">'+W.map(function(d,i){var dt=wdate(s.wv,i),t=TW[i],key=hasKey(d),fix=hasFix(d);
-  return'<button class="wkDay '+t+(i===s.wopen?' sel':'')+'" data-a="wo" data-v="'+i+'" aria-pressed="'+(i===s.wopen)+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+'</button>'}).join("")+'</div>';
+  var stL=dayStatusLbl(dt,t==="ruhe",t==="pause"),stC=stL==="Erledigt"?"done":stL==="Begonnen"?"teil":stL==="Ausgefallen"?"miss":"";
+  return'<button class="wkDay '+t+(i===s.wopen?' sel':'')+'" data-a="wo" data-v="'+i+'" aria-pressed="'+(i===s.wopen)+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+(stL?', '+stL:'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+(stC?'<span class="wkDayStat '+stC+'" aria-hidden="true">'+(stC==="done"?"✓":stC==="teil"?"◐":"–")+'</span>':'')+'</button>'}).join("")+'</div>';
  var wls=weekLoadStats(TW,s.wv);
  // Wochenplan-Redesign Schritt A: "Mittel" nur zeigen, wenn es diese Woche tatsaechlich
  // vorkommt (keine "0 mittel"-Zeile fuer alle, die die Stufe nie nutzen) - intensiv/leicht/Ruhe
@@ -4339,7 +4384,12 @@ function wkDayPanel(d,i){
   var cntRec=s.hist[dk(dt)],cntTotal=cntRec?(cntRec.total||0)+(cntRec.total2||0):0;
   cntTxt=(stLbl&&cntTotal>0)?(((cntRec.done||0)+(cntRec.done2||0))+' von '+cntTotal+(cntTotal===1?' Einheit':' Einheiten')+' erledigt'):(cnt+(cnt===1?' Einheit':' Einheiten'))
  }
- var head='<b>'+DAYS[i]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</b>'+(cntTxt?'<span class="dayCount">'+cntTxt+'</span>':'')+'<span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'');
+ // WOCHENPLAN: GROESSERE TAGESANSICHT (v204, Auftrag Punkt 1) - Tagesueberschrift und Datum jetzt
+ // als zwei klar getrennte Zeilen (vorher ein einzelner, kleiner <b>-Text) statt alles in eine
+ // Zeile zu quetschen; Intensitaet und Status stehen sichtbar daneben. #wkDayPanel-CSS (siehe
+ // dort) skaliert nur DIESE Kopfzeile groesser - .dayHead/.badge/.dayStatus bleiben ausserhalb
+ // des Wochenplans (z.B. Kalender-Tagesdetail) unveraendert, da diese Klassen dort mitgenutzt werden.
+ var head='<span class="wkHeadTop"><span class="wkHeadName">'+DAYS[i]+'</span><span class="badge '+t+'">'+tl(t)+'</span>'+(stLbl?'<span class="dayStatus '+stCls+'">'+stLbl+'</span>':'')+'</span><span class="wkHeadSub"><span class="wkHeadDate">'+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.</span>'+(cntTxt?'<span class="dayCount">'+cntTxt+'</span>':'')+'</span>';
  var fk=dk(dt),hasSessions=d.ss.length>0;
  var kebabBtn=r?'':'<button class="kebabBtn" data-a="daykebab" data-v="'+i+'" aria-haspopup="true" aria-expanded="'+(s.dayMenu===i)+'" aria-label="Weitere Optionen für '+DAYS[i]+'">⋮</button>';
  var kebabMenu=(!r&&s.dayMenu===i)?'<div class="kebabMenu" role="menu">'+
@@ -4639,6 +4689,12 @@ var busy=false;
 // des gueltigen Bereichs (Wochenrand) oder waehrend bereits eine Animation laeuft, passiert
 // nichts - kein automatischer Sprung in die naechste/vorherige Kalenderwoche durchs Wischen,
 // dafuer bleibt der bestehende "Diese/Naechste Woche"-Umschalter der einzige Weg.
+// WOCHENPLAN: GROESSERE TAGESANSICHT UND VERBESSERTE SWIPE-ANIMATION (v204) - dieselbe
+// zwei-Phasen-Technik wie bisher (Austritt auf dem noch vorhandenen Knoten, dann act()/render(),
+// dann Eintritt auf dem frischen Knoten), nur retimed auf insgesamt ca. 300ms (vorher ca. 400ms,
+// Vorgabe aus dem Auftrag: 250-350ms) - die Timeout-Werte muessen zu den CSS-Transition-/
+// Animationsdauern (siehe .wkOutNext/.wkInNext etc.) passen, sonst wuerde die Karte mitten in der
+// Bewegung springen.
 function wkGoto(target){
  if(target<0||target>6||target===s.wopen||busy)return;
  var dir=target>s.wopen?"Next":"Prev";
@@ -4652,8 +4708,8 @@ function wkGoto(target){
   busy=false;
   window.scrollTo({top:0,behavior:"auto"});
   var np=document.getElementById("wkDayPanel");
-  if(np){np.classList.add("wkIn"+dir);setTimeout(function(){np&&np.classList.remove("wkIn"+dir)},240)}
- },180)
+  if(np){np.classList.add("wkIn"+dir);setTimeout(function(){np&&np.classList.remove("wkIn"+dir)},210)}
+ },140)
 }
 function act(a,v){
  if(a==="chip"){var st=STEPS[s.step];if(st.multi){var i=s[st.k].indexOf(v);if(i>-1){s[st.k].splice(i,1);if(st.k==="sports2")s.plans2=s.plans2.filter(function(x){return x.sport!==v})}else{s[st.k].push(v);if(st.k==="focus"&&s[st.k].length>2)s[st.k].shift()}}else{s[st.k]=v;if(st.k==="group"){s.sport="";s.goal="";s.focus=[]}if(st.k==="sport"){s.goal="";s.focus=[];s.sports2=s.sports2.filter(function(x){return x!==v});s.plans2=s.plans2.filter(function(x){return x.sport!==v})}}}
