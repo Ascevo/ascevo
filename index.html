@@ -440,20 +440,28 @@ nav{border-top-color:var(--line)}
 .ecSumPct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:34px;font-weight:700;color:var(--accent);flex:none;min-width:58px}
 .ecSumTxt{flex:1;font-size:13px;line-height:1.3;color:var(--ink)}
 .ecSumTxt b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700;margin-bottom:2px;text-transform:uppercase}
-.ecSumChev{flex:none;color:var(--mute);font-size:12px}
-.ecOverview .ecRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.ecBar{display:block;margin-top:6px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.ecBarFill{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .3s ease}
+@media(prefers-reduced-motion:reduce){.ecBarFill{transition:none}}
+/* HEUTE 2.0: trainCard() ist nicht mehr aufklappbar (Auftrag Teil 2, Punkt 7 - kein Klick noetig,
+   um die Trainingseinheiten zu sehen) - .trHead bleibt als statischer Kopf-Stil erhalten, nur ohne
+   jede Klapp-/Chevron-Logik. .heuteUnit ist die neue kompakte Karte pro echter Trainingseinheit. */
 .trHead{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin:12px 0 0;text-align:left;box-shadow:0 6px 20px var(--shadow)}
 .trIcon{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcicesoft,rgba(127,217,255,.15));color:var(--accent2)}
 .trLbl{flex:1;font-size:13px;line-height:1.3;color:var(--mute)}
 .trLbl b{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
-.trChev{flex:none;color:var(--mute);font-size:12px;transition:transform .25s ease}
-.trHead.open .trChev{transform:rotate(180deg)}
-.trBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
-.trBody.open{grid-template-rows:1fr}
-.trBodyInner{overflow:hidden;min-height:0;opacity:0;transition:opacity .25s ease}
-.trBody.open .trBodyInner{opacity:1}
 .trBodyInner>:first-child{margin-top:12px}
-@media(prefers-reduced-motion:reduce){.trBody,.trBodyInner,.trChev{transition:none}}
+.heuteUnit{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.heuteUnit.done{opacity:.72}
+.huMain{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;padding:0}
+.huBox{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--accent)}
+.heuteUnit.done .huBox{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+.huBody{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.huName{font-size:15px;font-weight:600;color:var(--ink)}
+.heuteUnit.done .huName{text-decoration:line-through}
+.huBody .badge{align-self:flex-start}
+.huStat{flex:none;font-size:12px;color:var(--mute)}
+.huDet{margin-top:6px;font-size:13px}
 @keyframes ecflash{0%,100%{filter:brightness(1)}30%{filter:brightness(1.9)}}
 .ecWrap.ecfull .ecCore{animation:ecflash 1.1s ease-out}
 @media(prefers-reduced-motion:reduce){.ecWrap.ecfull .ecCore{animation:none!important}}
@@ -554,7 +562,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecOpen:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
 // Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
 // Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
 // s.wopen, aber unabhaengig davon, ob die Tageskarte selbst auf- oder zugeklappt ist). dayDup/
@@ -3689,7 +3697,7 @@ function itemsFor(slot){
  if(todayOff())return[];
  var ty=typeFor(slot),p2=slot===2?"b2_":"";
  var ss=todaySessionsFor(slot),L=[],lh=-1;
- ss.forEach(function(x,i){L.push({id:"s"+i,l:sessLine(x,i,ss.length)+(x.tx?'<span class="tag">'+x.tx+'</span>':''),core:true});if(x.h||x.key)lh=i});
+ ss.forEach(function(x,i){L.push({id:"s"+i,l:sessLine(x,i,ss.length)+(x.tx?'<span class="tag">'+x.tx+'</span>':''),core:true,lvl:x.lvl||(x.h?"hart":"leicht")});if(x.h||x.key)lh=i});
  var last="s"+(lh>-1?lh:ss.length-1),k=hasKey({ss:ss});
  var fu=s.fu.slice(0,2).map(function(f){return{id:"fu"+f,l:FU[f][0],after:last,w:FU[f][1],isnew:true}});
  var jt={id:"joint",l:SP().ex,after:last,isnew:true,w:"Nach höchster Belastung lohnt der kurze Check."};
@@ -3707,6 +3715,23 @@ function feelRow(k){var cur=s.sfeel[k],curR=s.rpe[k],curS=s.sore[k];
  h+='<span class="small" style="margin-top:8px;display:block">Anstrengung (RPE, 1 locker - 10 maximal)</span><div class="chips" style="margin:4px 0 0">'+Array.from({length:10},function(_,i){return i+1}).map(function(n){return'<button data-a="rpe" data-v="'+k+'|'+n+'" aria-pressed="'+(curR===n)+'">'+n+'</button>'}).join("")+'</div>';
  h+='<span class="small" style="margin-top:8px;display:block">Muskelkater (optional)</span><div class="chips" style="margin:4px 0 0">'+SORE.map(function(o,n){return'<button data-a="sore" data-v="'+k+'|'+n+'" aria-pressed="'+(curS===n)+'">'+o+'</button>'}).join("")+'</div>';
  return h+'</div>'}
+// HEUTE 2.0: kompakte Karte pro ECHTER Trainingseinheit (isSessItem - nicht fuer die
+// Atlas-Zusatzvorschlaege/Mobility-Fuellzeile, die bleiben einfache Checklisten-Zeilen, siehe
+// unitRow()). Direkt sichtbar, kein Aufklappen noetig (Auftrag Teil 2, Punkt 7). "Details" nutzt
+// bewusst den bereits vorhandenen Warum-/Quelle-Text (keine neue Funktion erfunden) statt eines
+// neuen Screens - deckt sich mit deiner Antwort "Detailansicht statt neuer Timer-Funktion".
+function unitCard(slot,i,why){
+ var k=slot+"|"+i.id,d=s.done[keyFor(slot,i)],open=!!s.huOpen[k];
+ var h='<div class="heuteUnit'+(d?" done":"")+'">';
+ h+='<button class="huMain" data-a="chk" data-v="'+k+'" aria-pressed="'+!!d+'">';
+ h+='<span class="huBox">'+(d?"✓":"")+'</span><span class="huBody"><span class="huName">'+i.l+'</span>'+(i.lvl?'<span class="badge '+i.lvl+'">'+tl(i.lvl)+'</span>':'')+'</span><span class="huStat">'+(d?"Erledigt":"Offen")+'</span>';
+ h+='</button>';
+ h+='<button class="link huDet" data-a="hudet" data-v="'+esc(k)+'">'+(open?"Details ausblenden":d?"Details":"Starten")+'</button>';
+ if(open)h+='<p class="why" style="margin:6px 0 0">'+why[0]+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+why[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
+ if(d)h+=feelRow(keyFor(slot,i));
+ return h+'</div>'}
+function unitRow(slot,i){var d=s.done[keyFor(slot,i)];
+ return'<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="'+slot+'|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>'}
 function sessFeelFor(dateKey,idx){var rec=s.hist[dateKey];if(!rec)return undefined;
  if(rec.type2!==undefined){
   if(idx===0){if(!rec.type||rec.type==="pause"||rec.type==="ruhe")return undefined;return s.sfeel[dateKey+"_"+rec.type+"_s0"]}
@@ -4048,18 +4073,14 @@ function energyCore(){
  h+='<div id="ec3dDiag" class="mute" style="font-size:11px;text-align:center;margin:-8px 0 10px;display:none"></div>';
  var pctLbl=p.r?"–":Math.round(pct*100)+"%";
  var sumTxt=p.r?"Pause heute":p.core>0?p.cd+" von "+p.core+" Kernpunkten erledigt":"Noch nichts geplant";
- h+='<button class="ecSummary" data-a="ectoggle" aria-expanded="'+(!!s.ecOpen)+'"><span class="ecSumPct">'+pctLbl+'</span><span class="ecSumTxt"><b>Tagesfortschritt</b>'+sumTxt+'</span><span class="ecSumChev" aria-hidden="true">'+(s.ecOpen?"▲":"▼")+'</span></button>';
- if(s.ecOpen)h+=ecOverview(p);
+ // HEUTE 2.0: ecSummary ist nicht mehr aufklappbar (kein data-a="ectoggle", kein Chevron) - die
+ // bisher dahinter versteckte ecOverview() war eine reine Dopplung von "Dein Tag im Ueberblick"
+ // (tagUeberblick(), gleich weiter unten: Trainingsintensitaet/Koerpergefuehl/Energielevel/
+ // Muskelkater stehen dort bereits IMMER sichtbar, nicht hinter einem Zusatz-Tap). Stattdessen
+ // jetzt eine dezente Fortschrittsleiste direkt unter der Zahl (Auftrag Punkt 6: "zusaetzlich
+ // eine dezente Fortschrittsleiste").
+ h+='<div class="ecSummary"><span class="ecSumPct">'+pctLbl+'</span><span class="ecSumTxt"><b>Tagesfortschritt</b>'+sumTxt+'<span class="ecBar"><span class="ecBarFill" style="width:'+Math.round(pct*100)+'%"></span></span></span></div>';
  return h}
-function ecOverview(p){
- var rpeAvg=todayRpeAvg(),soreMax=todaySoreMax(),feelWorst=todayFeelWorst();
- var feelIdx=s.feel[dk(new Date())],energyLbl=feelIdx!==undefined?FE[feelIdx][1]:null;
- var rows=[["Fortschritt",p.r?"Pause":p.core>0?p.cd+" von "+p.core+" Kernpunkten":"Noch nichts erfasst"]];
- if(rpeAvg!=null)rows.push(["Anstrengung",rpeAvg+"/10"]);
- if(feelWorst!=null)rows.push(["Körpergefühl",SF[feelWorst][0]+" "+SF[feelWorst][1]]);
- if(energyLbl)rows.push(["Energielevel",energyLbl]);
- if(soreMax!=null)rows.push(["Muskelkater",SORE[soreMax]]);
- return'<div class="det ecOverview" style="margin:0 0 14px">'+rows.map(function(x){return'<div class="ecRow"><span class="mute">'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join("")+'</div>'}
 function tagUeberblick(){
  var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
  var L1=itemsFor(1),core1=L1.filter(function(i){return i.core}),cd1=core1.filter(function(i){return s.done[keyFor(1,i)]}).length;
@@ -4086,7 +4107,9 @@ function tagUeberblick(){
  if(ev)h+='<div class="tcRow"><span class="tcLbl">'+esc(ev.label)+'</span><span class="tcVal">'+esc(ev.txt)+'</span></div>';
  if(rpeAvg!=null)h+='<div class="tcRow"><span class="tcLbl">Trainingsintensität</span><span class="tcVal">'+rpeAvg+' / 10<span class="tcSub">'+rpeLabel(rpeAvg)+'</span></span></div>';
  if(feelWorst!=null)h+='<div class="tcRow"><span class="tcLbl">Körpergefühl</span><span class="pill pill-v">'+SF[feelWorst][0]+' '+SF[feelWorst][1]+'</span></div>';
- if(energyLbl)h+='<div class="tcRow"><span class="tcLbl">Energielevel</span><span class="pill pill-i">'+esc(energyLbl)+'</span></div>';
+ // HEUTE 2.0 (Auftrag Teil 2, Punkt 10): Energielevel direkt hier eintragbar/aenderbar statt ueber
+ // einen zweiten, separaten Button weiter unten auf der Seite (siehe heute(), entfernt).
+ if(energyLbl)h+='<div class="tcRow"><span class="tcLbl">Energielevel</span><span style="text-align:right"><span class="pill pill-i">'+esc(energyLbl)+'</span><button class="link tclink" data-a="feelchg" style="display:block;margin-top:2px">Ändern</button></span></div>';
  else h+='<div class="tcRow"><span class="tcLbl">Energielevel</span><button class="link tclink" data-a="feelchg">Angeben</button></div>';
  if(soreMax!=null)h+='<div class="tcRow"><span class="tcLbl">Muskelkater</span><span class="tcVal">'+SORE[soreMax]+'</span></div>';
  var regen=regenHint(r,all,typ,rpeAvg,soreMax);
@@ -4187,36 +4210,29 @@ function einheit2Hint(){
  return""}
 function einheitBlock(slot){
  var ty=typeFor(slot),lbl=slot===2?"2. Einheit":"1. Einheit";
- var L=itemsFor(slot),core=L.filter(function(i){return i.core}),cd=core.filter(function(i){return s.done[keyFor(slot,i)]}).length,all=cd===core.length;
+ var L=itemsFor(slot);
  var w=WHY[ctxTFor(slot)],txt=w[0].replace("{P}",peak());
- var line=all?"Kernpunkte erledigt.":CORNER[ctxTFor(slot)].replace("{P}",peak());
- var openK=slot===2?s.open2:s.open;
+ // HEUTE 2.0 (Auftrag Teil 2, Punkt 5/6): die fruehere "corner"-Box (Ring+Kernpunkte-Zahl+
+ // Motivationssatz) war eine Dopplung der zentralen ecSummary-Fortschrittsanzeige - auf deinen
+ // Wunsch ersatzlos gestrichen. Der Warum-/Quelle-Text steht jetzt direkt an der jeweiligen
+ // Einheiten-Karte (ueber "Details"), statt einmal gesammelt am Blockende.
  var h='<div class="det" style="margin:16px 0 12px"><b>'+lbl+'</b></div>';
  h+='<div class="seg" role="group" aria-label="Tagestyp, '+lbl+'">'+TYPES.map(function(t){return'<button data-a="'+(slot===2?"type2":"type")+'" data-v="'+t+'" aria-pressed="'+(ty===t)+'">'+tl(t)+'</button>'}).join("")+'</div>';
- h+='<div class="corner"><p>'+line+'</p><span>Kernpunkte '+cd+' von '+core.length+'</span></div>';
- h+='<div class="list">'+L.map(function(i){var d=s.done[keyFor(slot,i)],row='<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="'+slot+'|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>';if(d&&isSessItem(i.id))row+=feelRow(keyFor(slot,i));return row}).join("")+'</div>';
- h+='<p class="why">'+txt+'<button data-a="'+(slot===2?"src2":"src")+'">Quelle</button></p>'+(openK?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
+ h+='<div class="list">'+L.map(function(i){return isSessItem(i.id)?unitCard(slot,i,[txt,w[1]]):unitRow(slot,i)}).join("")+'</div>';
  return h}
 var TRAINICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="6" height="10" rx="1"/><path d="M5 10v4M3 9v6M19 10v4M21 9v6"/></svg>';
-// Trainingseinheiten-Bereich einklappbar (v189, auf Nutzerwunsch): fasst Tagestyp-Auswahl,
-// Checkliste und Begruendungstext (bzw. bei "Zweimal taeglich" beide einheitBlock()s) in EINE
-// Dashboard-Karte zusammen, die standardmaessig geschlossen ist (s.trOpen). Bewusst NICHT ueber
-// den normalen act()/render()-Zyklus animiert (render() ersetzt bei jedem Klick das komplette
-// #app-innerHTML neu - ein frisch eingefuegter Knoten kann nicht von einem Vorzustand aus
-// uebergangsanimiert werden). Der Klick-Handler unten greift bei data-a="trtoggle" deshalb VOR
-// act() ein und schaltet die vorhandenen DOM-Knoten direkt um (gleiches Prinzip wie beim Energy
-// Core, der aus demselben Grund ausserhalb von render() lebt) - dadurch kann die CSS-Transition
-// (grid-template-rows + Opacity) wirklich zwischen zwei Zustaenden desselben Knotens animieren.
+// Der Trainingseinheiten-Bereich war bis v202 einklappbar und standardmaessig geschlossen (eigener
+// Klick-Handler ausserhalb von act()/render(), s.trOpen). HEUTE 2.0 (Auftrag Teil 2, Punkt 7): nicht
+// mehr einklappbar - Trainingseinheiten muessen ohne
+// zusaetzlichen Klick sichtbar sein. trHead bleibt als reiner, nicht interaktiver Gruppenkopf.
 function trainCard(inner,count,isPause){
- var open=!!s.trOpen,label=isPause?"Pause heute":(count+(count===1?" Einheit":" Einheiten"));
- var h='<button class="trHead'+(open?" open":"")+'" data-a="trtoggle" aria-expanded="'+open+'" aria-controls="trBody">';
- h+='<span class="trIcon">'+TRAINICON+'</span><span class="trLbl"><b>Trainingseinheiten</b>'+label+'</span><span class="trChev" aria-hidden="true">▾</span></button>';
- h+='<div class="trBody'+(open?" open":"")+'" id="trBody"><div class="trBodyInner">'+inner+'</div></div>';
+ var label=isPause?"Pause heute":(count+(count===1?" Einheit":" Einheiten"));
+ var h='<div class="trHead"><span class="trIcon">'+TRAINICON+'</span><span class="trLbl"><b>Trainingseinheiten</b>'+label+'</span></div>';
+ h+='<div class="trBodyInner">'+inner+'</div>';
  return h}
 function heute(){
  if(s.infoOpen==="heute")return infoOverlay("Wie die Heute-Seite funktioniert",INFOTXT.heute);
  var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
- var f=s.feel[dk(new Date())];
  var cs=calcStreak(),atBest=cs>0&&cs>=(s.bestStreak||0);
  var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">ℹ️</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
  if(s.redoConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Wirklich neu starten?</b> Dein aktiver Plan, deine Wochen-Änderungen und dein Rennplan gehen dabei verloren.<div class="fb"><button class="cta" data-a="redo2">Ja, neu starten</button><button class="link" data-a="redocancel">Abbrechen</button></div></div>';
@@ -4229,18 +4245,17 @@ function heute(){
  if(s.ready&&!s.redoConfirm)h+=energyCore();
  h+=wearTodaySuggestion();
  if(twice){
-  var L1s=itemsFor(1),c1s=L1s.filter(function(i){return i.core}),cd1s=c1s.filter(function(i){return s.done[keyFor(1,i)]}).length;
-  var L2s=itemsFor(2),c2s=L2s.filter(function(i){return i.core}),cd2s=c2s.filter(function(i){return s.done[keyFor(2,i)]}).length;
-  h+='<div class="det" style="margin:0 0 4px"><b>Heute gesamt</b><br>'+(cd1s+cd2s)+' von '+(c1s.length+c2s.length)+' Kernpunkten (1. + 2. Einheit zusammen)</div>';
+  // HEUTE 2.0 (Auftrag Teil 2, Punkt 6): "Heute gesamt" war eine reine Dopplung - ecSummary()
+  // zaehlt fuer "Zweimal taeglich" bereits BEIDE Einheiten zusammen (energyCoreProgress()),
+  // deshalb hier ersatzlos gestrichen statt ein zweites Mal dieselbe Summe zu berechnen.
   h+=trainCard(einheitBlock(1)+einheit2Hint()+einheitBlock(2),2,false);
  } else {
-  var L=itemsFor(1),core=L.filter(function(i){return i.core}),cd=core.filter(function(i){return s.done[keyFor(1,i)]}).length,all=cd===core.length;
+  var L=itemsFor(1);
   var w=r?["Pause ist Teil des Weges, besonders bei Krankheit oder Verletzung. Der Streak läuft weiter.","Quelle folgt (medizinisch zu prüfen)"]:WHY[ctxTFor(1)],txt=w[0].replace("{P}",peak());
-  var line=r?"Pause heute. Dein Streak läuft weiter. Erhol dich.":all?"Kernpunkte erledigt. Der Streak läuft.":CORNER[ctxTFor(1)].replace("{P}",peak());
-  h+='<div class="corner'+(!r&&s.type==="hart"?" hart":"")+'"><div class="cornerRow">'+progressRing(cd,core.length)+'<div><p>'+line+'</p><span>Kernpunkte '+cd+' von '+core.length+'</span></div></div></div>';
+  // HEUTE 2.0 (Auftrag Teil 2, Punkt 5/6, "ersatzlos streichen"): die fruehere "corner"-Box (Ring+
+  // Kernpunkte-Zahl+Motivationssatz) duplizierte die zentrale ecSummary-Anzeige - entfernt.
   var trInner=r?'':'<div class="seg" role="group" aria-label="Tagestyp">'+TYPES.map(function(t){return'<button data-a="type" data-v="'+t+'" aria-pressed="'+(s.type===t)+'">'+tl(t)+'</button>'}).join("")+'</div>';
-  trInner+='<div class="list">'+L.map(function(i){var d=s.done[keyFor(1,i)],row='<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="1|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>';if(d&&isSessItem(i.id))row+=feelRow(keyFor(1,i));return row}).join("")+'</div>';
-  trInner+='<p class="why">'+txt+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+w[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
+  trInner+='<div class="list">'+L.map(function(i){return isSessItem(i.id)?unitCard(1,i,[txt,w[1]]):unitRow(1,i)}).join("")+'</div>';
   h+=trainCard(trInner,1,r);
  }
  if(s.ready&&!s.redoConfirm)h+=tagUeberblick();
@@ -4248,8 +4263,7 @@ function heute(){
  h+=prFlagRecent();
  h+='<button class="link" data-a="heutemore" style="margin-top:8px;display:block">'+(s.heuteMore?'Weniger anzeigen':'Mehr anzeigen')+'</button>';
  if(s.heuteMore){h+=cornerSlot();h+=stufeCard2();h+=modRow();h+=loadCard()}
- h+='<button class="link" data-a="feelchg" style="margin-top:12px">'+(f!==undefined?'Gefühl heute ändern ('+FE[f][0]+' '+FE[f][1]+')':'Wie fühlst du dich heute?')+'</button>';
- h+='<button class="link" data-a="prtoggle" style="margin-top:4px;display:block">'+(s.prOpen?'Abbrechen':'Bestwert erreicht?')+'</button>';
+ h+='<button class="link" data-a="prtoggle" style="margin-top:12px;display:block">'+(s.prOpen?'Abbrechen':'Bestwert erreicht?')+'</button>';
  if(s.prOpen)h+='<div class="det" style="margin:10px 0 0"><label class="lab">Was genau war dein Bestwert?<textarea class="inp" data-k="prText" rows="2" maxlength="120" placeholder="z. B. 60kg Bankdrücken x8">'+esc(s.prText)+'</textarea></label><button class="cta" data-a="prsave">Eintragen</button><p class="small" style="margin-top:6px">Sichtbar für deine Crew, kein Zahlenvergleich - nur damit sie sich mit dir freuen können.</p></div>';
  return h;
 }
@@ -4748,7 +4762,7 @@ function act(a,v){
  if(a==="feelchg"){s.mstep=0;s.mforce=true}
  if(a==="prtoggle"){s.prOpen=!s.prOpen;s.prText=""}
  if(a==="heutemore")s.heuteMore=!s.heuteMore;
- if(a==="ectoggle")s.ecOpen=!s.ecOpen;
+ if(a==="hudet")s.huOpen[v]=!s.huOpen[v];
  if(a==="dgoalopen")s.dgoalOpen=!s.dgoalOpen;
  if(a==="prsave"){var ptxt=(s.prText||"").trim();if(!ptxt){toast("Schreib kurz, was dein Bestwert war.");return}s.pr.push({date:dk(new Date()),text:ptxt});if(s.pr.length>20)s.pr.shift();s.prOpen=false;s.prText="";toast(starGlyph()+"Bestwert eingetragen. Stark!");return}
  if(a==="mtest"){var tk=dk(new Date());delete s.feel[tk];delete s.skip[tk];var pre3=tk+"_";Object.keys(s.done).forEach(function(k){if(k.indexOf(pre3)===0&&/_s\d/.test(k))delete s.done[k]});s.mstep=0;s.setO=false;if(!inWin(nowH()))s.simH=String(+s.winFrom)}
@@ -4957,19 +4971,6 @@ function act(a,v){
  render();
 }
 document.getElementById("app").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||busy)return;var a=b.dataset.a,v=b.dataset.v,ap=document.getElementById("app");
- if(a==="trtoggle"){
-  // Bewusst AUSSERHALB von act()/render(): render() ersetzt bei jedem Aufruf das komplette
-  // #app-innerHTML, wodurch ein frisch eingefuegter Knoten nie von einem Vorzustand aus
-  // uebergangsanimiert werden kann. Hier bleiben die bestehenden DOM-Knoten erhalten, nur ihre
-  // Klassen/Attribute wechseln - dadurch kann die CSS-Transition (grid-template-rows + Opacity)
-  // tatsaechlich zwischen zwei Zustaenden desselben Knotens animieren (gleiches Prinzip wie der
-  // Energy Core, der aus demselben Grund ausserhalb von render() lebt).
-  s.trOpen=!s.trOpen;save();
-  var body=document.getElementById(b.getAttribute("aria-controls"));
-  b.setAttribute("aria-expanded",s.trOpen);b.classList.toggle("open",s.trOpen);
-  if(body)body.classList.toggle("open",s.trOpen);
-  return
- }
  // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Tippen auf einen Tag im Streifen geht ueber dieselbe
  // gerichtete Animation wie das Wischen (wkGoto), statt direkt act() aufzurufen.
  if(a==="wo"){wkGoto(+v);return}
@@ -5017,11 +5018,11 @@ if(WEAR_RETURN_MSG){var wrm=WEAR_RETURN_MSG,wrmSep=" verbunden.";setTimeout(func
 // Eigenstaendiges, von render()/act() unabhaengiges Mini-System (wie "busy"), weil die
 // Kugel bei jedem render() neu erzeugt wird - der rAF-Loop greift sich das jeweils aktuelle
 // .ecStage-Element frisch, statt eine Referenz zu halten, die nach dem naechsten render()
-// veraltet waere. Ein Tap ohne nennenswerte Bewegung oeffnet die Werte-Uebersicht (act()
-// direkt aufgerufen, kein data-a am .ecStage selbst, damit Drag und Tap sich nicht in die
-// Quere kommen); die eigentliche Bedienbarkeit per Tastatur laeuft ueber den separaten
-// ecSummary-Leiste (Prozent + "N von M Kernpunkten erledigt"), die ganz normal ueber
-// data-a="ectoggle" funktioniert.
+// veraltet waere. HEUTE 2.0: ein Tap ohne nennenswerte Bewegung hat keine Wirkung mehr (frueher
+// oeffnete er eine Werte-Uebersicht, die inzwischen entfernt wurde, siehe energyCore() - ihr
+// Inhalt steht jetzt dauerhaft sichtbar in "Dein Tag im Ueberblick"); die Kugel bleibt weiterhin
+// per Drag drehbar, rein dekorativ (aria-hidden), die ecSummary-Leiste daneben ist nur noch ein
+// einfacher, nicht interaktiver Fortschritts-Anzeiger.
 var EC={auto:0,dragX:0,dragY:0,baseTiltX:-12,dragging:false,lastX:0,lastY:0,moved:0,
  reduced:(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)};
 document.getElementById("app").addEventListener("pointerdown",function(e){var st=e.target.closest(".ecStage");if(!st)return;
@@ -5029,7 +5030,7 @@ document.getElementById("app").addEventListener("pointerdown",function(e){var st
 document.getElementById("app").addEventListener("pointermove",function(e){if(!EC.dragging)return;
  var dx=e.clientX-EC.lastX,dy=e.clientY-EC.lastY;EC.lastX=e.clientX;EC.lastY=e.clientY;EC.moved+=Math.abs(dx)+Math.abs(dy);
  EC.dragY+=dx*0.4;EC.dragX-=dy*0.4;e.preventDefault()},{passive:false});
-document.getElementById("app").addEventListener("pointerup",function(e){if(!EC.dragging)return;EC.dragging=false;if(EC.moved<6)act("ectoggle")});
+document.getElementById("app").addEventListener("pointerup",function(e){if(!EC.dragging)return;EC.dragging=false});
 document.getElementById("app").addEventListener("pointercancel",function(){EC.dragging=false});
 // Echtes 3D (Three.js/WebGL) fuer den Energy Core, mit der bestehenden CSS-Kugel als
 // Fallback, wenn WebGL fehlt oder das Modul nicht laden konnte. EC3D baut die Szene genau
@@ -5166,7 +5167,7 @@ var EC3D={supported:null,hasWebgl2:null,active:false,inited:false,failed:false,f
   this.composer=composer;
   cv.addEventListener("pointerdown",function(e){EC.dragging=true;EC.moved=0;EC.lastX=e.clientX;EC.lastY=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault()});
   cv.addEventListener("pointermove",function(e){if(!EC.dragging)return;var dx=e.clientX-EC.lastX,dy=e.clientY-EC.lastY;EC.lastX=e.clientX;EC.lastY=e.clientY;EC.moved+=Math.abs(dx)+Math.abs(dy);EC.dragY+=dx*0.4;EC.dragX-=dy*0.4;e.preventDefault()},{passive:false});
-  cv.addEventListener("pointerup",function(e){if(!EC.dragging)return;EC.dragging=false;if(EC.moved<6)act("ectoggle")});
+  cv.addEventListener("pointerup",function(e){if(!EC.dragging)return;EC.dragging=false});
   cv.addEventListener("pointercancel",function(){EC.dragging=false});
   this.inited=true;this.active=true;
  },

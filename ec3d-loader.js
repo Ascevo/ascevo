@@ -25,11 +25,21 @@ Promise.all([
  import("./jsm/postprocessing/UnrealBloomPass.js"),
  import("./jsm/postprocessing/OutputPass.js")
 ]).then(function(mods){
- window.THREE=mods[0];
- window.THREE.EffectComposer=mods[1].EffectComposer;
- window.THREE.RenderPass=mods[2].RenderPass;
- window.THREE.UnrealBloomPass=mods[3].UnrealBloomPass;
- window.THREE.OutputPass=mods[4].OutputPass;
+ // HEUTE 2.0 (v202->v203): mods[0] ist ein ES-Modul-Namespace-Objekt - per Sprachdefinition
+ // NICHT erweiterbar (keine neuen Eigenschaften zuweisbar), unabhaengig vom Bundler. Die vorherige
+ // Version (window.THREE direkt auf mods[0] gesetzt, danach EffectComposer als neue Eigenschaft
+ // ergaenzt) hat deshalb bei JEDEM Aufruf eine
+ // TypeError geworfen ("Attempted to assign to readonly property" in Safari/WebKit) - dadurch ist
+ // __EC3D_STATE seit v188 (Einfuehrung der Postprocessing-Module) nie "ready" geworden und die App
+ // ist unbemerkt immer auf die flache CSS-Notloesung zurueckgefallen (die als gekippte 2D-Flaeche
+ // unter Perspektive genau wie eine Ellipse/ein Kristall aussieht - exakt das gemeldete Symptom).
+ // Fix: ein NEUES, gewoehnliches Objekt bauen statt das Namespace-Objekt selbst zu beschreiben.
+ window.THREE=Object.assign({},mods[0],{
+  EffectComposer:mods[1].EffectComposer,
+  RenderPass:mods[2].RenderPass,
+  UnrealBloomPass:mods[3].UnrealBloomPass,
+  OutputPass:mods[4].OutputPass
+ });
  window.__EC3D_STATE="ready";
 }).catch(function(err){
  window.__EC3D_STATE="failed";
