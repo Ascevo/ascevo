@@ -644,6 +644,64 @@ function SP(){return SPORTS[s.sport]}
 var GM={"Boxen":"Kampf vorbereiten","Laufen":"Halbmarathon","Fußball":"Saisonvorbereitung","Kraft":"Wettkampf (Kraftdreikampf)","Kickboxen und MMA":"Kampf vorbereiten","Judo":"Kampf vorbereiten","Ringen":"Kampf vorbereiten","Handball":"Saisonvorbereitung","Basketball":"Saisonvorbereitung","Volleyball":"Saisonvorbereitung","Eishockey":"Saisonvorbereitung","American Football":"Saisonvorbereitung","Baseball":"Saisonvorbereitung (Offseason)","Rugby":"Saisonvorbereitung","Tennis":"Turniervorbereitung","Turnen":"Wettkampfvorbereitung","Schwimmen":"Wettkampfvorbereitung","Radsport":"Wettkampfvorbereitung","Triathlon":"Wettkampfvorbereitung","Rudern":"Wettkampfvorbereitung","Hyrox":"Wettkampfvorbereitung"};
 var GL={"Boxen":"Technik verbessern","Laufen":"10 km schneller","Fußball":"Schneller werden","Kraft":"Maximalkraft","Kickboxen und MMA":"Technik verbessern","Judo":"Technik verbessern","Ringen":"Technik verbessern","Handball":"Wurfkraft steigern","Basketball":"Sprungkraft steigern","Volleyball":"Schlagkraft steigern","Eishockey":"Schusskraft steigern","American Football":"Explosivkraft steigern","Baseball":"Rotationskraft steigern","Rugby":"Kontaktkraft steigern","Tennis":"Schlagkraft steigern","Turnen":"Explosivkraft steigern","Schwimmen":"Schneller werden","Radsport":"Schneller werden","Triathlon":"Wechsel verbessern","Rudern":"Schneller werden","Hyrox":"Zeit verbessern"};
 var FOCUS={"Boxen":["Technik","Schnelligkeit","Explosivkraft","Kraft","Ausdauer"],"Laufen":["Ausdauer","Schnelligkeit","Kraft","Technik"],"Fußball":["Sprint","Ausdauer","Kraft","Richtungswechsel"],"Kraft":["Maximalkraft","Muskelaufbau","Explosivkraft","Beweglichkeit"],"Kickboxen und MMA":["Technik","Schnelligkeit","Explosivkraft","Kraft","Ausdauer"],"Judo":["Technik","Schnelligkeit","Explosivkraft","Kraft","Ausdauer"],"Ringen":["Technik","Schnelligkeit","Explosivkraft","Kraft","Ausdauer"],"Handball":["Sprint","Sprungkraft","Wurfkraft","Ausdauer"],"Basketball":["Sprint","Sprungkraft","Richtungswechsel","Ausdauer"],"Volleyball":["Sprungkraft","Schlagkraft","Schnelligkeit","Ausdauer"],"Eishockey":["Schnelligkeit","Schusskraft","Richtungswechsel","Ausdauer"],"American Football":["Sprint","Explosivkraft","Kraft","Richtungswechsel"],"Baseball":["Rotationskraft","Wurfarm-Gesundheit","Sprint und Beinarbeit","Explosivkraft"],"Rugby":["Kontaktkraft","Explosivkraft","Sprint und Antritt","Richtungswechsel"],"Tennis":["Schlagkraft","Schnelligkeit","Richtungswechsel","Ausdauer"],"Turnen":["Kraft","Beweglichkeit","Technik","Explosivkraft"]};
+// TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 7, Rueckfrage beantwortet: "konkrete
+// Zahlenwerte/Skalen"): Qualitaeten-Einstufung je Trainingsbereich auf einer 0-3-Skala
+// (0=keine Rolle, 1=gering, 2=mittel, 3=hoch). Deckt ALLE ca. 24 tatsaechlich vorkommenden
+// Bereichsnamen aus FOCUS/PLANS ab (per Code gegengeprueft, keine Bereichsnamen vergessen).
+// expl=Explosivkraft/Schnellkraft, max=Maximalkraft, ausd=Ausdauer (aerob), neuro=neuromuskulaere
+// Belastung/ZNS-Ermuedung (Technikpraezision unter Tempo, Reaktionsschnelligkeit), musc=primaer
+// beanspruchte Muskelgruppen (fuer Ueberschneidungs-Erkennung). Grobe, nachvollziehbare
+// Einschaetzung nach gaengiger Trainingspraxis, kein Ersatz fuer eine individuelle sportwissenschaftliche
+// Beurteilung - wird in qualHintText() genutzt, um PRO Sportarten-Kombination eine konkrete,
+// unterschiedliche Begruendung statt eines immer gleichen Textes zu liefern.
+var BQUAL={
+ "Explosivkraft":{expl:3,max:1,ausd:0,neuro:2,musc:["Ganzkörper"]},
+ "Kraft":{expl:1,max:2,ausd:0,neuro:1,musc:["Ganzkörper"]},
+ "Ausdauer":{expl:0,max:0,ausd:3,neuro:1,musc:["Beine"]},
+ "Schnelligkeit":{expl:2,max:0,ausd:1,neuro:2,musc:["Beine"]},
+ "Technik":{expl:0,max:0,ausd:1,neuro:2,musc:["Ganzkörper"]},
+ "Sprint":{expl:3,max:0,ausd:0,neuro:2,musc:["Beine"]},
+ "Richtungswechsel":{expl:2,max:0,ausd:1,neuro:3,musc:["Beine"]},
+ "Maximalkraft":{expl:1,max:3,ausd:0,neuro:1,musc:["Ganzkörper"]},
+ "Muskelaufbau":{expl:0,max:2,ausd:0,neuro:0,musc:["Ganzkörper"]},
+ "Beweglichkeit":{expl:0,max:0,ausd:0,neuro:0,musc:[]},
+ "Grundlagenausdauer":{expl:0,max:0,ausd:3,neuro:0,musc:["Beine"]},
+ "Tempo":{expl:1,max:0,ausd:2,neuro:2,musc:["Beine"]},
+ "Sprungkraft":{expl:3,max:1,ausd:0,neuro:2,musc:["Beine"]},
+ "Wurfkraft":{expl:2,max:1,ausd:0,neuro:2,musc:["Schulter"]},
+ "Schlagkraft":{expl:2,max:1,ausd:0,neuro:2,musc:["Schulter"]},
+ "Schusskraft":{expl:2,max:1,ausd:0,neuro:2,musc:["Beine"]},
+ "Rotationskraft":{expl:2,max:1,ausd:0,neuro:2,musc:["Rumpf"]},
+ "Wurfarm-Gesundheit":{expl:0,max:0,ausd:0,neuro:1,musc:["Schulter"]},
+ "Sprint und Beinarbeit":{expl:3,max:0,ausd:0,neuro:2,musc:["Beine"]},
+ "Kontaktkraft":{expl:1,max:2,ausd:0,neuro:2,musc:["Ganzkörper"]},
+ "Sprint und Antritt":{expl:3,max:0,ausd:0,neuro:2,musc:["Beine"]},
+ "Stationskraft":{expl:1,max:2,ausd:1,neuro:1,musc:["Ganzkörper"]},
+ "Lauf unter Vorermüdung":{expl:0,max:0,ausd:2,neuro:2,musc:["Beine"]},
+ "Übergänge und Renntempo":{expl:1,max:0,ausd:2,neuro:1,musc:["Ganzkörper"]},
+ // Hyrox hat in FOCUS teils andere Bezeichnungen als in PLANS fuer denselben Trainingsinhalt
+ // (vorbestehende Dateninkonsistenz, nicht Teil dieses Auftrags) - hier als Alias mit abgedeckt,
+ // damit die Qualitaeten-Einstufung unabhaengig davon robust funktioniert.
+ "Kompromittierter Lauf":{expl:0,max:0,ausd:2,neuro:2,musc:["Beine"]},
+ "Renntempo":{expl:1,max:0,ausd:2,neuro:1,musc:["Ganzkörper"]}
+};
+function qualHintText(bA,bB){var qa=BQUAL[bA],qb=BQUAL[bB];if(!qa||!qb)return null;var hits=[];
+ if(qa.expl>=2&&qb.expl>=2)hits.push({s:Math.min(qa.expl,qb.expl),t:"Beide Einheiten beanspruchen stark deine Explosivkraft und Schnelligkeit – dein Nervensystem braucht danach mehr Erholung als nach lockerem Training."});
+ if(qa.max>=2&&qb.max>=2)hits.push({s:Math.min(qa.max,qb.max),t:"Beide Einheiten fordern hohe Maximalkraft – die beanspruchte Muskulatur ist nach der ersten Einheit noch nicht vollständig erholt."});
+ if(qa.neuro>=2&&qb.neuro>=2)hits.push({s:Math.min(qa.neuro,qb.neuro),t:"Beide Einheiten sind koordinativ anspruchsvoll und ermüden dein Nervensystem stark – an einem Tag mit beiden sinkt meist die Qualität der zweiten Einheit."});
+ if(qa.ausd>=2&&qb.ausd>=2)hits.push({s:Math.min(qa.ausd,qb.ausd),t:"Beide Einheiten sind ausdauerlastig – zusammen an einem Tag ist das eine sehr hohe Belastung für dein Herz-Kreislauf-System."});
+ var sm=(qa.musc||[]).filter(function(m){return(qb.musc||[]).indexOf(m)>-1});
+ if(sm.length)hits.push({s:2,t:"Beide Einheiten beanspruchen vor allem "+sm.join(" und ")+" – ohne ausreichend Abstand ist die zweite Einheit dort nicht mehr voll belastbar."});
+ if(!hits.length)return null;hits.sort(function(a,b){return b.s-a.s});return hits[0].t}
+function combQualHints(week){var out={};week.forEach(function(d,i){var mainB=null,combB=null;
+ d.ss.forEach(function(x){if(x.h&&(x.pl||x.plPM)&&!mainB)mainB=x.pl||x.plPM;if(x.h&&x.pl2&&!combB)combB=x.pl2.split("|")[1]});
+ if(mainB&&combB){var t=qualHintText(mainB,combB);if(t)out[i]=t}});return out}
+// Abstand (in Tagen, zyklisch ueber die 7-Tage-Woche) von "day" zur naechsten harten Einheit
+// einer ANDEREN Sportart - fuer die visuelle Erholungsphasen-Kennzeichnung in combUnitsView()
+// (Auftrag Abschnitt 6). null = keine andere harte Einheit in der Woche vorhanden.
+function nearestCrossHardGap(day,mySport,week){var days=[];
+ week.forEach(function(d,i){d.ss.forEach(function(x){if(x.h&&sportOfSess(x)!==mySport)days.push(i)})});
+ if(!days.length)return null;var min=7;days.forEach(function(i){if(i===day){min=0;return}var diff=Math.min(Math.abs(i-day),7-Math.abs(i-day));if(diff<min)min=diff});return min}
 function fx(){if(s.goal!=="Leistung steigern")return"";var a=s.focus.slice();if(s.focusText.trim())a.push(s.focusText.trim());return a.join(", ")}
 function total(){return s.goal&&s.goal!=="Leistung steigern"?STEPS.length-1:STEPS.length}
 function last(){return s.step===STEPS.length-1||(STEPS[s.step].k==="goal"&&s.goal!=="Leistung steigern")}
@@ -2910,14 +2968,22 @@ function syncPlanInto(week){week.forEach(function(d){d.ss=d.ss.filter(function(x
   if(rp)rp.phase.woche.forEach(function(e){week[e.d].ss.push({sl:e.sl,k:s.race.typ+" ("+rp.phase.n+"): "+e.n,h:e.h,key:false,pl:s.race.typ,tx:e.txt,dur:e.dur})})}
  var dayHasHart=week.map(function(d){return d.ss.some(function(x){return x.h})});
  s.plans2.forEach(function(p){if(!PLANS[p.sport])return;var usedByThis=[];
-  PLANS[p.sport][p.b].st[p.st-1].forEach(function(e){var day=e.d;
-   if(e.h&&dayHasHart[day]){var found=-1;
+  PLANS[p.sport][p.b].st[p.st-1].forEach(function(e,idx){
+   // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6, Rueckfrage beantwortet: reines
+   // Nutzer-Overlay auf die automatische Vorlage): p.pin[idx] ist eine manuelle Ueberschreibung
+   // von Tag/Uhrzeit fuer GENAU diese Einheit der Vorlage (gesetzt ueber combUnitsView()/die
+   // Aktionen pin2d/pin2sl/pin2). Ist nichts gepinnt, laeuft alles exakt wie zuvor: automatische
+   // Platzierung inkl. automatischer Verschiebung bei Hart-Konflikt. Ist etwas gepinnt, hat der
+   // Wunsch des Nutzers Vorrang - die automatische Verschiebung greift dann bewusst NICHT, da der
+   // Nutzer die Lage dieser Einheit aktiv selbst gewaehlt hat.
+   var pin=p.pin&&p.pin[idx],day=pin&&pin.d!=null?pin.d:e.d,sl=pin&&pin.sl?pin.sl:e.sl;
+   if(!pin&&e.h&&dayHasHart[day]){var found=-1;
     for(var off=1;off<=6&&found===-1;off++){var c1=(day+off)%7,c2=(day-off+7)%7;
      if(!dayHasHart[c1]&&usedByThis.indexOf(c1)===-1)found=c1;
      else if(!dayHasHart[c2]&&usedByThis.indexOf(c2)===-1)found=c2}
     if(found!==-1)day=found}
    usedByThis.push(day);
-   week[day].ss.push({sl:e.sl,k:p.sport+" – "+p.b+": "+e.n,h:e.h,key:false,pl2:p.sport+"|"+p.b,tx:e.txt,dur:e.dur});
+   week[day].ss.push({sl:sl,k:p.sport+" – "+p.b+": "+e.n,h:e.h,key:false,pl2:p.sport+"|"+p.b,tx:e.txt,dur:e.dur,p2i:idx});
    if(e.h)dayHasHart[day]=true})});
  if(s.wk&&RACEPLANS[s.wk.typ]){var rpw=racePhase(s.wk.typ,s.wk.datum);
   if(rpw){var usedByWk=[];
@@ -3322,6 +3388,40 @@ function bereichCard(sport,b,has){
  +(has?'<p class="small" style="margin:0 0 10px">'+esc(q.ziel)+'</p>':'<p class="small mute" style="margin:0 0 10px">Für diesen Bereich gibt es noch keinen eigenen Plan. Atlas arbeitet daran.</p>')
  +(has?'<div class="tcRow"><span class="tcLbl">Dauer pro Einheit</span><span class="tcVal">'+(dur||'–')+'</span></div><div class="tcRow"><span class="tcLbl">Stufen</span><span class="tcVal">3</span></div>':'')
  +'<button class="cta" style="margin-top:12px"'+(has?openAttr:' disabled')+'>'+(has?'Öffnen':'Bald verfügbar')+'</button></div>'}
+// TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6, Rueckfragen beantwortet: Nutzer-Overlay
+// auf die automatische Vorlage + konkrete Zahlenwerte/Skalen fuer Abschnitt 7): "Deine
+// Trainingskombination" zeigt JEDE Einheit jeder aktiven Ergaenzungssportart einzeln ("Einheit 1",
+// "Einheit 2", ...) mit Tag/Uhrzeit, editierbar ueber zwei <select>-Felder (Muster wie die
+// bestehenden Geburtsdatum-Selects, siehe data-k="pin2:..."-Handler). Darunter, nur wenn
+// zutreffend: ein spezifischer, aus BQUAL berechneter Konflikt-Hinweis (z.B. "beide beanspruchen
+// deine Schnellkraft") UND eine Erholungsphasen-Anzeige (Abstand in Tagen zur naechsten harten
+// Einheit einer anderen Sportart). Keine Aenderung an der Vorlage PLANS selbst - nur ein Overlay
+// in p.pin, das syncPlanInto() respektiert.
+function combUnitsView(){var activeP=s.plans2.filter(function(p){return PLANS[p.sport]&&PLANS[p.sport][p.b]});
+ if(!activeP.length)return"";
+ var h='<h3 style="margin:26px 0 10px">Deine Trainingskombination</h3><p class="why">Hier siehst du, wann deine kombinierten Einheiten in der Woche liegen, und kannst Tag und Uhrzeit pro Einheit anpassen. Atlas schlägt automatisch einen Tag vor, der harte Tage verschiedener Sportarten meidet – deine eigene Wahl hat danach Vorrang.</p>';
+ activeP.forEach(function(p){var entries=PLANS[p.sport][p.b].st[p.st-1];
+  h+='<div class="tagcard plibCard"><div class="tcTop"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(p.sport)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(p.sport)+' · '+esc(p.b)+'</span></div></div>';
+  entries.forEach(function(e,idx){var pin=p.pin&&p.pin[idx];
+   // Ohne manuelle Ueberschreibung den TATSAECHLICH platzierten Tag/Slot zeigen (nach der
+   // bestehenden automatischen Hart-Konflikt-Verschiebung in syncPlanInto()), nicht den rohen
+   // Vorlagen-Tag e.d - sonst wuerden Auswahlfeld und echte Woche auseinanderlaufen, sobald
+   // automatisch verschoben wurde. p2i markiert in s.week, welche Vorlagen-Einheit das ist.
+   var eff=null;(s.week||[]).forEach(function(d,di){d.ss.forEach(function(x){if(x.pl2===p.sport+"|"+p.b&&x.p2i===idx)eff={d:di,sl:x.sl}})});
+   var day=pin&&pin.d!=null?pin.d:(eff?eff.d:e.d),sl=pin&&pin.sl?pin.sl:(eff?eff.sl:e.sl);
+   var gap=nearestCrossHardGap(day,p.sport,s.week||[]);
+   h+='<div class="tcRow" style="flex-wrap:wrap;align-items:center;gap:6px 10px"><span class="tcLbl">Einheit '+(idx+1)+'</span><span class="tcVal">'+esc(e.n)+'</span></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:2px 0 8px">'
+    +'<label class="lab">Tag <select data-k="pin2:'+esc(p.sport)+'|'+idx+'|d">'+DAYS.map(function(dn,di){return'<option value="'+di+'"'+(di===day?' selected':'')+'>'+dn+'</option>'}).join("")+'</select></label>'
+    +'<label class="lab">Zeit <select data-k="pin2:'+esc(p.sport)+'|'+idx+'|sl">'+SLOTS.map(function(slN){return'<option value="'+slN+'"'+(slN===sl?' selected':'')+'>'+slN+'</option>'}).join("")+'</select></label>'
+    +(pin?'<button class="link" data-a="pin2" data-v="'+esc(p.sport)+'|'+idx+'">Automatisch</button>':'')
+    +'</div>'
+    +(e.h&&gap!==null?'<p class="small" style="margin:0 0 10px">'+(gap===0?'⚠ Gleicher Tag wie eine harte Einheit einer anderen Sportart.':gap===1?'🟡 Nur 1 Tag Abstand zu einer harten Einheit einer anderen Sportart.':'🟢 '+gap+' Tage Abstand zur nächsten harten Einheit einer anderen Sportart.')+'</p>':'');
+  });
+  h+='</div>'});
+ var qh=combQualHints(s.week||[]),qhTxt=Object.keys(qh).map(function(k){return qh[k]})[0];
+ if(qhTxt)h+='<p class="why"><b>Konkret für deine Kombination:</b> '+qhTxt+'</p>';
+ return h}
 function plaene(){var P=PLANS[s.sport];
  if(s.assignCompose)return assignComposeView();
  if(!s.planIntroSeen||s.planIntroOpen)return planIntro();
@@ -3382,6 +3482,7 @@ function plaene(){var P=PLANS[s.sport];
   return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(sp)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(sp)+'</span></div><button class="link" data-a="sport2rm" data-v="'+esc(sp)+'">Entfernen</button></div>'
   +'<div class="tcRow"><span class="tcLbl">Status</span><span class="tcVal">'+(cur?'Aktiv · '+esc(cur.b)+' · Stufe '+cur.st+' von 3':'Noch kein Plan aktiv')+'</span></div>'
   +'<div class="chips" style="margin:10px 0 0">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div>'}).join("");
+ h+=combUnitsView();
  // Auftrag Abschnitt 4: "Zusaetzlich soll eine Suchfunktion integriert werden" - bisher gab es nur
  // die Suche fuer Trainingsbereiche (planQ), nicht fuer die Sportarten-Auswahl selbst. Neues,
  // eigenes Suchfeld (sport2Q) nur fuer diese Liste, filtert VOR der Gruppierung in groupedChips().
@@ -4385,7 +4486,14 @@ function woche(){
  if(s.wv===0){var nextOv=!!s.ovr[kd(mon(1))];
   h+=s.dupConfirm?'<div class="det" style="margin:0 0 12px"><b>Woche duplizieren?</b> '+(nextOv?'Nächste Woche ist bereits individuell angepasst und würde überschrieben.':'Übernimmt diese Woche 1:1 als Plan für nächste Woche.')+'<br><button class="link" data-a="dupgo">Ja, übernehmen</button> <button class="link" data-a="dupcancel">Abbrechen</button></div>':'<p class="small" style="margin:0 0 12px"><button class="link" data-a="dupask">Diese Woche für nächste Woche übernehmen</button></p>'}
  h+=offUI();if(max>=3)h+='<div class="warn">Drei harte Tage hintereinander. Atlas empfiehlt dazwischen einen leichten Tag. <button class="link" data-a="warn">Verstanden</button></div>';
- if(s.sports2.length||s.wk){var hcd=hardConflictDays(W);if(hcd.length)h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen (Boxing Science; Übersichtsarbeit zu Kraft- und Ausdauertraining). <button class="link" data-a="warn">Verstanden</button></div>';
+ if(s.sports2.length||s.wk){var hcd=hardConflictDays(W);if(hcd.length){
+  // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 7): der bisherige Hinweis war IMMER
+  // derselbe generische Text. Jetzt wird zusaetzlich (nicht ersetzend, wie gefordert) eine
+  // konkrete, aus BQUAL berechnete Begruendung vorangestellt, wenn sich eine findet (z.B. "Beide
+  // Einheiten beanspruchen stark deine Explosivkraft...") - der bestehende, mit Quellen belegte
+  // Abstands-Hinweis bleibt in jedem Fall erhalten.
+  var qhw=combQualHints(W),qhwTxt=hcd.map(function(i){return qhw[i]}).filter(Boolean)[0];
+  h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. '+(qhwTxt?qhwTxt+' ':'')+'Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen (Boxing Science; Übersichtsarbeit zu Kraft- und Ausdauertraining). <button class="link" data-a="warn">Verstanden</button></div>'}
   if(!TW.some(function(x){return x==="ruhe"||x==="pause"}))h+='<div class="warn">Diese Woche hat keinen wirklich freien Tag mehr über alle kombinierten Sportarten/Pläne. Fachleute empfehlen mindestens einen Tag mit insgesamt niedriger Belastung (Polar, Combining Sports). <button class="link" data-a="warn">Verstanden</button></div>'}
  if(s.freq==="Zweimal täglich")h+='<div class="warn">Zweimal täglich ist viel. Der Ruhetag ist Pflicht, nicht optional.</div>';
  h+=wkDayPanel(W[s.wopen],s.wopen);
@@ -4807,6 +4915,10 @@ function act(a,v){
  if(a==="pup2"){var pe=s.plans2.filter(function(x){return x.sport===v})[0];if(pe){pe.st=Math.min(3,pe.st+1);s.simW="0";applyPlan();toast("Stufe "+pe.st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown2"){var pd=s.plans2.filter(function(x){return x.sport===v})[0];if(pd){pd.st=Math.max(1,pd.st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
  if(a==="pend2"){var oldPe=s.plans2.filter(function(x){return x.sport===v})[0];if(oldPe)archivePlan(v,oldPe,"beendet");s.plans2=s.plans2.filter(function(x){return x.sport!==v});applyPlan();s.pv2="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
+ // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6): "Automatisch"-Link in combUnitsView()
+ // setzt eine einzelne manuelle Ueberschreibung wieder zurueck. v-Format: "Sportart|EinheitIndex".
+ if(a==="pin2"){var pp=v.split("|"),pe3=s.plans2.filter(function(x){return x.sport===pp[0]})[0];
+  if(pe3&&pe3.pin){delete pe3.pin[+pp[1]];applyPlan();toast("Zurück auf automatisch.")}return}
  if(a==="pdis2")s.pdismiss2[v]=dk(new Date());
  if(a==="pblk"){var pbOpen=libBlockOpen(v,+v.slice(v.lastIndexOf("_")+1));s.pblkOpen=s.pblkOpen||{};s.pblkOpen[v]=!pbOpen;return}
  if(a==="planfi")s.planFI=s.planFI===v?"":v;
@@ -5086,6 +5198,12 @@ document.getElementById("app").addEventListener("input",function(e){var k=e.targ
  if(k.indexOf("dgoal:")===0){s.dgoal[k.slice(6)]=e.target.value;save();return}
  if(k==="planQ"){s.planQ=e.target.value;render();return}
  if(k==="wkSearch"){s.wkSearch=e.target.value;render();return}
+ // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6): data-k="pin2:Sportart|EinheitIndex|d"
+ // bzw. "...|sl" fuer die Tag-/Uhrzeit-Auswahl einer einzelnen kombinierten Einheit in
+ // combUnitsView(). Schreibt NUR in p.pin (Nutzer-Overlay), nie in die Vorlage PLANS selbst.
+ if(k.indexOf("pin2:")===0){var pk=k.slice(5).split("|"),pe4=s.plans2.filter(function(x){return x.sport===pk[0]})[0];
+  if(pe4){pe4.pin=pe4.pin||{};pe4.pin[+pk[1]]=pe4.pin[+pk[1]]||{};pe4.pin[+pk[1]][pk[2]]=pk[2]==="d"?+e.target.value:e.target.value;applyPlan()}
+  render();return}
  s[k]=e.target.value;if(k==="birth")s.goal="";var c=document.querySelector(".cta");if(c)c.disabled=!valid();if(e.target.tagName==="SELECT")render();else save()});
 document.getElementById("app").addEventListener("focusout",function(e){var k=e.target.dataset.k;if(!k||k.indexOf("sess:")!==0)return;
  var old=e.target.parentNode&&e.target.parentNode.querySelector(".savedhint");if(old)old.parentNode.removeChild(old);
