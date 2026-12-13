@@ -32,7 +32,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root:not([data-theme="light"]) .atlasdot{background:var(--tcvioletpill);box-shadow:0 0 7px 2px rgba(196,181,253,.6)}
 :root:not([data-theme="light"]) .atlaslabel{color:var(--tcvioletpill)}
 :root:not([data-theme="light"]) .ecCore{background:radial-gradient(circle at 35% 28%,#e4d9ff 0%,var(--tcviolet) 40%,#3a1f78 78%,#1a0f3a 100%);box-shadow:0 0 calc(10px + 40px*var(--ec-energy,0)) calc(2px + 14px*var(--ec-energy,0)) var(--tcvioletsoft),inset -8px -8px 16px rgba(0,0,0,.4),inset 6px 6px 14px rgba(255,255,255,.25)}
-:root:not([data-theme="light"]) .ecRing{border-color:var(--tcicepill);box-shadow:0 0 10px var(--tcicesoft)}
+:root:not([data-theme="light"]) .ecRing{border-color:var(--tcicepill);box-shadow:0 0 5px var(--tcicesoft)}
 :root:not([data-theme="light"]) .ecDot{background:var(--tcicepill);box-shadow:0 0 6px 2px var(--tcicesoft)}
 :root:not([data-theme="light"]) .cta{background:linear-gradient(135deg,var(--tcviolet),var(--tcice))}
 }
@@ -47,7 +47,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"] .atlasdot{background:var(--tcvioletpill);box-shadow:0 0 7px 2px rgba(196,181,253,.6)}
 :root[data-theme="dark"] .atlaslabel{color:var(--tcvioletpill)}
 :root[data-theme="dark"] .ecCore{background:radial-gradient(circle at 35% 28%,#e4d9ff 0%,var(--tcviolet) 40%,#3a1f78 78%,#1a0f3a 100%);box-shadow:0 0 calc(10px + 40px*var(--ec-energy,0)) calc(2px + 14px*var(--ec-energy,0)) var(--tcvioletsoft),inset -8px -8px 16px rgba(0,0,0,.4),inset 6px 6px 14px rgba(255,255,255,.25)}
-:root[data-theme="dark"] .ecRing{border-color:var(--tcicepill);box-shadow:0 0 10px var(--tcicesoft)}
+:root[data-theme="dark"] .ecRing{border-color:var(--tcicepill);box-shadow:0 0 5px var(--tcicesoft)}
 :root[data-theme="dark"] .ecDot{background:var(--tcicepill);box-shadow:0 0 6px 2px var(--tcicesoft)}
 :root[data-theme="dark"] .cta{background:linear-gradient(135deg,var(--tcviolet),var(--tcice))}
 *{box-sizing:border-box}
@@ -464,8 +464,21 @@ nav{border-top-color:var(--line)}
 .ecStage{position:relative;width:clamp(150px,45%,210px);aspect-ratio:1/1;transform-style:preserve-3d;transform:perspective(900px) rotateX(-12deg) rotateY(0deg);cursor:grab;touch-action:none;will-change:transform}
 .ecStage:active{cursor:grabbing}
 .ecCore{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--surface2),var(--accent) 55%,var(--ink) 100%);box-shadow:0 0 calc(6px + 26px*var(--ec-energy,0)) calc(1px + 8px*var(--ec-energy,0)) var(--accent),inset -8px -8px 16px rgba(0,0,0,.35),inset 6px 6px 14px rgba(255,255,255,.2);filter:brightness(calc(.55 + .45*var(--ec-energy,0))) saturate(calc(.55 + .45*var(--ec-energy,0)));transform-style:preserve-3d}
-.ecBlockRing{position:absolute;top:0;left:50%;transform:translateX(-50%) scale(1.08);width:clamp(150px,45%,210px);aspect-ratio:1/1;border-radius:50%;background:conic-gradient(var(--accent2) calc(var(--ec-block,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));opacity:.6;pointer-events:none}
-.ecRing{position:absolute;inset:4%;border-radius:50%;border:1.6px solid var(--accent2);opacity:calc(.3 + .4*var(--ec-energy,0));transform-style:preserve-3d}
+/* v209-Nachbesserung (Fund nach Nutzer-Videoaufnahme): .ecProgressRing und .ecBlockRing lagen als
+   EIGENE Geschwister-Elemente NEBEN .ecStage (nicht darin) - die Regel ".ecWrap.ec3d-active
+   .ecStage{visibility:hidden}" blendet beim Aktivieren der 3D-Sphere also NUR .ecStage aus
+   (ecRing r1/r2 + ecCore + ecDots), nicht aber diese beiden conic-gradient-Ringe. Das erklaert,
+   warum saemtliche WebGL-Ring-Aenderungen (v207/v208/v209, EC3D.ring1/ring2) auf dem echten Geraet
+   wirkungslos blieben: die dort tatsaechlich sichtbaren "Linien" waren die ganze Zeit DIESE beiden
+   CSS-Ringe, komplett unabhaengig vom 3D-Code. .ecProgressRing (taeglicher Fortschritt) komplett
+   entfernt - er verdoppelte ohnehin nur die direkt darunter stehende "TAGESFORTSCHRITT"-Prozentzahl
+   samt Balken (Produktvision: "doppelte Informationen vermeiden"). .ecBlockRing (Wochenfortschritt,
+   einzige hier NICHT doppelt gezeigte Information) bleibt erhalten, aber deutlich dezenter/
+   filigraner (Deckkraft 0.6->0.22, Ringstaerke 3px->1.5px) statt als dominanter HUD-Ring.
+   .ecRing (reiner CSS-Notfall-Fallback fuer Geraete ohne WebGL) ebenfalls beruhigt, aus Konsistenz-
+   gruenden mit der neuen, zurueckhaltenderen Optik, auch wenn er aktuell vermutlich nicht sichtbar ist. */
+.ecBlockRing{position:absolute;top:0;left:50%;transform:translateX(-50%) scale(1.05);width:clamp(150px,45%,210px);aspect-ratio:1/1;border-radius:50%;background:conic-gradient(var(--accent2) calc(var(--ec-block,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1.5px));opacity:.22;pointer-events:none}
+.ecRing{position:absolute;inset:4%;border-radius:50%;border:1px solid var(--accent2);opacity:calc(.15 + .2*var(--ec-energy,0));transform-style:preserve-3d}
 .ecRing.r1{animation:ecspin1 16s linear infinite}
 .ecRing.r2{animation:ecspin2 22s linear infinite reverse}
 @keyframes ecspin1{from{transform:rotateX(78deg) rotateZ(0deg)}to{transform:rotateX(78deg) rotateZ(360deg)}}
@@ -474,7 +487,6 @@ nav{border-top-color:var(--line)}
 .ecDots{position:absolute;inset:0;transform-style:preserve-3d}
 .ecDot{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--accent2);opacity:.22}
 .ecDot.on{opacity:.95;box-shadow:0 0 6px 2px var(--accent2)}
-.ecProgressRing{position:absolute;top:0;left:50%;transform:translateX(-50%);width:clamp(150px,45%,210px);aspect-ratio:1/1;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--ec-energy,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));opacity:.5;pointer-events:none}
 .ecSummary{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 0 14px;text-align:left;box-shadow:0 6px 20px var(--shadow)}
 .ecSumPct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:34px;font-weight:700;color:var(--accent);flex:none;min-width:58px}
 .ecSumTxt{flex:1;font-size:13px;line-height:1.3;color:var(--ink)}
@@ -4230,7 +4242,10 @@ function energyCore(){
  h+='<div class="ecRing r1"></div><div class="ecRing r2"></div><div class="ecCore"></div>';
  h+='<div class="ecDots">'+orbitPos.map(function(d,i){return'<span class="ecDot'+(flags[i]?" on":"")+'" style="transform:rotateY('+d[0]+'deg) rotateX('+d[1]+'deg) translateZ('+d[2]+'px)"></span>'}).join("")+'</div>';
  h+='</div>';
- h+='<div class="ecProgressRing" style="--ec-energy:'+pct.toFixed(3)+'"></div>';
+ // v209-Nachbesserung: .ecProgressRing (taeglicher Fortschritt) entfernt - verdoppelte nur die
+ // "TAGESFORTSCHRITT"-Prozentzahl+Balken direkt darunter und war (als Geschwister-Element von
+ // .ecStage, nicht darin) der eigentliche Grund, warum die WebGL-Ring-Entfernung (s.o.) auf dem
+ // echten Geraet wirkungslos blieb.
  if(blockPct!==null)h+='<div class="ecBlockRing" style="--ec-block:'+blockPct.toFixed(3)+'"></div>';
  h+='</div>';
  h+='<div id="ec3dDiag" class="mute" style="font-size:11px;text-align:center;margin:-8px 0 10px;display:none"></div>';
