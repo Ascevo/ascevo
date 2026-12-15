@@ -4949,21 +4949,21 @@ function act(a,v){
  // Bereich bereits aktiv), erst s.planConfirm setzen und in planDetail() eine Bestaetigung zeigen;
  // ein echter Kaltstart (noch nichts aktiv) bleibt weiterhin ein Klick.
  if(a==="pstart"){
-  if(s.freq!=="Zweimal täglich"&&s.plan&&s.plan.b!==v){s.planConfirm={kind:"pstart",v:v,from:s.plan.b,fromSt:s.plan.st};return}
+  if(s.freq!=="Zweimal täglich"&&s.plan&&s.plan.b!==v){s.planConfirm={kind:"pstart",v:v,from:s.plan.b,fromSt:s.plan.st};render();return}
   doPstart(v);return}
  if(a==="pstartgo"){if(s.planConfirm){if(s.planConfirm.kind==="pstart")doPstart(s.planConfirm.v);else if(s.planConfirm.kind==="pstart2")doPstart2(s.planConfirm.v)}s.planConfirm=null;return}
- if(a==="pstartcancel"){s.planConfirm=null;return}
+ if(a==="pstartcancel")s.planConfirm=null;
  if(a==="pup"){var slotU=v==="PM"?"planPM":"plan";if(s[slotU]){s[slotU].st=Math.min(3,s[slotU].st+1);s.simW="0";applyPlan();toast("Stufe "+s[slotU].st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown"){var slotD=v==="PM"?"planPM":"plan";if(s[slotD]){s[slotD].st=Math.max(1,s[slotD].st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
  if(a==="pend"){if(s.plan&&s.plan.b===v){archivePlan(s.sport,s.plan,"beendet");s.plan=null}else if(s.planPM&&s.planPM.b===v){archivePlan(s.sport,s.planPM,"beendet");s.planPM=null}else s.plan=null;applyPlan();s.pv="";toast("Plan beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
  if(a==="pdis"){if(v==="PM")s.pdismissPM[dk(new Date())]=true;else s.pdismiss[dk(new Date())]=true;}
- if(a==="archopen"){s.archOpen=!s.archOpen;return}
- if(a==="sport2add"){if(v!==s.sport&&s.sports2.indexOf(v)===-1)s.sports2.push(v);return}
+ if(a==="archopen")s.archOpen=!s.archOpen;
+ if(a==="sport2add"){if(v!==s.sport&&s.sports2.indexOf(v)===-1)s.sports2.push(v)}
  if(a==="sport2rm"){var i2=s.sports2.indexOf(v);if(i2>-1)s.sports2.splice(i2,1);s.plans2=s.plans2.filter(function(x){return x.sport!==v});if(s.pv2.indexOf(v+"|")===0)s.pv2="";applyPlan();toast("Entfernt. Alle Einheiten dieser Sportart sind aus deiner Woche verschwunden.");return}
  if(a==="pv2"){s.pv2=v;s.pst=0;s.planConfirm=null}
  if(a==="pv2x"){s.pv2="";s.planConfirm=null}
  if(a==="pstart2"){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1),curP2=s.plans2.filter(function(x){return x.sport===psport})[0];
-  if(curP2&&curP2.b!==pb){s.planConfirm={kind:"pstart2",v:v,from:curP2.b,fromSt:curP2.st,sport:psport};return}
+  if(curP2&&curP2.b!==pb){s.planConfirm={kind:"pstart2",v:v,from:curP2.b,fromSt:curP2.st,sport:psport};render();return}
   doPstart2(v);return}
  if(a==="pup2"){var pe=s.plans2.filter(function(x){return x.sport===v})[0];if(pe){pe.st=Math.min(3,pe.st+1);s.simW="0";applyPlan();toast("Stufe "+pe.st+" aktiv. Deine Woche ist aktualisiert.")}return}
  if(a==="pdown2"){var pd=s.plans2.filter(function(x){return x.sport===v})[0];if(pd){pd.st=Math.max(1,pd.st-1);applyPlan();toast("Eine Stufe zurück. Alles gut.")}return}
@@ -4973,7 +4973,7 @@ function act(a,v){
  if(a==="pin2"){var pp=v.split("|"),pe3=s.plans2.filter(function(x){return x.sport===pp[0]})[0];
   if(pe3&&pe3.pin){delete pe3.pin[+pp[1]];applyPlan();toast("Zurück auf automatisch.")}return}
  if(a==="pdis2")s.pdismiss2[v]=dk(new Date());
- if(a==="pblk"){var pbOpen=libBlockOpen(v,+v.slice(v.lastIndexOf("_")+1));s.pblkOpen=s.pblkOpen||{};s.pblkOpen[v]=!pbOpen;return}
+ if(a==="pblk"){var pbOpen=libBlockOpen(v,+v.slice(v.lastIndexOf("_")+1));s.pblkOpen=s.pblkOpen||{};s.pblkOpen[v]=!pbOpen}
  if(a==="planfi")s.planFI=s.planFI===v?"":v;
  if(a==="planfd")s.planFD=s.planFD===v?"":v;
  if(a==="rv"){s.rv=v;s.rpst=0}
@@ -4986,13 +4986,13 @@ function act(a,v){
  if(a==="wkvx")s.wkv="";
  if(a==="wkstart"){if(!s.wkDatePick)return;s.wk={typ:v,datum:s.wkDatePick};applyPlan();toast("Wettkampf-Modus gestartet. Die Einheiten stehen zusätzlich in deiner Wochenvorlage.");return}
  if(a==="wkend"){s.wk=null;applyPlan();toast("Wettkampf-Modus beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
- if(a==="wkbuydemo"){s.wkPaid=false;return}
+ if(a==="wkbuydemo")s.wkPaid=false;
  if(a==="wkbuy"){s.wkPaid=true;toast("Wettkampf-Modus freigeschaltet (Demo-Kauf im Prototyp, keine echte Zahlung).");return}
  if(a==="mcv")s.mcv=v;
  if(a==="mcvx")s.mcv="";
  if(a==="mcstart"){s.mc={typ:v,matchday:+s.mcDatePick};applyPlan();toast("Spieltag-Zyklus gestartet. Die Einheiten stehen zusätzlich in deiner Wochenvorlage.");return}
  if(a==="mcend"){s.mc=null;applyPlan();toast("Spieltag-Zyklus beendet. Die Einheiten sind aus deiner Woche entfernt.");return}
- if(a==="wkgopen"){s.wkGroupClosed=s.wkGroupClosed||{};s.wkGroupClosed[v]=!s.wkGroupClosed[v];return}
+ if(a==="wkgopen"){s.wkGroupClosed=s.wkGroupClosed||{};s.wkGroupClosed[v]=!s.wkGroupClosed[v]}
  if(a==="set")s.setO=true;
  if(a==="setx"){s.setO=false;s.setView=null}
  if(a==="setcat")s.setView=v;
@@ -5028,7 +5028,7 @@ function act(a,v){
  // sess:-Aktionen unten ("dk(dt),j"), aber rein transient wie s.wopen - deshalb ein eigener,
  // einfacher Zweig statt im sess:-Block unten (dort wird dd/x aus v aufgeloest, hier reicht der
  // rohe id-String als Schluessel).
- if(a==="sesso"){s.sessOpen[v]=!s.sessOpen[v];return}
+ if(a==="sesso")s.sessOpen[v]=!s.sessOpen[v];
  if(a==="sh"||a==="sup"||a==="sdn"||a==="sk"||a==="sr"||a==="sa"||a==="sf"||a==="sn"){
   // id-Format seit dem Kalender-Redesign (v193): "dk(dt),j" statt "Tagindex-in-Woche,j" -
   // weekAt(qdt) loest die richtige Woche (Vorlage oder Override) fuer JEDES Datum auf, nicht nur
@@ -5049,24 +5049,24 @@ function act(a,v){
  // Verschieben (gemeinsam von Wochenplan und Kalender genutzt, siehe moveSession()/moveUI() oben).
  if(a==="mv"){var mp=String(v).split(",");s.move={fromK:mp[0],idx:+mp[1],toK:null};s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null}
  if(a==="mvt")s.move.toK=v;
- if(a==="mvcancel"){s.move=null;return}
+ if(a==="mvcancel")s.move=null;
  if(a==="mvgo"){var mok=moveSession(pdk(s.move.fromK),s.move.idx,pdk(s.move.toK));s.move=null;toast(mok?"Einheit verschoben.":"Verschieben hat nicht geklappt.");return}
  // Wochenplan-Redesign Schritt B: Kebab-Menue (⋮) pro Tag + die drei neuen Tag-Funktionen
  // (duplizieren/verschieben/loeschen). Jede der drei startenden Aktionen schliesst bewusst alle
  // anderen offenen Tag-/Einheiten-Flows (s.move, die jeweils anderen beiden Tag-Flows), damit nie
  // zwei widerspruechliche Bestaetigungs-UIs gleichzeitig sichtbar sind.
- if(a==="daykebab"){s.dayMenu=s.dayMenu===+v?null:+v;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null;s.move=null;return}
- if(a==="ddupstart"){s.dayDup={fromK:v,toK:null};s.dayMenu=null;s.dayMove=null;s.dayDelConfirm=null;s.move=null;return}
- if(a==="ddupt"){s.dayDup.toK=v;return}
- if(a==="ddupcancel"){s.dayDup=null;return}
+ if(a==="daykebab"){s.dayMenu=s.dayMenu===+v?null:+v;s.dayDup=null;s.dayMove=null;s.dayDelConfirm=null;s.move=null}
+ if(a==="ddupstart"){s.dayDup={fromK:v,toK:null};s.dayMenu=null;s.dayMove=null;s.dayDelConfirm=null;s.move=null}
+ if(a==="ddupt")s.dayDup.toK=v;
+ if(a==="ddupcancel")s.dayDup=null;
  if(a==="ddupgo"){var dupN=duplicateDaySessions(pdk(s.dayDup.fromK),pdk(s.dayDup.toK));s.dayDup=null;toast(dupN?(dupN+(dupN===1?" Einheit":" Einheiten")+" dupliziert."):"Nichts zu duplizieren.");return}
- if(a==="dmvstart"){s.dayMove={fromK:v,toK:null};s.dayMenu=null;s.dayDup=null;s.dayDelConfirm=null;s.move=null;return}
- if(a==="dmvt"){s.dayMove.toK=v;return}
- if(a==="dmvcancel"){s.dayMove=null;return}
+ if(a==="dmvstart"){s.dayMove={fromK:v,toK:null};s.dayMenu=null;s.dayDup=null;s.dayDelConfirm=null;s.move=null}
+ if(a==="dmvt")s.dayMove.toK=v;
+ if(a==="dmvcancel")s.dayMove=null;
  if(a==="dmvgo"){var dmRes=moveDaySessions(pdk(s.dayMove.fromK),pdk(s.dayMove.toK));s.dayMove=null;
   toast(dmRes.moved?(dmRes.moved+(dmRes.moved===1?" Einheit":" Einheiten")+" verschoben."+(dmRes.skippedFixed?" Feste Termine bleiben am Ursprungstag.":"")):(dmRes.skippedFixed?"Nur feste Termine - die verschiebt Atlas nie.":"Nichts zu verschieben."));return}
- if(a==="ddelask"){s.dayDelConfirm=v;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.move=null;return}
- if(a==="ddelcancel"){s.dayDelConfirm=null;return}
+ if(a==="ddelask"){s.dayDelConfirm=v;s.dayMenu=null;s.dayDup=null;s.dayMove=null;s.move=null}
+ if(a==="ddelcancel")s.dayDelConfirm=null;
  if(a==="ddelgo"){var delN=deleteDaySessions(pdk(v));s.dayDelConfirm=null;toast(delN?"Tag geleert.":"War schon leer.");return}
  // "Alternative Einheit waehlen" (Wochenplan-Redesign Schritt B): tauscht Name+Intensitaet gegen
  // die jeweils andere Variante der Sportart (SP().t.hart/.leicht) - siehe altSessionFor() oben.
@@ -5076,8 +5076,8 @@ function act(a,v){
  // bestehender Override, je nachdem was wkOf(0) gerade liefert) 1:1 als Override fuer "Naechste
  // Woche" - aendert NIE die Vorlage selbst und NIE eine andere Woche. Mit Bestaetigung, falls
  // naechste Woche schon individuell angepasst war (sonst wuerde das stillschweigend ueberschrieben).
- if(a==="dupask"){s.dupConfirm=true;return}
- if(a==="dupcancel"){s.dupConfirm=false;return}
+ if(a==="dupask")s.dupConfirm=true;
+ if(a==="dupcancel")s.dupConfirm=false;
  if(a==="dupgo"){s.ovr[kd(mon(1))]=JSON.parse(JSON.stringify(wkOf(0)));s.dupConfirm=false;toast("Nächste Woche übernommen.");return}
  // Kalender-Redesign: generische Pause-/Ausfallen-Markierung fuer EINEN beliebigen Kalendertag
  // (nicht wie "offt" fest auf heute verdrahtet) - nutzt dasselbe s.off-Feld wie "Ich konnte nicht
@@ -5105,10 +5105,10 @@ function act(a,v){
  if(a==="printx"){s.printView=null}
  if(a==="printnow"){window.print();return}
  if(a==="easeback"){var laiB=easeBackReturnInfo();if(laiB){s.easeBackPromptFor=laiB.key;var uB=new Date();uB.setHours(0,0,0,0);uB.setDate(uB.getDate()+EASEBACK_LEN_DAYS-1);s.easeBackUntil=dk(uB);initTypes();toast("Alles klar, die ersten "+EASEBACK_LEN_DAYS+" Tage läuft es etwas leichter.")}return}
- if(a==="easebackno"){var laiC=easeBackReturnInfo();if(laiC)s.easeBackPromptFor=laiC.key;return}
+ if(a==="easebackno"){var laiC=easeBackReturnInfo();if(laiC)s.easeBackPromptFor=laiC.key}
  if(a==="logopen"){s.logOpen=true;s.logDraft={datum:isoToday()}}
  if(a==="logcancel"){s.logOpen=false;s.logDraft=null}
- if(a==="logsave"){var ldef=logDef();if(!ldef){s.logOpen=false;return}var ld=s.logDraft||{};if(!ld.datum){toast("Bitte ein Datum eintragen.");return}
+ if(a==="logsave"){var ldef=logDef();if(!ldef){s.logOpen=false;render();return}var ld=s.logDraft||{};if(!ld.datum){toast("Bitte ein Datum eintragen.");return}
   var entry={id:Date.now()+"r"+Math.floor(Math.random()*1000),sport:s.sport,datum:ld.datum};
   if(ldef.resultOpts&&ld.ergebnis)entry.ergebnis=ld.ergebnis;
   ldef.fields.forEach(function(f){if(ld[f.id])entry[f.id]=ld[f.id]});
@@ -5177,14 +5177,14 @@ function act(a,v){
  // oder vom Crew-Profil einer Person (Peer schon bekannt, Sportart+Bereich offen) gestartet wurde.
  if(a==="assignopen"){var aoParts=(v||"").split("|"),aoKind=aoParts[0];
   s.assignCompose=aoKind==="comb"?{peerDeviceId:"",sport:aoParts[1],b:aoParts[2]}:{peerDeviceId:"",sport:s.sport,b:aoParts[1]};
-  s.assignMsg="";if(s.crewPeers&&s.crewPeers.length)refreshCrewData(false);return}
- if(a==="assignopenpeer"){s.assignCompose={peerDeviceId:v,sport:"",b:""};s.assignMsg="";return}
- if(a==="assignclose"){s.assignCompose=null;s.assignMsg="";return}
- if(a==="assignpeer"){if(s.assignCompose)s.assignCompose.peerDeviceId=v;return}
- if(a==="assignsport"){if(s.assignCompose){s.assignCompose.sport=v;s.assignCompose.b=""}return}
- if(a==="assignb"){if(s.assignCompose)s.assignCompose.b=v;return}
+  s.assignMsg="";if(s.crewPeers&&s.crewPeers.length)refreshCrewData(false)}
+ if(a==="assignopenpeer"){s.assignCompose={peerDeviceId:v,sport:"",b:""};s.assignMsg=""}
+ if(a==="assignclose"){s.assignCompose=null;s.assignMsg=""}
+ if(a==="assignpeer"){if(s.assignCompose)s.assignCompose.peerDeviceId=v}
+ if(a==="assignsport"){if(s.assignCompose){s.assignCompose.sport=v;s.assignCompose.b=""}}
+ if(a==="assignb"){if(s.assignCompose)s.assignCompose.b=v}
  if(a==="assignsend"){var ac=s.assignCompose;if(!ac||!ac.peerDeviceId||!ac.sport||!ac.b)return;sendAssign(ac.peerDeviceId,ac.sport,ac.b);return}
- if(a==="assigndismiss"){s.assignDismiss[v]=true;return}
+ if(a==="assigndismiss")s.assignDismiss[v]=true;
  if(a==="datadelete2"){var th=s.theme;s=JSON.parse(INIT_S_JSON);s.theme=th;toast("Alle Daten gelöscht.")}
  if(a==="wearconnect"){window.location.href="/.netlify/functions/oauth-start?provider="+encodeURIComponent(v)+"&deviceId="+encodeURIComponent(DEVICE_ID);return}
  if(a==="weardisconnect"){var wdprov=v;s.wearDisconnecting=s.wearDisconnecting||{};s.wearDisconnecting[wdprov]=true;render();
