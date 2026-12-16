@@ -708,6 +708,15 @@ wkSearch:"",wkGroupClosed:{}};
 var INIT_S_JSON=JSON.stringify(s);
 function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch(e){}}
 (function(){try{var raw=localStorage.getItem("ascevo_state");if(raw){var loaded=JSON.parse(raw);Object.assign(s,loaded);
+ // HAERTUNG (16.12., per Live-Fehlermeldung gefunden): auf einem Nutzer-Geraet enthielt der
+ // gespeicherte Zustand einen s.type2-Wert ausserhalb von TYPES (hart/leicht/ruhe) - dadurch
+ // schlug WHY[ctxTFor(2)] beim Rendern der Heute-Seite fehl ("undefined is not an object"), die
+ // Heute-Seite liess sich dadurch ueberhaupt nicht mehr oeffnen. Woher genau der ungueltige Wert
+ // kam, ist nicht abschliessend geklärt - diese Normalisierung repariert den gespeicherten
+ // Zustand beim naechsten Laden unabhaengig von der genauen Ursache, UND WHY-Zugriffe haben
+ // zusaetzlich einen Fallback bekommen (siehe einheitBlock()/heute()/QL()).
+ if(TYPES.indexOf(s.type)<0)s.type="leicht";
+ if(TYPES.indexOf(s.type2)<0)s.type2="leicht";
  s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(s.wkSearch===undefined)s.wkSearch="";if(!s.wkGroupClosed)s.wkGroupClosed={};if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
  // Trainingsplan-Zuweisungssystem (Schritt B): offene Auswahl-/Busy-/Fehlerzustaende sind rein
  // transient und werden wie die anderen Modal-/Busy-Flags oben bei jedem Laden zurueckgesetzt;
@@ -950,7 +959,7 @@ function ensureGoalStart(){var key=s.sport+"|"+s.goal;if(s.goalStartFor!==key){s
 function elapsedWk(){ensureGoalStart();var days=Math.floor((Date.now()-s.goalStartTs)/86400000);return Math.floor(days/7)+1}
 function phText(e){if(!e||!e.tw)return e?e.ph:"";var wk=elapsedWk();if(e.cd){var r=Math.max(e.tw-wk+1,0);if(r<=0)return e.ph+", Block abgeschlossen";return e.ph+", noch "+r+" Woche"+(r===1?"":"n")+e.suf}var x=Math.min(wk,e.tw);return e.ph+", Woche "+x+" von "+e.tw+(x===e.tw?" (abgeschlossen)":"")+e.suf}
 function weekFor(){var w=PAT[s.freq].split(" ");if(s.goal==="Abnehmen")w=w.map(function(x){return x==="spitze"?"hart":x});return w}
-function QL(){return[["Warum steht das heute an?",WHY[s.type][0].replace("{P}",peak())],["Wie war meine Woche?",weekAnalyseText()],["Ich bin müde. Was jetzt?","Hör auf deinen Körper. Heute reicht der leichtere Weg: Bewegung ohne Druck und früher schlafen. Hält die Müdigkeit mehrere Tage an, sprich mit deinem Trainer oder deiner Ärztin."],["Was esse ich vor dem Training?","Ernährung ist ein eigenes Thema und gehört ins Ernährungspaket. Dafür braucht es eine Fachperson, die Ziel und Gewicht kennt."],["Etwas tut weh.","Bei Schmerzen: Belastung stoppen und ärztlich abklären lassen. Das kann ich aus der Ferne nicht beurteilen."]]}
+function QL(){return[["Warum steht das heute an?",(WHY[s.type]||WHY.leicht)[0].replace("{P}",peak())],["Wie war meine Woche?",weekAnalyseText()],["Ich bin müde. Was jetzt?","Hör auf deinen Körper. Heute reicht der leichtere Weg: Bewegung ohne Druck und früher schlafen. Hält die Müdigkeit mehrere Tage an, sprich mit deinem Trainer oder deiner Ärztin."],["Was esse ich vor dem Training?","Ernährung ist ein eigenes Thema und gehört ins Ernährungspaket. Dafür braucht es eine Fachperson, die Ziel und Gewicht kennt."],["Etwas tut weh.","Bei Schmerzen: Belastung stoppen und ärztlich abklären lassen. Das kann ich aus der Ferne nicht beurteilen."]]}
 var CORNERFAQ=[
 {lbl:"Streak",k:["streak","serie","tage am stück","tage in folge","wie viele tage in folge","wo sehe ich meinen streak","streak gerissen"],a:"Dein Streak zählt Einheiten, Ruhetage und eingetragene Pausen – nicht nur harte Trainingstage. Du findest ihn oben auf der Heute-Seite."},
 {lbl:"Wochenplan",k:["wochenplan","feste termine","fester termin","nur diese woche","einheit verschieben","training verschieben","training tauschen","einheit auf anderen tag legen","training auf anderen tag"],a:"Im Tab Woche siehst du deine Vorlage \"Jede Woche so\". Einheiten kannst du verschieben, als Hart oder Leicht markieren oder als festen Termin kennzeichnen. Änderungen gelten für alle Wochen, außer du wählst \"Nur diese Woche anders planen\"."},
@@ -4490,7 +4499,13 @@ function einheit2Hint(){
 function einheitBlock(slot){
  var ty=typeFor(slot),lbl=slot===2?"2. Einheit":"1. Einheit";
  var L=itemsFor(slot);
- var w=WHY[ctxTFor(slot)],txt=w[0].replace("{P}",peak());
+ // HAERTUNG (16.12., per Live-Fehlermeldung ueber die neue Diagnose-Anzeige aus v217 gefunden -
+ // siehe Fortsetzungs-Doc "ECHTER RENDER-FEHLER GEFUNDEN UND BEHOBEN"): WHY[ctxTFor(slot)] war
+ // auf einem Nutzer-Geraet undefined (s.type2 enthielt dort einen Wert ausserhalb von
+ // hart/leicht/ruhe/spitze) und liess w[0] mit "undefined is not an object" abstuerzen - jetzt mit
+ // Fallback auf WHY.leicht statt Absturz. Die eigentliche Ursache (wie s.type2 ungueltig wurde)
+ // wird zusaetzlich direkt beim Laden des gespeicherten Zustands repariert (siehe dort).
+ var w=WHY[ctxTFor(slot)]||WHY.leicht,txt=w[0].replace("{P}",peak());
  // HEUTE 2.0 (Auftrag Teil 2, Punkt 5/6): die fruehere "corner"-Box (Ring+Kernpunkte-Zahl+
  // Motivationssatz) war eine Dopplung der zentralen ecSummary-Fortschrittsanzeige - auf deinen
  // Wunsch ersatzlos gestrichen. Der Warum-/Quelle-Text steht jetzt direkt an der jeweiligen
@@ -4530,7 +4545,7 @@ function heute(){
   h+=trainCard(einheitBlock(1)+einheit2Hint()+einheitBlock(2),2,false);
  } else {
   var L=itemsFor(1);
-  var w=r?["Pause ist Teil des Weges, besonders bei Krankheit oder Verletzung. Der Streak läuft weiter.","Quelle folgt (medizinisch zu prüfen)"]:WHY[ctxTFor(1)],txt=w[0].replace("{P}",peak());
+  var w=r?["Pause ist Teil des Weges, besonders bei Krankheit oder Verletzung. Der Streak läuft weiter.","Quelle folgt (medizinisch zu prüfen)"]:(WHY[ctxTFor(1)]||WHY.leicht),txt=w[0].replace("{P}",peak());
   // HEUTE 2.0 (Auftrag Teil 2, Punkt 5/6, "ersatzlos streichen"): die fruehere "corner"-Box (Ring+
   // Kernpunkte-Zahl+Motivationssatz) duplizierte die zentrale ecSummary-Anzeige - entfernt.
   var trInner=r?'':'<div class="seg" role="group" aria-label="Tagestyp">'+TYPES.map(function(t){return'<button data-a="type" data-v="'+t+'" aria-pressed="'+(s.type===t)+'">'+tl(t)+'</button>'}).join("")+'</div>';
