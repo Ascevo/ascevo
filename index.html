@@ -40,7 +40,7 @@
    Trainings-Intensitaetsstufen - so bedeutet "Mittel" nicht ploetzlich auch "ausgewaehlter Button"
    o.ae. Leicht=Cyan, Mittel=Violett, Hart=Orange, Sparring/Spitze=eigene Markierung (Gold), Ruhe
    bleibt wie bisher grau/gestrichelt ohne eigene Farbe. */
---int-leicht:#159BC5;--int-mittel:#7c3aed;--int-hart:#F07835;--int-spitze:#a16207;--on-int:#fff;
+--int-leicht:#159BC5;--int-mittel:#7c3aed;--int-hart:#F07835;--int-spitze:#a16207;--on-int:#fff;--flame:#2563eb;
 /* STATUS-FARBEN (Umsetzungsauftrag Punkt 6, "Bedeutung der bestehenden Trainingsfarben"): eigene,
    von den Intensitaetsstufen UND vom allgemeinen --accent GETRENNTE Variablen, damit "erledigt"
    nicht mehr zufaellig denselben Farbton wie "ausgewaehlt" (--accent) traegt. --tr-hart ersetzt das
@@ -48,7 +48,7 @@
 --tr-hart:#F07835;--tr-hart-tint:#FBE3D4;--tr-hart-wash:#FEF6F1;--tr-hart-line:#F7D9C2;
 --tr-ok:#23875B;--tr-miss:#D94B55;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0e1a;--surface:#141a30;--surface2:#1f2847;--ink:#f1f3fb;--mute:#9aa1c4;--mute2:#6f769a;--accent:#8b5cf6;--accent2:#38bdf8;--line:#262c4a;--on-accent:#ffffff;--shadow:rgba(0,0,0,.55);--tr-hart:#ea580c;--tr-hart-tint:#3a2b18;--tr-hart-wash:#241c14;--tr-hart-line:#4a3420;--tr-ok:#22c55e;--tr-miss:#ef4444;--tc1:#0a0e1a;--tc2:#141a30;--tcborder:rgba(255,255,255,.08);--tcviolet:#8b5cf6;--tcvioletsoft:rgba(139,92,246,.45);--tcice:#38bdf8;--tcicesoft:rgba(56,189,248,.35);--tcviolettint:rgba(139,92,246,.22);--tcicetint:rgba(56,189,248,.18);--tcvioletpill:#c4b5fd;--tcicepill:#7dd3fc;--int-leicht:#38bdf8;--int-mittel:#8b5cf6;--int-hart:#ea580c;--int-spitze:#ca8a04;--glass-bg:rgba(20,26,48,.52);--glass-bg-strong:rgba(20,26,48,.72);--glass-bg-soft:rgba(20,26,48,.34);--glass-border:rgba(255,255,255,.09);--glass-border-strong:rgba(255,255,255,.14);--glass-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--glass-shadow-strong:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);--glass-blur:20px;--glass-blur-strong:28px;--glass-hover:rgba(255,255,255,.06);--glass-active:rgba(255,255,255,.10);--glass-glow-v:var(--tcvioletsoft);--glass-glow-i:var(--tcicesoft);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0e1a;--surface:#141a30;--surface2:#1f2847;--ink:#f1f3fb;--mute:#9aa1c4;--mute2:#6f769a;--accent:#8b5cf6;--accent2:#38bdf8;--line:#262c4a;--on-accent:#ffffff;--shadow:rgba(0,0,0,.55);--tr-hart:#ea580c;--tr-hart-tint:#3a2b18;--tr-hart-wash:#241c14;--tr-hart-line:#4a3420;--tr-ok:#22c55e;--tr-miss:#ef4444;--tc1:#0a0e1a;--tc2:#141a30;--tcborder:rgba(255,255,255,.08);--tcviolet:#8b5cf6;--tcvioletsoft:rgba(139,92,246,.45);--tcice:#38bdf8;--tcicesoft:rgba(56,189,248,.35);--tcviolettint:rgba(139,92,246,.22);--tcicetint:rgba(56,189,248,.18);--tcvioletpill:#c4b5fd;--tcicepill:#7dd3fc;--int-leicht:#38bdf8;--int-mittel:#8b5cf6;--int-hart:#ea580c;--int-spitze:#ca8a04;--flame:#60a5fa;--glass-bg:rgba(20,26,48,.52);--glass-bg-strong:rgba(20,26,48,.72);--glass-bg-soft:rgba(20,26,48,.34);--glass-border:rgba(255,255,255,.09);--glass-border-strong:rgba(255,255,255,.14);--glass-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--glass-shadow-strong:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);--glass-blur:20px;--glass-blur-strong:28px;--glass-hover:rgba(255,255,255,.06);--glass-active:rgba(255,255,255,.10);--glass-glow-v:var(--tcvioletsoft);--glass-glow-i:var(--tcicesoft);color-scheme:dark}
 :root:not([data-theme="light"]) .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 :root:not([data-theme="light"]) .glow-v{display:block;position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tcvioletsoft) 0%,rgba(0,0,0,0) 70%);top:-80px;right:-60px;filter:blur(8px);pointer-events:none}
 :root:not([data-theme="light"]) .glow-i{display:block;position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--tcicesoft) 0%,rgba(0,0,0,0) 70%);bottom:-60px;left:-50px;filter:blur(8px);pointer-events:none}
@@ -63,7 +63,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root:not([data-theme="light"]) .ecDot{background:var(--tcicepill);box-shadow:0 0 6px 2px var(--tcicesoft)}
 :root:not([data-theme="light"]) .cta{background:linear-gradient(135deg,var(--tcviolet),var(--tcice))}
 }
-:root[data-theme="dark"]{--bg:#0a0e1a;--surface:#141a30;--surface2:#1f2847;--ink:#f1f3fb;--mute:#9aa1c4;--mute2:#6f769a;--accent:#8b5cf6;--accent2:#38bdf8;--line:#262c4a;--on-accent:#ffffff;--shadow:rgba(0,0,0,.55);--tr-hart:#ea580c;--tr-hart-tint:#3a2b18;--tr-hart-wash:#241c14;--tr-hart-line:#4a3420;--tr-ok:#22c55e;--tr-miss:#ef4444;--tc1:#0a0e1a;--tc2:#141a30;--tcborder:rgba(255,255,255,.08);--tcviolet:#8b5cf6;--tcvioletsoft:rgba(139,92,246,.45);--tcice:#38bdf8;--tcicesoft:rgba(56,189,248,.35);--tcviolettint:rgba(139,92,246,.22);--tcicetint:rgba(56,189,248,.18);--tcvioletpill:#c4b5fd;--tcicepill:#7dd3fc;--int-leicht:#38bdf8;--int-mittel:#8b5cf6;--int-hart:#ea580c;--int-spitze:#ca8a04;--glass-bg:rgba(20,26,48,.52);--glass-bg-strong:rgba(20,26,48,.72);--glass-bg-soft:rgba(20,26,48,.34);--glass-border:rgba(255,255,255,.09);--glass-border-strong:rgba(255,255,255,.14);--glass-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--glass-shadow-strong:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);--glass-blur:20px;--glass-blur-strong:28px;--glass-hover:rgba(255,255,255,.06);--glass-active:rgba(255,255,255,.10);--glass-glow-v:var(--tcvioletsoft);--glass-glow-i:var(--tcicesoft);color-scheme:dark}
+:root[data-theme="dark"]{--bg:#0a0e1a;--surface:#141a30;--surface2:#1f2847;--ink:#f1f3fb;--mute:#9aa1c4;--mute2:#6f769a;--accent:#8b5cf6;--accent2:#38bdf8;--line:#262c4a;--on-accent:#ffffff;--shadow:rgba(0,0,0,.55);--tr-hart:#ea580c;--tr-hart-tint:#3a2b18;--tr-hart-wash:#241c14;--tr-hart-line:#4a3420;--tr-ok:#22c55e;--tr-miss:#ef4444;--tc1:#0a0e1a;--tc2:#141a30;--tcborder:rgba(255,255,255,.08);--tcviolet:#8b5cf6;--tcvioletsoft:rgba(139,92,246,.45);--tcice:#38bdf8;--tcicesoft:rgba(56,189,248,.35);--tcviolettint:rgba(139,92,246,.22);--tcicetint:rgba(56,189,248,.18);--tcvioletpill:#c4b5fd;--tcicepill:#7dd3fc;--int-leicht:#38bdf8;--int-mittel:#8b5cf6;--int-hart:#ea580c;--int-spitze:#ca8a04;--flame:#60a5fa;--glass-bg:rgba(20,26,48,.52);--glass-bg-strong:rgba(20,26,48,.72);--glass-bg-soft:rgba(20,26,48,.34);--glass-border:rgba(255,255,255,.09);--glass-border-strong:rgba(255,255,255,.14);--glass-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--glass-shadow-strong:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);--glass-blur:20px;--glass-blur-strong:28px;--glass-hover:rgba(255,255,255,.06);--glass-active:rgba(255,255,255,.10);--glass-glow-v:var(--tcvioletsoft);--glass-glow-i:var(--tcicesoft);color-scheme:dark}
 :root[data-theme="dark"] .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 :root[data-theme="dark"] .glow-v{display:block;position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tcvioletsoft) 0%,rgba(0,0,0,0) 70%);top:-80px;right:-60px;filter:blur(8px);pointer-events:none}
 :root[data-theme="dark"] .glow-i{display:block;position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--tcicesoft) 0%,rgba(0,0,0,0) 70%);bottom:-60px;left:-50px;filter:blur(8px);pointer-events:none}
@@ -453,6 +453,17 @@ nav{border-top-color:var(--line)}
 .sbadge{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:8px 10px 7px;border-radius:10px;border:1.3px solid var(--ink)}
 .sbadge b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:15px}
 .sbadge.locked{border-color:var(--line);color:var(--mute);opacity:.55;border-style:dashed}
+/* FLAMMEN-ABZEICHEN (16.12., Phase 2 Crew-Durchsicht): eigenes Icon statt der Glocke, die sonst
+fuer "Mitteilungen" steht - gleiche Glocke fuer zwei verschiedene Bedeutungen war der eigentliche
+Fund. Auf Nutzerwunsch blau UND durchgehend in Bewegung (eigene Gegenmeinung dazu - Farbkollision
+mit der bestehenden "Leicht"-Cyan-Farbe, dekorative Dauerschleife gegen Punkt 5/8 der
+Produktgrundsaetze - wurde gehoert, Nutzer blieb beim Wunsch, also so umgesetzt: bewusst ein
+anderes Blau als --int-leicht/--tcice, und die Animation respektiert reduzierte Bewegung wie jede
+andere Animation in der App). */
+@keyframes flameflicker{0%{transform:scaleY(1) scaleX(1) rotate(0deg);opacity:1}20%{transform:scaleY(1.05) scaleX(.97) rotate(-1deg);opacity:.96}40%{transform:scaleY(.96) scaleX(1.03) rotate(1deg);opacity:1}60%{transform:scaleY(1.03) scaleX(.98) rotate(-1.5deg);opacity:.94}80%{transform:scaleY(.98) scaleX(1.02) rotate(1deg);opacity:1}100%{transform:scaleY(1) scaleX(1) rotate(0deg);opacity:1}}
+.flameicon{color:var(--flame);transform-origin:50% 90%;animation:flameflicker 1.8s ease-in-out infinite}
+.flameicon.locked-flame{animation:none;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.flameicon{animation:none}}
 .teamgoal{margin:0 0 14px}
 .teamgoal .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
 .teamgoal .bar i{display:block;height:100%;background:var(--ink)}
@@ -4094,6 +4105,15 @@ function bellIcon(fillOp,ring,star){
  +'<circle cx="12" cy="19.4" r="1.2" fill="currentColor" fill-opacity="'+(fillOp>0?1:0)+'"/>'
  +(star?'<path d="M12 .8l.6 1.3 1.4.1-1.1.9.4 1.4-1.3-.8-1.3.8.4-1.4-1.1-.9 1.4-.1z" fill="currentColor"/>':'')
  +'</svg>'}
+// FLAMMEN-ABZEICHEN (16.12., Phase 2 Crew-Durchsicht): eigene Funktion statt bellIcon() fuer die
+// Streak-Abzeichen - selbe Glocke wie bei "Mitteilungen" war der Fund, bellIcon() selbst bleibt fuer
+// den echten Mitteilungs-Button unveraendert. Gleiche Parameter (fillOp/ring/star) wie bellIcon(),
+// damit unlockedBadges()/nextTier()/badgeChipLocked() unveraendert bleiben.
+function flameIcon(fillOp,ring,star,locked){
+ return'<svg class="'+(locked?"flameicon locked-flame":"flameicon")+'" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'+(ring?' style="filter:drop-shadow(0 0 3px var(--flame))"':'')+'>'
+ +'<path d="M12.2 2.3c1.8 2.9.4 5-1 6.8-1.5 1.9-2.7 3.5-2.7 5.6a3.9 3.9 0 0 0 7.8.4c.1-1.3-.3-2.2-.8-3.1.3 1.3 0 2.3-.6 3a1.8 1.8 0 0 1-3.2-1.1c-.1-1.6 1.3-2.7 2-4.3.8-1.8.6-4.1-1.5-7.3Z" fill="currentColor" fill-opacity="'+fillOp+'"/>'
+ +(star?'<path d="M12 .8l.6 1.3 1.4.1-1.1.9.4 1.4-1.3-.8-1.3.8.4-1.4-1.1-.9 1.4-.1z" fill="currentColor"/>':'')
+ +'</svg>'}
 function notifCount(){return liveReminders().length+MOCKNOTIFS.filter(function(x){return !s.notifRead[x.id]}).length}
 function notifBell(){var c=notifCount();
  return'<button class="notifbtn" data-a="notiftoggle" aria-label="Mitteilungen'+(c?', '+c+' neu':'')+'">'+bellIcon(c?1:0,false,false)+(c?'<span class="notifdot">'+(c>9?"9+":c)+'</span>':'')+'</button>'}
@@ -4109,8 +4129,8 @@ function notifPanel(){var rem=liveReminders();
  return h}
 var BADGEFILL={3:0,7:.3,14:.55,30:.8,60:1,100:1};
 function badgeIcon(tier,locked){
- if(locked)return bellIcon(0,false,false);
- return bellIcon(BADGEFILL[tier]||0,tier>=60,tier===100)}
+ if(locked)return flameIcon(0,false,false,true);
+ return flameIcon(BADGEFILL[tier]||0,tier>=60,tier===100)}
 function badgeChip(n){return'<span class="sbadge">'+badgeIcon(n)+'<b>'+n+'</b></span>'}
 function badgeChipLocked(n){return'<span class="sbadge locked">'+badgeIcon(n,true)+'<b>'+n+'</b></span>'}
 function daysAgo(dkey){var p=dkey.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]),now=new Date();now.setHours(0,0,0,0);
