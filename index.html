@@ -5366,10 +5366,24 @@ document.getElementById("app").addEventListener("touchend",function(){
 // nie preventDefault() - vertikales Scrollen bleibt dadurch immer vollstaendig unangetastet.
 var pgTouch=null;
 var SWIPE_EXCLUDE="#wkDayPanel,.sheet,input,select,textarea,[data-a],[data-k],nav,.fab,.kebabMenu,.cal,.ecStage,.ec3dCanvas";
+// FEHLERBEHEBUNG (16.12., per Bildschirmaufnahme bestaetigt): das Wischen zwischen Hauptseiten
+// griff bisher ueberhaupt nicht - die Seite schob sich beim Wischen zur Seite und sprang dann
+// OHNE Seitenwechsel zurueck. Ursache: Safari/iOS hat eine EIGENE, systemweite "Wischen vom
+// Bildschirmrand = im Verlauf zurueck"-Geste, die bei einem Touch nahe am linken/rechten Rand
+// Vorrang vor den eigenen touchmove/touchend-Listenern der Seite bekommt (unabhaengig von
+// touch-action). Da diese App keinen echten Browser-Verlauf zum Zurueckgehen hat, zeigte sich
+// das als genau das gemeldete Bild: Seite schiebt sich weg, dann springt sie kommentarlos zurueck
+// zur selben Seite. Fix: nur fuer einen Touch, der in diesem schmalen Rand-Streifen beginnt, wird
+// preventDefault() aufgerufen - das unterdrueckt gezielt Safaris Geste fuer genau diesen einen
+// Touch, OHNE global preventDefault() zu nutzen (das wuerde das vertikale Scrollen app-weit
+// beeintraechtigen - touchmove/touchend bleiben bewusst weiterhin passive:true).
+var EDGE_ZONE=24;
 document.getElementById("app").addEventListener("touchstart",function(e){
  if(busy||e.target.closest(SWIPE_EXCLUDE)){pgTouch=null;return}
- var t=e.touches[0];pgTouch={x:t.clientX,y:t.clientY,dx:0,lock:null}
-},{passive:true});
+ var t=e.touches[0];
+ if(e.cancelable&&(t.clientX<EDGE_ZONE||t.clientX>window.innerWidth-EDGE_ZONE))e.preventDefault();
+ pgTouch={x:t.clientX,y:t.clientY,dx:0,lock:null}
+},{passive:false});
 document.getElementById("app").addEventListener("touchmove",function(e){
  if(!pgTouch)return;
  var t=e.touches[0],dx=t.clientX-pgTouch.x,dy=t.clientY-pgTouch.y;
