@@ -4936,10 +4936,14 @@ function wkGoto(target){
  var panel=document.getElementById("wkDayPanel");
  busy=true;
  if(panel)panel.classList.add("wkOut"+dir);
+ // HAERTUNG (16.12., Nutzer-Meldung "kann nicht mehr auf Heute klicken" nach v215): busy=true
+ // sperrt den GESAMTEN Klick-Listener (siehe "if(!b||busy)return" dort) - wuerde act("wo",v)
+ // hier aus irgendeinem Grund werfen, bliebe busy fuer immer haengen und die ganze App waere
+ // bis zum naechsten Neuladen tot. try/finally stellt sicher, dass busy=false IMMER laeuft,
+ // egal was in act()/render() passiert.
  setTimeout(function(){
-  act("wo",target);
-  busy=false;
-  window.scrollTo({top:0,behavior:"auto"});
+  try{act("wo",target);window.scrollTo({top:0,behavior:"auto"})}
+  finally{busy=false}
   var np=document.getElementById("wkDayPanel");
   if(np){np.classList.add("wkIn"+dir);setTimeout(function(){np&&np.classList.remove("wkIn"+dir)},210)}
  },140)
@@ -4961,9 +4965,12 @@ function tabGoto(target){
  var panel=document.getElementById("pageMain");
  busy=true;
  if(panel)panel.classList.add("pageOut"+dir);
+ // HAERTUNG: siehe gleicher Kommentar bei wkGoto() oben - try/finally verhindert, dass busy
+ // (und damit JEDE Navigation app-weit, nicht nur das Wischen) fuer immer haengen bleibt, falls
+ // act("tab",...) aus irgendeinem Grund wirft.
  setTimeout(function(){
-  act("tab",target);
-  busy=false;
+  try{act("tab",target)}
+  finally{busy=false}
   var np=document.getElementById("pageMain");
   if(np){np.classList.add("pageIn"+dir);setTimeout(function(){np&&np.classList.remove("pageIn"+dir)},210)}
  },140)
@@ -5300,7 +5307,12 @@ document.getElementById("app").addEventListener("click",function(e){var b=e.targ
  // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Tippen auf einen Tag im Streifen geht ueber dieselbe
  // gerichtete Animation wie das Wischen (wkGoto), statt direkt act() aufzurufen.
  if(a==="wo"){wkGoto(+v);return}
- if((a==="next"||a==="back")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){busy=true;ap.classList.add("fo");setTimeout(function(){act(a,v);ap.classList.remove("fo");ap.classList.add("fi");busy=false;setTimeout(function(){ap.classList.remove("fi")},300)},180)}else act(a,v)});
+ if((a==="next"||a==="back")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){busy=true;ap.classList.add("fo");setTimeout(function(){
+  // HAERTUNG (16.12.): try/finally, gleicher Grund wie bei wkGoto()/tabGoto() - busy darf nie
+  // haengen bleiben, falls act() wirft, sonst waere danach JEDE Navigation in der ganzen App tot.
+  try{act(a,v)}finally{busy=false}
+  ap.classList.remove("fo");ap.classList.add("fi");setTimeout(function(){ap.classList.remove("fi")},300)
+ },180)}else act(a,v)});
 // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Wisch-Geste auf dem Tagespanel (.wkDayPanel, per
 // CSS touch-action:pan-y - das ueberlaesst vertikales Scrollen vollstaendig dem Browser, ohne
 // dass hier manuell preventDefault() noetig waere, und JS bekommt trotzdem jede touchmove-
