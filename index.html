@@ -4684,9 +4684,9 @@ function kalender(){
  for(var i=0;i<first;i++)h+='<div></div>';
  for(var d=1;d<=days;d++){var dt=new Date(c.y,c.m,d),dow=(dt.getDay()+6)%7,dd=weekAt(dt)[dow],ty=dayType(dd);var r=s.off[dk(dt)];if(r)ty="pause";
   var fe=s.feel[dk(dt)],evh=eventOnDay(dt),fx=!r&&hasFix(dd),cnt=(!r&&dd.ss.length>1)?dd.ss.length:0;
-  var cst=r?null:calDayStatus(dt,ty==="ruhe"),glyph=r?"P":(cst==="Erledigt"?"✓":cst==="Ausgefallen"?"✕":{hart:"H",leicht:"L",ruhe:"R"}[ty]);
+  var cst=r?null:calDayStatus(dt,ty==="ruhe"),glyph=r?"P":(cst==="Erledigt"?"✓":cst==="Ausgefallen"?"✕":{hart:"H",leicht:"L",ruhe:"R",mittel:"M",spitze:"S"}[ty]);
   h+='<button class="cd t-'+ty+(dt>td?' fut':'')+(+dt===+td?' today':'')+(c.sel===d?' sel':'')+(evh?' hasev':'')+'" data-a="cs" data-v="'+d+'" aria-label="'+d+'. '+MON[c.m]+', '+tl(ty)+(cst?', '+cst:'')+(fx?', fester Termin':'')+(cnt?', '+cnt+' Einheiten':'')+(fe!==undefined?', Gefühl '+FE[fe][1]:'')+(evh?', '+evLabel(evh.type)+(evh.type==="turnier"?' Tag '+evh.idx+' von '+evh.days:''):'')+'">'+(fx?'<b class="fx" aria-hidden="true">●</b>':'')+'<span>'+d+'</span><i>'+glyph+'</i>'+(cnt?'<b class="cnt" aria-hidden="true">'+cnt+'</b>':'')+(fe!==undefined?'<em>'+FE[fe][0]+'</em>':'')+'</button>'}
- h+='</div><div class="leg"><span>H/L/R = Hart/Leicht/Ruhe</span><span>✓ = Erledigt</span><span>✕ = Ausgefallen</span><span>P = Pause</span><span>● = Fester Termin</span><span>Zahl = mehrere Einheiten</span><span>Unterstrich = Termin</span><span>Emoji = Gefühl am Morgen</span></div>';
+ h+='</div><div class="leg"><span>H/M/L/R = Hart/Mittel/Leicht/Ruhe</span><span>S = '+esc(peak())+'</span><span>✓ = Erledigt</span><span>✕ = Ausgefallen</span><span>P = Pause</span><span>● = Fester Termin</span><span>Zahl = mehrere Einheiten</span><span>Unterstrich = Termin</span><span>Emoji = Gefühl am Morgen</span></div>';
  if(c.sel&&c.sel<=days){var sd=new Date(c.y,c.m,c.sel),sw=(sd.getDay()+6)%7,dd2=weekAt(sd)[sw];
   var so=s.off[dk(sd)],evk=dk(sd),evh2=eventOnDay(sd),isFut=sd>=todayMid(),isPast=sd<todayMid(),sdk=dk(sd);
   var cst2=so?"Pause":calDayStatus(sd,dd2.ss.length===0);
