@@ -3637,7 +3637,7 @@ function recHint(){var d=new Date();d.setHours(0,0,0,0);var y=new Date(d);y.setD
  if(s.off[dk(y)]&&!s.off[dk(d)])return'<div class="warn">Erster Tag nach der Pause: locker anfangen. Hat die Pause länger gedauert, lass es ärztlich abklären.</div>';return""}
 function pauseUI(r){var tk=dk(new Date());return'<div class="det" style="margin:12px 0"><b>Pause heute</b><p class="small" style="margin:6px 0 8px">Dein Streak läuft weiter.</p><button class="link" data-a="offx" data-v="'+tk+'">Doch trainiert</button></div>'}
 function offUI(){
- var h='<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:0 0 12px" data-a="off">Ich konnte nicht trainieren</button>';
+ var h='<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:0 0 12px" data-a="off">Mehrere Tage als Pause eintragen</button>';
  if(!s.offO)return h;
  return h+'<div class="det" style="margin:0 0 12px"><b>Welche Tage?</b><div class="chips" style="margin:8px 0">'+DAYS.map(function(n,i){var dt=wdate(s.wv,i);return'<button data-a="offd" data-v="'+i+'" aria-pressed="'+(s.offD.indexOf(i)>-1)+'">'+n.slice(0,2)+' '+p2(dt.getDate())+'.</button>'}).join("")+'</div><p class="small">Es wird nur gespeichert, dass du pausiert hast. Dein Streak läuft weiter.</p><button class="cta" data-a="offok"'+(s.offD.length?'':' disabled')+'>Eintragen</button></div>'}
 function todayIdx(){return(new Date().getDay()+6)%7}
