@@ -4608,7 +4608,7 @@ function woche(){
  // Termin-Punkt und Erledigungsstatus zwei klar unterscheidbare Bedeutungen behalten.
  h+='<div class="wkStrip">'+W.map(function(d,i){var dt=wdate(s.wv,i),t=TW[i],key=hasKey(d),fix=hasFix(d);
   var stL=dayStatusLbl(dt,t==="ruhe",t==="pause"),stC=stL==="Erledigt"?"done":stL==="Begonnen"?"teil":stL==="Ausgefallen"?"miss":"";
-  return'<button class="wkDay '+t+(i===s.wopen?' sel':'')+'" data-a="wo" data-v="'+i+'" aria-pressed="'+(i===s.wopen)+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key?', '+peak():'')+(fix?', fester Termin':'')+(stL?', '+stL:'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+(stC?'<span class="wkDayStat '+stC+'" aria-hidden="true">'+(stC==="done"?"✓":stC==="teil"?"◐":"–")+'</span>':'')+'</button>'}).join("")+'</div>';
+  return'<button class="wkDay '+t+(i===s.wopen?' sel':'')+'" data-a="wo" data-v="'+i+'" aria-pressed="'+(i===s.wopen)+'" aria-label="'+DAYS[i]+' '+p2(dt.getDate())+'., '+tl(t)+(key&&t!=="spitze"?', '+peak():'')+(fix?', fester Termin':'')+(stL?', '+stL:'')+'"><span class="wkDayName">'+DAYS[i].slice(0,2)+'</span><span class="wkDayNum">'+p2(dt.getDate())+'</span>'+((key||fix)?'<span class="wkDayDot" aria-hidden="true">●</span>':'')+(stC?'<span class="wkDayStat '+stC+'" aria-hidden="true">'+(stC==="done"?"✓":stC==="teil"?"◐":"–")+'</span>':'')+'</button>'}).join("")+'</div>';
  var wls=weekLoadStats(TW,s.wv);
  // Wochenplan-Redesign Schritt A: "Mittel" nur zeigen, wenn es diese Woche tatsaechlich
  // vorkommt (keine "0 mittel"-Zeile fuer alle, die die Stufe nie nutzen) - intensiv/leicht/Ruhe
