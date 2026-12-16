@@ -684,6 +684,13 @@ var FU={"Cool-down":["Cool-down, 8 Min. dehnen","Nach hartem Training fährt loc
 
 "Spaziergang":["Spaziergang, 15 Min.","Lockere Bewegung hält den Kreislauf in Gang, ohne zu belasten."]};
 var TYPES=["leicht","hart","ruhe"];
+// 16.12. ergaenzt (Fund beim Wiederaufbau der Regressionssuite): TYPES ist bewusst nur die engere
+// Liste fuer den manuellen Tagestyp-Umschalter (Zeile ~4514/4551, drei Buttons fuer den Nutzer).
+// initTypes() (ueber dayType()) kann s.type/s.type2 aber automatisch auch auf "spitze" (Wettkampf-/
+// Schluesseleinheit) oder "mittel" setzen - beides legitime, vom Nutzer nicht direkt waehlbare
+// Werte. Fuer die Lade-Normalisierung (unten) braucht es deshalb die VOLLE Wertemenge, sonst wird
+// ein legitimer spitze/mittel-Tag bei jedem Neuladen faelschlich auf "leicht" zurueckgesetzt.
+var ALLE_TAGESTYPEN=["leicht","mittel","hart","spitze","ruhe"];
 var WHY={
 hart:["Harter Tag: Nach der Einheit zählen Cool-down und Schlaf. Besser wirst du in der Erholung, nicht im Training.","Prinzip der Superkompensation, z. B. Issurin 2010 (Periodisierung)"],
 spitze:["{P} ist die höchste Belastung. Schlaf zählt heute mehr, der morgige Tag wird eher locker.","Schlafverlängerung und Leistung, z. B. Mah et al. 2011"],
@@ -715,8 +722,8 @@ function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch
  // kam, ist nicht abschliessend geklärt - diese Normalisierung repariert den gespeicherten
  // Zustand beim naechsten Laden unabhaengig von der genauen Ursache, UND WHY-Zugriffe haben
  // zusaetzlich einen Fallback bekommen (siehe einheitBlock()/heute()/QL()).
- if(TYPES.indexOf(s.type)<0)s.type="leicht";
- if(TYPES.indexOf(s.type2)<0)s.type2="leicht";
+ if(ALLE_TAGESTYPEN.indexOf(s.type)<0)s.type="leicht";
+ if(ALLE_TAGESTYPEN.indexOf(s.type2)<0)s.type2="leicht";
  s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(s.wkSearch===undefined)s.wkSearch="";if(!s.wkGroupClosed)s.wkGroupClosed={};if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
  // Trainingsplan-Zuweisungssystem (Schritt B): offene Auswahl-/Busy-/Fehlerzustaende sind rein
  // transient und werden wie die anderen Modal-/Busy-Flags oben bei jedem Laden zurueckgesetzt;
