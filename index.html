@@ -4391,7 +4391,21 @@ function render(){
  if(s.onboard)document.documentElement.setAttribute("data-theme","dark");else if(s.theme==="light")document.documentElement.setAttribute("data-theme","light");else if(s.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
  if(s.printView){document.getElementById("app").innerHTML=printView();save();return}
  if(!s.onboard&&s.week&&s.week.length){snapshotToday();var curStreak=calcStreak();if(curStreak>(s.bestStreak||0))s.bestStreak=curStreak}
- var h=s.onboard?onboard():(s.tab==="heute"?heute():s.tab==="woche"?woche():s.tab==="plaene"?plaene():s.tab==="wettkampf"?wettkampf():s.tab==="log"?logTab():s.tab==="kalender"?kalender():s.tab==="crew"?crew():widget());
+ // DIAGNOSE-ABSICHERUNG (16.12., v216): Nutzer-Meldung "sehe die Heute-Seite auf dem Handy
+ // nicht, auf dem MacBook klappt's" - unterschiedliche Geraete haben unterschiedlichen
+ // localStorage-Zustand, daher der Verdacht: heute() (oder eine andere Tab-Funktion) wirft bei
+ // einer bestimmten, nur auf dem Handy vorhandenen Datenkonstellation eine Ausnahme. Vorher wuerde
+ // ein solcher Fehler HIER lautlos die komplette render()-Funktion abbrechen, BEVOR
+ // #app.innerHTML je gesetzt wird - die alte Seite bliebe stehen, ohne jeden Hinweis, exakt das
+ // gemeldete Bild "es passiert einfach nichts". Jetzt: Fehler wird sichtbar (Text + Button "Seite
+ // neu versuchen"), nav/Einstellungen/Chat bleiben weiterhin erreichbar, damit man nicht komplett
+ // feststeckt. Rein diagnostisch/defensiv - aendert am normalen (fehlerfreien) Verhalten nichts.
+ var h;
+ try{
+  h=s.onboard?onboard():(s.tab==="heute"?heute():s.tab==="woche"?woche():s.tab==="plaene"?plaene():s.tab==="wettkampf"?wettkampf():s.tab==="log"?logTab():s.tab==="kalender"?kalender():s.tab==="crew"?crew():widget());
+ }catch(__renderErr){
+  h='<h2>Diese Seite lässt sich gerade nicht anzeigen</h2><div class="det"><b>Technischer Fehler:</b><p class="small" style="word-break:break-word">'+esc(String(__renderErr&&__renderErr.message||__renderErr))+'</p><p class="small" style="word-break:break-word">'+esc(String(__renderErr&&__renderErr.stack||'').split("\n").slice(0,4).join(" / "))+'</p></div><button class="cta" data-a="tab" data-v="'+s.tab+'" style="margin-top:12px">Seite neu versuchen</button><p class="small" style="margin-top:14px">Bitte diesen Text als Screenshot schicken - damit kann der Fehler gezielt gefunden werden.</p>';
+ }
  // HAUPTNAVIGATION: HORIZONTALE WISCH-GESTE (Auftrag "Navigation und Seitenwechsel optimieren",
  // Punkt 1) - #pageMain umschliesst NUR den eigentlichen Seiteninhalt (Kopf-Icons + Tab-Inhalt),
  // nicht nav/Einstellungen/Chat/Benachrichtigungen/Morgen-Check-in/Toast. Die sind bewusst
