@@ -216,6 +216,22 @@ nav{border-top-color:var(--line)}
 #wkDayPanel.wkInNext{animation:wkInNext .19s cubic-bezier(.2,.8,.3,1) both}
 #wkDayPanel.wkInPrev{animation:wkInPrev .19s cubic-bezier(.2,.8,.3,1) both}
 @media(prefers-reduced-motion:reduce){#wkDayPanel{transition:none}#wkDayPanel.wkInNext,#wkDayPanel.wkInPrev{animation:none}}
+/* HAUPTNAVIGATION: HORIZONTALE WISCH-GESTE ZWISCHEN DEN HAUPTSEITEN (Auftrag "Navigation und
+   Seitenwechsel optimieren", Punkt 1) - exakt dieselbe, bereits bewaehrte Zwei-Phasen-Technik wie
+   oben bei #wkDayPanel/wkGoto() (gleiche Timings/Kurven fuer ein einheitliches Gefuehl), nur auf
+   #pageMain (neuer, reiner Wrapper um den aktuellen Seiteninhalt in render(), siehe dort) statt
+   #wkDayPanel angewandt. touch-action:pan-y stellt sicher, dass vertikales Scrollen dem Browser
+   ueberlassen bleibt (Auftrag Punkt 1: "Ein vertikaler Scrollvorgang darf niemals versehentlich
+   einen Seitenwechsel ausloesen") - verschachtelte Elemente mit eigenem touch-action (z.B.
+   #wkDayPanel selbst, .ecStage/.ec3dCanvas) behalten ihre eigene, spezifischere Geste unveraendert. */
+#pageMain{touch-action:pan-y;transition:transform .14s cubic-bezier(.3,.7,.4,1),opacity .14s ease}
+#pageMain.pageOutNext{transform:translateX(-18%);opacity:0}
+#pageMain.pageOutPrev{transform:translateX(18%);opacity:0}
+@keyframes pageInNext{from{transform:translateX(18%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes pageInPrev{from{transform:translateX(-18%);opacity:0}to{transform:translateX(0);opacity:1}}
+#pageMain.pageInNext{animation:pageInNext .19s cubic-bezier(.2,.8,.3,1) both}
+#pageMain.pageInPrev{animation:pageInPrev .19s cubic-bezier(.2,.8,.3,1) both}
+@media(prefers-reduced-motion:reduce){#pageMain{transition:none}#pageMain.pageInNext,#pageMain.pageInPrev{animation:none}}
 /* Der ausgewaehlte Tag im Streifen hebt sich jetzt mit einem kurzen, weichen Uebergang hervor
    statt abrupt umzuspringen - laeuft synchron zum Panel-Wechsel (Auftrag Punkt 4). */
 .wkDay{transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
@@ -562,7 +578,18 @@ nav{border-top-color:var(--line)}
 .ecWrap.ecfull .ecCore{animation:ecflash 1.1s ease-out}
 @media(prefers-reduced-motion:reduce){.ecWrap.ecfull .ecCore{animation:none!important}}
 .ecWrap.ec3d-active .ecStage{visibility:hidden}
-.ec3dCanvas{position:fixed;touch-action:none;cursor:grab;z-index:8}
+/* FEHLERBEHEBUNG "HEUTE-ICON FUNKTIONIERT NICHT" (Auftrag "Navigation und Seitenwechsel
+   optimieren", Punkt 2): Ursache war hier, nicht in der Navigation selbst. Die 3D-Kugel-Leinwand
+   ist position:fixed (fuer die "Portal"-Technik, siehe EC3D.frame() im Skript) und lag mit
+   z-index:8 UEBER der unteren Navigation (z-index:5) - dazu ganz bewusst ohne pointer-events:none,
+   weil sie per Pointerdown/-move/-up drehbar sein soll. Jede geometrische Ueberschneidung (z.B.
+   durch die auf iPhones beim Scrollen dynamisch schrumpfende/wachsende Safari-Werkzeugleiste, die
+   die sichtbare Viewport-Hoehe kurzzeitig gegenueber dem Layout-Viewport verschiebt) liess die
+   Leinwand dann Taps abfangen, die eigentlich dem Heute-Icon direkt darunter galten - "teilweise
+   passiert nichts" genau wie gemeldet. Jetzt unter die Navigation gelegt (z-index:4): die Kugel
+   bleibt in ihrem eigenen Bereich weiterhin per Drag drehbar, aber echte Bedienelemente wie die
+   Navigation gewinnen bei jeder Ueberschneidung zuverlaessig. */
+.ec3dCanvas{position:fixed;touch-action:none;cursor:grab;z-index:4}
 .ec3dCanvas:active{cursor:grabbing}
 /* GLASSMORPHISM-FALLBACK (Auftrag Punkt 10): Geraete/Browser ohne backdrop-filter-Unterstuetzung
    (z.B. aeltere Android-WebViews) bekommen statt der durchscheinenden Glas-Flaeche eine normale,
@@ -4365,7 +4392,15 @@ function render(){
  if(s.printView){document.getElementById("app").innerHTML=printView();save();return}
  if(!s.onboard&&s.week&&s.week.length){snapshotToday();var curStreak=calcStreak();if(curStreak>(s.bestStreak||0))s.bestStreak=curStreak}
  var h=s.onboard?onboard():(s.tab==="heute"?heute():s.tab==="woche"?woche():s.tab==="plaene"?plaene():s.tab==="wettkampf"?wettkampf():s.tab==="log"?logTab():s.tab==="kalender"?kalender():s.tab==="crew"?crew():widget());
- if(!s.onboard)h=notifBell()+profileBtn()+h;
+ // HAUPTNAVIGATION: HORIZONTALE WISCH-GESTE (Auftrag "Navigation und Seitenwechsel optimieren",
+ // Punkt 1) - #pageMain umschliesst NUR den eigentlichen Seiteninhalt (Kopf-Icons + Tab-Inhalt),
+ // nicht nav/Einstellungen/Chat/Benachrichtigungen/Morgen-Check-in/Toast. Die sind bewusst
+ // AUSSERHALB geblieben: alle diese Overlays sind position:fixed, was innerhalb eines Elements mit
+ // aktivem CSS-transform (genau das macht die Wisch-Animation kurzzeitig) nicht mehr relativ zum
+ // Bildschirm, sondern relativ zu #pageMain verankern wuerde - das wuerde sie waehrend der
+ // Animation sichtbar verschieben/zerbrechen. Siehe tabGoto()/#pageMain-CSS fuer die Animation
+ // selbst (spiegelt exakt wkGoto()/#wkDayPanel, keine zweite Technik).
+ if(!s.onboard)h='<div id="pageMain">'+notifBell()+profileBtn()+h+'</div>';
  if(!s.onboard)h+='<nav><div>'+[["heute","Heute",HEUTEICON],["woche","Woche",WOCHEICON],["plaene","Pläne",PLAENEICON],["wettkampf","Wettkampf",WETTKAMPFICON],["log",logLabel(),LOGICON],["kalender","Kalender",KALENDERICON],["crew","Crew",CREWICON]].map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(s.tab===t[0]?' aria-current="page"':'')+(t[2]?' aria-label="'+t[1]+'"':'')+'>'+(t[2]||t[1])+'</button>'}).join("")+'</div></nav>';
  if(!s.onboard){if(s.setO)h+=settings();h+='<button class="fab" data-a="chatopen" aria-label="Frag Atlas">'+compassGlyph()+'</button>';if(s.chatOpen)h+=chat();if(s.notifOpen)h+=notifPanel();if(s.mstep===1||morningDue()||s.mforce)h+=morning()}
  if(s.toast)h+='<div class="toast" role="status">'+s.toast+'</div>';
@@ -4909,6 +4944,30 @@ function wkGoto(target){
   if(np){np.classList.add("wkIn"+dir);setTimeout(function(){np&&np.classList.remove("wkIn"+dir)},210)}
  },140)
 }
+// HAUPTNAVIGATION: HORIZONTALE WISCH-GESTE ZWISCHEN DEN HAUPTSEITEN (Auftrag "Navigation und
+// Seitenwechsel optimieren", Punkt 1) - TABS bewusst eine eigene, kurze Konstante (nicht aus dem
+// nav-Markup in render() herausgezogen): das bestehende nav-Array dort bleibt unveraendert/
+// risikofrei, TABS hier dient nur der Nachbar-Berechnung beim Wischen. Reihenfolge entspricht
+// exakt der bestehenden Navigationsreihenfolge (Auftrag: "Reihenfolge muss exakt erhalten
+// bleiben"). tabGoto() spiegelt wkGoto() oben 1:1 (gleiche Zwei-Phasen-Technik, gleiche Timings),
+// nur auf #pageMain und TABS statt #wkDayPanel und Wochentage bezogen - kein zweites System.
+var TABS=["heute","woche","plaene","wettkampf","log","kalender","crew"];
+function tabGoto(target){
+ var i=TABS.indexOf(s.tab),ti=TABS.indexOf(target);
+ if(ti<0||ti===i||busy)return;
+ var dir=ti>i?"Next":"Prev";
+ var reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced){act("tab",target);return}
+ var panel=document.getElementById("pageMain");
+ busy=true;
+ if(panel)panel.classList.add("pageOut"+dir);
+ setTimeout(function(){
+  act("tab",target);
+  busy=false;
+  var np=document.getElementById("pageMain");
+  if(np){np.classList.add("pageIn"+dir);setTimeout(function(){np&&np.classList.remove("pageIn"+dir)},210)}
+ },140)
+}
 function act(a,v){
  if(a==="chip"){var st=STEPS[s.step];if(st.multi){var i=s[st.k].indexOf(v);if(i>-1){s[st.k].splice(i,1);if(st.k==="sports2")s.plans2=s.plans2.filter(function(x){return x.sport!==v})}else{s[st.k].push(v);if(st.k==="focus"&&s[st.k].length>2)s[st.k].shift()}}else{s[st.k]=v;if(st.k==="group"){s.sport="";s.goal="";s.focus=[]}if(st.k==="sport"){s.goal="";s.focus=[];s.sports2=s.sports2.filter(function(x){return x!==v});s.plans2=s.plans2.filter(function(x){return x.sport!==v})}}}
  if(a==="next"){var curK=STEPS[s.step].k;
@@ -4926,6 +4985,15 @@ function act(a,v){
   else{s.step--;if(STEPS[s.step].k==="sport"&&GS().length===1)s.step--}
  }else if(s.ready)s.onboard=false}
  if(a==="tab"){s.tab=v;s.crewView=null;
+  // FEHLERBEHEBUNG "WETTKAMPF-LOG FEHLERHAFT POSITIONIERT" (Auftrag "Navigation und
+  // Seitenwechsel optimieren", Punkt 3): render() ersetzt zwar #app.innerHTML komplett, aber die
+  // Fenster-Scrollposition selbst blieb bislang unangetastet - beim Wechsel von einer weit
+  // gescrollten Seite auf eine andere (z.B. Kalender -> Wettkampf-Log) stand die neue Seite dann
+  // mitten im (fuer sie meist viel kuerzeren) Inhalt statt am Anfang, exakt das gemeldete
+  // "springt"/"verschoben"-Bild - betraf alle Hauptseiten, nicht nur das Log, war dort nur am
+  // deutlichsten sichtbar. Gilt bewusst bei JEDEM Tab-Wechsel, auch beim erneuten Tippen auf das
+  // bereits aktive Icon (Auftrag Punkt 2: "sinnvolle Reaktion", hier Ruecksetzen auf den Anfang).
+  window.scrollTo(0,0);
   if(v==="crew"&&DEVICE_ID)refreshCrewData(true);
   // Trainingsplan-Zuweisungssystem (Schritt B): auch beim Oeffnen der Bibliothek selbst einmal
   // abrufen, sonst wuerden zugewiesene Plaene erst sichtbar, nachdem man zusaetzlich den
@@ -5257,6 +5325,35 @@ document.getElementById("app").addEventListener("touchend",function(){
  if(!wkTouch||wkTouch.lock!=="h"){wkTouch=null;return}
  var dx=wkTouch.dx;wkTouch=null;
  if(Math.abs(dx)>44)wkGoto(s.wopen+(dx<0?1:-1))
+},{passive:true});
+// HAUPTNAVIGATION: HORIZONTALE WISCH-GESTE ZWISCHEN DEN HAUPTSEITEN (Auftrag "Navigation und
+// Seitenwechsel optimieren", Punkt 1) - gleiche Achsen-Erkennung wie beim Wochenplan oben
+// (10px-Ausschlag entscheidet h/v, 44px loest aus), hier auf die ganze Seite statt nur das
+// Tagespanel angewandt. SWIPE_EXCLUDE verhindert genau die im Auftrag genannten Faelle (Punkt 1,
+// "Ausserdem duerfen Swipe-Gesten nicht ausgeloest werden, wenn der Nutzer gerade..."):
+// #wkDayPanel (behaelt seine eigene, speziellere Tageswechsel-Geste unveraendert - sonst wuerden
+// sich beide Gesten auf der Wochenplan-Seite gegenseitig blockieren), .sheet (Chat/Einstellungen/
+// Morgen-Check-in), jedes Formularfeld (input/select/textarea), jeder Button/jede interaktive
+// Komponente (alle nutzen app-weit data-a bzw. data-k), die Navigation und der Frag-Atlas-Button
+// selbst, das Kebab-Menue, der Kalender (.cal) und die 3D-Kugel (.ecStage/.ec3dCanvas - behaelt
+// ihre eigene Dreh-Geste per Pointer Events, siehe EC weiter unten). passive:true ueberall, also
+// nie preventDefault() - vertikales Scrollen bleibt dadurch immer vollstaendig unangetastet.
+var pgTouch=null;
+var SWIPE_EXCLUDE="#wkDayPanel,.sheet,input,select,textarea,[data-a],[data-k],nav,.fab,.kebabMenu,.cal,.ecStage,.ec3dCanvas";
+document.getElementById("app").addEventListener("touchstart",function(e){
+ if(busy||e.target.closest(SWIPE_EXCLUDE)){pgTouch=null;return}
+ var t=e.touches[0];pgTouch={x:t.clientX,y:t.clientY,dx:0,lock:null}
+},{passive:true});
+document.getElementById("app").addEventListener("touchmove",function(e){
+ if(!pgTouch)return;
+ var t=e.touches[0],dx=t.clientX-pgTouch.x,dy=t.clientY-pgTouch.y;
+ if(pgTouch.lock===null&&(Math.abs(dx)>10||Math.abs(dy)>10))pgTouch.lock=Math.abs(dx)>Math.abs(dy)*1.3?"h":"v";
+ if(pgTouch.lock==="h")pgTouch.dx=dx;else if(pgTouch.lock==="v")pgTouch=null
+},{passive:true});
+document.getElementById("app").addEventListener("touchend",function(){
+ if(!pgTouch||pgTouch.lock!=="h"){pgTouch=null;return}
+ var dx=pgTouch.dx;pgTouch=null;
+ if(Math.abs(dx)>44){var i=TABS.indexOf(s.tab);tabGoto(TABS[i+(dx<0?1:-1)])}
 },{passive:true});
 document.getElementById("app").addEventListener("input",function(e){var k=e.target.dataset.k;if(!k)return;
  if(k.indexOf("sess:")===0){var p=k.slice(5).split(","),pdt=pdk(p[0]),dd=weekAt(pdt)[(pdt.getDay()+6)%7],x=dd.ss[+p[1]];x[p[2]]=e.target.value;save();return}
