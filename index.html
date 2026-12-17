@@ -356,31 +356,47 @@ nav{border-top-color:var(--line)}
 @media (prefers-reduced-motion:reduce){.obSlide.obInR,.obSlide.obInL{animation:none}}
 .welcome{min-height:70vh;min-height:70dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;position:relative;z-index:1}
 .welcome h1{font-size:56px;line-height:1}.welcome p{margin:0;font-size:19px;max-width:320px}.welcome .mute{font-size:15px}
-/* Sternenhimmel/Polarstern (Auftragspunkt 1): vorher ein auf ~340px Hoehe begrenzter Kasten
-   OBERHALB des Begruessungstexts (dadurch "endete" der Himmel sichtbar ueber dem Polarstern,
-   zusaetzlich hat die Status-/Safe-Area-Abdeckung aus body::before (siehe dort) eine zweite,
-   flache Kante direkt am oberen Bildschirmrand erzeugt). Jetzt eine fixierte, echte Vollbild-
-   Ebene (position:fixed;inset:0) HINTER dem eigentlichen Inhalt (z-index 0 vs. .obSlide/.welcome
-   z-index 1) - der Himmel deckt damit nahtlos den gesamten Bildschirm ab, inklusive des oberen
-   Safe-Area-Streifens, waehrend .obFoot/.back/die Ueberschrift ihre eigenen, korrekten
-   Safe-Area-Abstaende unveraendert behalten (die liegen nur im normalen Inhaltsfluss, nicht im
-   Hintergrund). skyField() wird dafuer jetzt NICHT mehr innerhalb von .welcome gerendert,
-   sondern als Geschwister-Element direkt in onboard() vor #obSlide eingefuegt (siehe dort) -
-   nur noch auf Begruessungs-/Abschluss-Seite ueberhaupt vorhanden, auf den Frageseiten nicht
-   (die aendern sich laut Auftrag nicht). */
+/* Sternenhimmel (Auftragspunkt 1, Hintergrund-Ebene): vorher ein auf ~340px Hoehe begrenzter
+   Kasten OBERHALB des Begruessungstexts (dadurch "endete" der Himmel sichtbar ueber dem
+   Polarstern, zusaetzlich hat die Status-/Safe-Area-Abdeckung aus body::before (siehe dort) eine
+   zweite, flache Kante direkt am oberen Bildschirmrand erzeugt). Jetzt eine fixierte, echte
+   Vollbild-Ebene (position:fixed;inset:0) HINTER dem eigentlichen Inhalt (z-index 0 vs.
+   .obSlide/.welcome z-index 1) - der Himmel deckt damit nahtlos den gesamten Bildschirm ab,
+   inklusive des oberen Safe-Area-Streifens, waehrend .obFoot/.back/die Ueberschrift ihre eigenen,
+   korrekten Safe-Area-Abstaende unveraendert behalten (die liegen nur im normalen Inhaltsfluss,
+   nicht im Hintergrund). Enthaelt seit der KORREKTUR (17.12., siehe starGlyph()) NUR noch die
+   dekorativen Hintergrundsterne/Sternschnuppen, NICHT mehr den Polarstern selbst.
+   skyField() wird dafuer jetzt NICHT mehr innerhalb von .welcome gerendert, sondern als
+   Geschwister-Element direkt in onboard() vor #obSlide eingefuegt (siehe dort) - nur noch auf
+   Begruessungs-/Abschluss-Seite ueberhaupt vorhanden, auf den Frageseiten nicht (die aendern sich
+   laut Auftrag nicht). */
 .skywrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;color:var(--ink);z-index:0;pointer-events:none}
 .skysvg{width:100%;height:100%;display:block}
-.skywrap .glow-core{animation:starFlicker1 6.4s ease-in-out infinite}
-.skywrap .glow-inner{animation:starFlicker2 7.1s ease-in-out infinite;animation-delay:.6s}
+.skywrap .dust{animation:starTwinkle 2.6s ease-in-out infinite}
+/* KORREKTUR (17.12., Nutzer meldete: Polarstern nur zu ca. 3/4 sichtbar, am oberen Rand
+   abgeschnitten): der Polarstern (Halo/Strahlen/Kern/Konstellation, siehe starGlyph()) ist jetzt
+   KEIN Teil des Vollbild-Sternenhimmels mehr, sondern ein ganz normales Element innerhalb des
+   bereits bestehenden, vertikal zentrierten .welcome-Flex-Blocks (erstes Kind, vor der
+   Ueberschrift) - dadurch bewegt er sich auf JEDER Bildschirmhoehe automatisch zusammen mit
+   Ueberschrift/Text/Button (keine feste Pixelposition, kein als-Hintergrund-skalierter Stern mehr,
+   der unabhaengig von der tatsaechlichen Bildschirmhoehe an einer festen Stelle "klebt" und
+   dadurch auf kurzen Bildschirmen in den Text hineinragen oder auf kompakten/breiten Bildschirmen
+   oben abgeschnitten werden kann - beides wurde beim Testen in genau dieser Form beobachtet und
+   ist mit diesem Ansatz strukturell ausgeschlossen). min(60vw,230px) haelt die Grafik auf sehr
+   breiten Bildschirmen (Tablet-Breite) angemessen klein, auf schmalen Handys nimmt sie
+   proportional zur Breite ab - eigene viewBox+"meet" (siehe starGlyph()) sorgt dafuer, dass dabei
+   nie etwas abgeschnitten wird, gleich wie das Seitenverhaeltnis des Bildschirms aussieht. */
+.starGlyph{width:min(60vw,230px);height:auto;display:block;color:var(--ink);overflow:visible}
+.starGlyph .glow-core{animation:starFlicker1 6.4s ease-in-out infinite}
+.starGlyph .glow-inner{animation:starFlicker2 7.1s ease-in-out infinite;animation-delay:.6s}
 /* Punkt 2 "violett-blauer Glow": aeusserer Ring (vorher currentColor/weiss) auf einen dezenten
    Blauton (--accent2) umgefaerbt, mittlerer Ring (vorher --accent2/Cyan) auf Violett (--accent)
    umgefaerbt - Kern (Pfad+innerer Halo) bleibt bewusst weiss (currentColor) fuer den "dezenten
    weissen Lichtkern". Ergebnis: weisser Kern -> violetter Ring -> blauer Aussensaum, ohne ein
    einziges neues SVG-Element - reine Farbaenderung an bestehenden, bereits getesteten Ebenen. */
-.skywrap .glow-outer{color:var(--accent2);animation:starFlicker3 8.3s ease-in-out infinite;animation-delay:1.1s}
-.skywrap .glow-accent{color:var(--accent);animation:starAccent 9.5s ease-in-out infinite;animation-delay:2s}
-.skywrap .rays{color:var(--ink);opacity:.5}
-.skywrap .dust{animation:starTwinkle 2.6s ease-in-out infinite}
+.starGlyph .glow-outer{color:var(--accent2);animation:starFlicker3 8.3s ease-in-out infinite;animation-delay:1.1s}
+.starGlyph .glow-accent{color:var(--accent);animation:starAccent 9.5s ease-in-out infinite;animation-delay:2s}
+.starGlyph .rays{color:var(--ink);opacity:.5}
 @keyframes starFlicker1{0%,100%{opacity:.6;filter:drop-shadow(0 0 1px currentColor)}18%{opacity:.76;filter:drop-shadow(0 0 4px currentColor)}34%{opacity:.68;filter:drop-shadow(0 0 2.5px currentColor)}50%{opacity:.98;filter:drop-shadow(0 0 8px currentColor)}66%{opacity:.7;filter:drop-shadow(0 0 3px currentColor)}84%{opacity:.82;filter:drop-shadow(0 0 5px currentColor)}}
 @keyframes starFlicker2{0%,100%{opacity:.58;filter:drop-shadow(0 0 1px currentColor)}22%{opacity:.8;filter:drop-shadow(0 0 5px currentColor)}40%{opacity:.64;filter:drop-shadow(0 0 2px currentColor)}58%{opacity:.9;filter:drop-shadow(0 0 6.5px currentColor)}78%{opacity:.66;filter:drop-shadow(0 0 2.5px currentColor)}}
 @keyframes starFlicker3{0%,100%{opacity:.38}30%{opacity:.56}50%{opacity:.46}72%{opacity:.64}}
@@ -393,7 +409,7 @@ nav{border-top-color:var(--line)}
 @keyframes shoot1{0%,0.4%{opacity:0;offset-distance:0%}1%{opacity:.75}3%{opacity:0;offset-distance:100%}100%{opacity:0;offset-distance:100%}}
 @keyframes shoot2{0%,4.4%{opacity:0;offset-distance:0%}5%{opacity:.75}7%{opacity:0;offset-distance:100%}100%{opacity:0;offset-distance:100%}}
 @keyframes shoot3{0%,49.4%{opacity:0;offset-distance:0%}50%{opacity:.75}52%{opacity:0;offset-distance:100%}100%{opacity:0;offset-distance:100%}}
-@media (prefers-reduced-motion:reduce){.skywrap .glow-core,.skywrap .glow-inner,.skywrap .glow-outer,.skywrap .glow-accent,.skywrap .dust{animation:none;filter:none}.skywrap .glow-core,.skywrap .glow-inner,.skywrap .glow-outer{opacity:.75}.skywrap .glow-accent{opacity:0}.shoot{display:none}}
+@media (prefers-reduced-motion:reduce){.starGlyph .glow-core,.starGlyph .glow-inner,.starGlyph .glow-outer,.starGlyph .glow-accent,.skywrap .dust{animation:none;filter:none}.starGlyph .glow-core,.starGlyph .glow-inner,.starGlyph .glow-outer{opacity:.75}.starGlyph .glow-accent{opacity:0}.shoot{display:none}}
 .staric{vertical-align:-2px;margin-right:4px;color:var(--ink)}
 .welcome .cta{margin-top:22px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal>*{min-width:0}.cal .wd{font-size:12px;text-align:center;color:var(--mute)}
@@ -4613,12 +4629,57 @@ function skyField(){
  '<line x1="100" y1="58" x2="122.6" y2="80.6" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
  '<line x1="100" y1="58" x2="77.4" y2="80.6" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
  '</g>';
+ // KORREKTUR (17.12., Nutzer meldete: Polarstern nur zu ca. 3/4 sichtbar, am oberen Rand
+ // abgeschnitten): urspruengliche Ursache war preserveAspectRatio="xMidYMid slice" auf dem
+ // Vollbild-Hintergrund - bei "slice"/Cover-Verhalten wird immer der groessere der beiden
+ // Skalierungsfaktoren (Breite/Hoehe) verwendet, der Rest wird abgeschnitten, bei "YMid" je zur
+ // Haelfte oben UND unten. Auf einem Bildschirm, dessen Seitenverhaeltnis deutlich breiter/kuerzer
+ // ist als die eigene viewBox (320x700, sehr hochformatig) - z.B. ein kompakteres Smartphone -,
+ // schnitt das rechnerisch einen GROSSEN Teil oben weg (bei 375x667 ca. 76 von 700 viewBox-
+ // Einheiten - der Polarstern-Kern sass nur bei y=14,5, also weit innerhalb dieser 76 Einheiten).
+ // Blosses Verankern am oberen Rand (xMidYMin) loeste das zwar fuer den Hintergrund, erzeugte aber
+ // ein NEUES Problem: der Polarstern wuerde dann auf SEHR KURZEN Bildschirmen in den vertikal
+ // zentrierten Begruessungstext hineinragen (per Emulator bei 375x667 tatsaechlich beobachtet) -
+ // weil ein als breite-skalierter Vollbild-Hintergrund positionierter Stern NICHT auf die Hoehe
+ // des Bildschirms reagiert, der Begruessungstext (vertikal zentriert in .welcome) auf einem
+ // kuerzeren Bildschirm aber hoeher sitzt. ECHTE LOESUNG: der Polarstern (Halo/Strahlen/Kern/
+ // Konstellation) ist jetzt KEIN Teil des Vollbild-Sternenhimmels mehr, sondern eine eigene,
+ // kompakte Grafik (siehe starGlyph() weiter unten), die ALS GANZ NORMALES ELEMENT innerhalb von
+ // .welcome gerendert wird (erstes Kind, vor der Ueberschrift) - dadurch ist er Teil DESSELBEN
+ // zentrierten Flex-Blocks wie Ueberschrift/Text/Button und bewegt sich auf JEDER Bildschirmhoehe
+ // automatisch MIT (keine Ueberlappung, kein Abschneiden, kein fester Pixelwert noetig). Der
+ // Vollbild-Sternenhimmel (dieses skyField()) enthaelt ab jetzt NUR noch die dekorativen
+ // Hintergrundsterne + Sternschnuppen - fuer die ist "slice" (randlose Vollbild-Abdeckung)
+ // weiterhin genau richtig, ein paar abgeschnittene Hintergrundpuenktchen am Rand fallen nicht auf.
  return'<div class="skywrap" aria-hidden="true"><svg class="skysvg" viewBox="0 0 320 700" preserveAspectRatio="xMidYMid slice">'+
+ dustSvg+
+ '</svg><i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i></div>'}
+// POLARSTERN-GRAFIK (17.12., KORREKTUR): eigenstaendige, kompakte SVG-Grafik (Halo/Strahlen/Kern/
+// Konstellation) mit einer eng um den tatsaechlichen Inhalt gelegten viewBox und
+// preserveAspectRatio="xMidYMid meet" (skaliert IMMER vollstaendig HINEIN in ihren Container,
+// schneidet nie etwas ab - im Gegensatz zu "slice" beim Vollbild-Hintergrund). Wird als normales
+// Element innerhalb von .welcome gerendert (siehe WELCOME()/obFinishScreen()), nicht mehr als
+// Teil von skyField(). Lokale Koordinaten (cx=100/cy=58 usw.) unveraendert aus der Vorversion
+// uebernommen, nur der aeussere translate/scale-Gruppen-Wrapper entfernt (hier nicht mehr noetig,
+// da die eigene viewBox direkt um diese Koordinaten gelegt ist).
+function starGlyph(){
+ var pts=[{x:36,y:172.5,r:3,hr:7,ho:.08},{x:68,y:161.5,r:2.3,hr:5.5,ho:.07},{x:94,y:168,r:2.3,hr:5.5,ho:.07},{x:100,y:130,r:3.6,hr:9,ho:.1},{x:124,y:153,r:2.3,hr:5.5,ho:.07},{x:152,y:144,r:2.3,hr:5.5,ho:.07},{x:174,y:163,r:3,hr:7,ho:.08}];
+ var poly=pts.map(function(p){return p.x+","+p.y}).join(" ");
+ var ptDots=pts.map(function(p){return'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.hr+'" fill="currentColor" opacity="'+p.ho+'"/><circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="currentColor" opacity="0.8"/>'}).join('');
+ var rays='<g class="rays">'+
+ '<line x1="100" y1="58" x2="100" y2="8" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="100" y2="108" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="150" y2="58" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="50" y2="58" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="122.6" y2="35.4" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '<line x1="100" y1="58" x2="77.4" y2="35.4" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '<line x1="100" y1="58" x2="122.6" y2="80.6" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '<line x1="100" y1="58" x2="77.4" y2="80.6" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '</g>';
+ return'<svg class="starGlyph" aria-hidden="true" viewBox="0 -42 200 230" preserveAspectRatio="xMidYMid meet">'+
  '<defs><radialGradient id="aHaloO"><stop offset="0%" stop-color="currentColor" stop-opacity="0.15"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient>'+
  '<radialGradient id="aHaloI"><stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient>'+
  '<radialGradient id="aHaloA"><stop offset="0%" stop-color="currentColor" stop-opacity="0.8"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>'+
- dustSvg+
- '<g transform="translate(85,40) scale(0.75)">'+
  '<circle class="glow-outer" cx="100" cy="58" r="92" fill="url(#aHaloO)"/>'+
  '<circle class="glow-accent" cx="100" cy="58" r="66" fill="url(#aHaloA)"/>'+
  '<circle class="glow-inner" cx="100" cy="58" r="50" fill="url(#aHaloI)"/>'+
@@ -4627,21 +4688,21 @@ function skyField(){
  '<line x1="100" y1="100" x2="100" y2="130" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.35"/>'+
  '<polyline points="'+poly+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>'+
  ptDots+
- '</g>'+
- '</svg><i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i></div>'}
+ '</svg>'}
 // ONBOARDING VISUELLE VEREDELUNG (17.12.): skyField() wird nicht mehr HIER innerhalb von
 // .welcome gerendert, sondern als fixierter Vollbild-Hintergrund direkt in onboard() VOR dem
 // eigentlichen (jetzt slide-animierten) Inhalt eingefuegt - siehe onboard() und die .skywrap-CSS.
-function WELCOME(){return(s.ready?'<button class="back" data-a="back" aria-label="Zurück">←</button>':'')+'<div class="welcome"><h1>Hallo, Champ.</h1><p>Atlas ist ab jetzt an deiner Seite. Du gibst alles, wir denken mit.</p><p class="mute">Training, Erholung und Fokus in einem Plan, für Körper und Kopf.</p><button class="cta" data-a="next">Los geht’s</button></div>'}
+function WELCOME(){return(s.ready?'<button class="back" data-a="back" aria-label="Zurück">←</button>':'')+'<div class="welcome">'+starGlyph()+'<h1>Hallo, Champ.</h1><p>Atlas ist ab jetzt an deiner Seite. Du gibst alles, wir denken mit.</p><p class="mute">Training, Erholung und Fokus in einem Plan, für Körper und Kopf.</p><button class="cta" data-a="next">Los geht’s</button></div>'}
 // ONBOARDING-ABSCHLUSS (17.12., Auftrag "Optimierung des Onboardings"): kurze, nicht interaktive
 // Uebergangsanimation statt des bisherigen sofortigen Sprungs ins Dashboard. Nutzerentscheidung:
 // leichtes CSS-Element statt echter WebGL-Sphere (startet sofort, keine Ladezeit). Wiederverwendet
-// bewusst skyField() (dieselbe Glow-/Sternbild-Grafik wie auf der Begruessungsseite) statt eine
-// neue Grafik zu bauen - bereits bestehendes, getestetes Markenelement inkl. eigener
-// reduced-motion-Behandlung (siehe .skywrap-Regeln), kein neues visuelles Risiko. Ausgeloest/
+// bewusst dieselbe Glow-/Sternbild-Grafik wie auf der Begruessungsseite (skyField() fuer den
+// Vollbild-Sternenhimmel + starGlyph() fuer den Polarstern selbst) statt eine neue Grafik zu
+// bauen - bereits bestehendes, getestetes Markenelement inkl. eigener reduced-motion-Behandlung,
+// kein neues visuelles Risiko. Ausgeloest/
 // zeitgesteuert in act() (s.obFinish), hier nur die reine Darstellung.
 function obFinishScreen(){
- return'<div class="welcome"><h1>Alles bereit'+(s.name.trim()?", "+esc(s.name.trim()):"")+'.</h1><p class="mute">Dein Plan steht - auf zu deinem Dashboard.</p></div>'}
+ return'<div class="welcome">'+starGlyph()+'<h1>Alles bereit'+(s.name.trim()?", "+esc(s.name.trim()):"")+'.</h1><p class="mute">Dein Plan steht - auf zu deinem Dashboard.</p></div>'}
 function onboard(){
  // ONBOARDING VISUELLE VEREDELUNG (17.12., Auftragspunkt 1): der Sternenhimmel/Polarstern liegt
  // als fixierter Vollbild-Hintergrund VOR (= im DOM vor, visuell dahinter, siehe z-index) dem
