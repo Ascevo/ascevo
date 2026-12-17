@@ -86,6 +86,14 @@ html,body{margin:0;background:radial-gradient(900px 600px at 85% -8%,var(--glass
 html,body,nav,.item,.inp,.cta,.det,.trHead,.heuteUnit,.badge,.dayStatus,.wkDay,.cd,.sess,.sessClosed,.box,.huBox,.loadcard,.prflag,.corner,.wkTile,.tagcard,.kebabMenu{transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+/* Auftragspunkt 1: waehrend des Onboardings soll der Sternenhimmel auch den oberen Safe-Area-
+   Streifen sichtbar abdecken - diese sonst blickdichte Statusleisten-Abdeckung (z-index 10, liegt
+   ueber ALLEM inkl. dem neuen vollflaechigen .skywrap) wird dafuer transparent geschaltet, siehe
+   body.obSky-Toggle in render(). Gilt bewusst fuer die GESAMTE Onboarding-Dauer (nicht nur
+   Begruessung/Abschluss) - sonst gaebe es beim Wechsel zu/von einer Frageseite erneut eine
+   sichtbare Kante oben, obwohl dort kein Himmel-SVG liegt (der dunkle Verlaufshintergrund von
+   html,body scheint dort stattdessen durch - nahtlos, keine eigene Farbflaeche noetig). */
+body.obSky::before{background:transparent}
 #app{max-width:480px;margin:0 auto;padding:18px 16px 150px}
 #app.obActive{padding-bottom:190px}
 h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
@@ -184,6 +192,16 @@ h2{font-size:30px;margin-bottom:4px}
 .cta{box-shadow:0 10px 26px var(--shadow)}
 .chips button{border-color:transparent;padding:18px;box-shadow:0 6px 20px var(--shadow)}
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:0 6px 20px var(--shadow);border-color:var(--ink)}
+/* Auftragspunkt 3 (nur Onboarding, ueber #app.obActive gezielt eingegrenzt - die App-weite Regel
+   darueber bleibt fuer Einstellungen/Tagestyp usw. unveraendert, sonst waere das breiter als
+   beauftragt): die helle/weisse Auswahlflaeche (Zeile darueber) passt im Onboarding (immer Dark
+   erzwungen) nicht zur dunklen Farbwelt. Ersetzt durch die bereits bestehenden "Violett-Pill"-
+   Tokens (--tcviolettint/--tcvioletpill, siehe .pill-v) - selbe Optik wie an anderer Stelle der
+   App, keine neue Farbentscheidung. padding-right auf ALLEN Chips (nicht nur der ausgewaehlten),
+   damit das Haekchen beim Umschalten keinen Textsprung verursacht. */
+#app.obActive .chips button{padding-right:40px;transition:background .2s ease,border-color .2s ease,color .2s ease}
+#app.obActive .chips button[aria-pressed="true"]{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(139,92,246,.45);box-shadow:none;font-weight:600;position:relative}
+#app.obActive .chips button[aria-pressed="true"]::after{content:"✓";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700}
 .day{border-color:transparent;box-shadow:0 1px 3px var(--shadow)}
 .badge{border-radius:20px;border-color:var(--line)}
 .phone{border-radius:32px;background:#000;border:1px solid #262626}
@@ -326,16 +344,42 @@ nav{border-top-color:var(--line)}
 .notifrow .nb{width:7px;height:7px;border-radius:50%;background:var(--ink);margin-top:6px;flex:none}
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .msg{padding:12px 14px;border-radius:14px;margin:8px 0;max-width:88%;font-size:16px}.msg.c{background:var(--surface)}.msg.u{background:var(--ink);color:var(--bg);margin-left:auto}
-#app{transition:opacity .18s ease}#app.fo{opacity:0}@keyframes fi{from{opacity:0}to{opacity:1}}#app.fi{animation:fi .28s ease both}
-@media (prefers-reduced-motion:reduce){#app,#app.fo{transition:none}#app.fi{animation:none}}
-.welcome{min-height:70vh;min-height:70dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+/* ONBOARDING VISUELLE VEREDELUNG (17.12., Auftrag "Onboarding visuelle Optimierung und
+   Polarstern"): die alte #app-weite Opazitaets-Blende (#app.fo/.fi) wich einer echten
+   gerichteten Slide-Animation (.obSlide/.obInR/.obInL, siehe weiter unten) - betraf ohnehin
+   ausschliesslich Onboarding (data-a="next"/"back" wird sonst nirgends in der App vergeben). */
+.obSlide{position:relative;z-index:1}
+.obSlide.obInR{animation:obSlideInR .26s ease both}
+.obSlide.obInL{animation:obSlideInL .26s ease both}
+@keyframes obSlideInR{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes obSlideInL{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.obSlide.obInR,.obSlide.obInL{animation:none}}
+.welcome{min-height:70vh;min-height:70dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;position:relative;z-index:1}
 .welcome h1{font-size:56px;line-height:1}.welcome p{margin:0;font-size:19px;max-width:320px}.welcome .mute{font-size:15px}
-.skywrap{width:100vw;position:relative;height:34vh;min-height:220px;max-height:340px;overflow:hidden;color:var(--ink);margin-bottom:4px}
+/* Sternenhimmel/Polarstern (Auftragspunkt 1): vorher ein auf ~340px Hoehe begrenzter Kasten
+   OBERHALB des Begruessungstexts (dadurch "endete" der Himmel sichtbar ueber dem Polarstern,
+   zusaetzlich hat die Status-/Safe-Area-Abdeckung aus body::before (siehe dort) eine zweite,
+   flache Kante direkt am oberen Bildschirmrand erzeugt). Jetzt eine fixierte, echte Vollbild-
+   Ebene (position:fixed;inset:0) HINTER dem eigentlichen Inhalt (z-index 0 vs. .obSlide/.welcome
+   z-index 1) - der Himmel deckt damit nahtlos den gesamten Bildschirm ab, inklusive des oberen
+   Safe-Area-Streifens, waehrend .obFoot/.back/die Ueberschrift ihre eigenen, korrekten
+   Safe-Area-Abstaende unveraendert behalten (die liegen nur im normalen Inhaltsfluss, nicht im
+   Hintergrund). skyField() wird dafuer jetzt NICHT mehr innerhalb von .welcome gerendert,
+   sondern als Geschwister-Element direkt in onboard() vor #obSlide eingefuegt (siehe dort) -
+   nur noch auf Begruessungs-/Abschluss-Seite ueberhaupt vorhanden, auf den Frageseiten nicht
+   (die aendern sich laut Auftrag nicht). */
+.skywrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;color:var(--ink);z-index:0;pointer-events:none}
 .skysvg{width:100%;height:100%;display:block}
 .skywrap .glow-core{animation:starFlicker1 6.4s ease-in-out infinite}
 .skywrap .glow-inner{animation:starFlicker2 7.1s ease-in-out infinite;animation-delay:.6s}
-.skywrap .glow-outer{animation:starFlicker3 8.3s ease-in-out infinite;animation-delay:1.1s}
-.skywrap .glow-accent{color:var(--accent2);animation:starAccent 9.5s ease-in-out infinite;animation-delay:2s}
+/* Punkt 2 "violett-blauer Glow": aeusserer Ring (vorher currentColor/weiss) auf einen dezenten
+   Blauton (--accent2) umgefaerbt, mittlerer Ring (vorher --accent2/Cyan) auf Violett (--accent)
+   umgefaerbt - Kern (Pfad+innerer Halo) bleibt bewusst weiss (currentColor) fuer den "dezenten
+   weissen Lichtkern". Ergebnis: weisser Kern -> violetter Ring -> blauer Aussensaum, ohne ein
+   einziges neues SVG-Element - reine Farbaenderung an bestehenden, bereits getesteten Ebenen. */
+.skywrap .glow-outer{color:var(--accent2);animation:starFlicker3 8.3s ease-in-out infinite;animation-delay:1.1s}
+.skywrap .glow-accent{color:var(--accent);animation:starAccent 9.5s ease-in-out infinite;animation-delay:2s}
+.skywrap .rays{color:var(--ink);opacity:.5}
 .skywrap .dust{animation:starTwinkle 2.6s ease-in-out infinite}
 @keyframes starFlicker1{0%,100%{opacity:.6;filter:drop-shadow(0 0 1px currentColor)}18%{opacity:.76;filter:drop-shadow(0 0 4px currentColor)}34%{opacity:.68;filter:drop-shadow(0 0 2.5px currentColor)}50%{opacity:.98;filter:drop-shadow(0 0 8px currentColor)}66%{opacity:.7;filter:drop-shadow(0 0 3px currentColor)}84%{opacity:.82;filter:drop-shadow(0 0 5px currentColor)}}
 @keyframes starFlicker2{0%,100%{opacity:.58;filter:drop-shadow(0 0 1px currentColor)}22%{opacity:.8;filter:drop-shadow(0 0 5px currentColor)}40%{opacity:.64;filter:drop-shadow(0 0 2px currentColor)}58%{opacity:.9;filter:drop-shadow(0 0 6.5px currentColor)}78%{opacity:.66;filter:drop-shadow(0 0 2.5px currentColor)}}
@@ -4493,6 +4537,27 @@ function render(){
  if(s.toast)h+='<div class="toast" role="status">'+s.toast+'</div>';
  document.getElementById("app").innerHTML=h;
  if(__fk){var __fn=document.querySelector('[data-k="'+__fk.replace(/"/g,'\\"')+'"]');if(__fn&&typeof __fn.setSelectionRange==="function"){__fn.focus();try{__fn.setSelectionRange(__fs,__fe)}catch(__e){}}}
+ // AUFTRAGSPUNKT 1 (17.12.): body.obSky schaltet die sonst blickdichte Safe-Area-Statusleisten-
+ // Abdeckung (body::before) fuer die GESAMTE Onboarding-Dauer transparent, nicht nur auf
+ // Begruessung/Abschluss - siehe Begruendung bei der CSS-Regel.
+ if(s.onboard)document.body.classList.add("obSky");else document.body.classList.remove("obSky");
+ // AUFTRAGSPUNKT 4 ("Sanfte Fortschrittsanimation"): der Balken wird bei JEDEM Schritt komplett
+ // neu ins DOM gesetzt (ganzes #app.innerHTML), eine reine CSS-width-transition haette dadurch nie
+ // eine "alte" Breite zum Uebergangen gehabt - er waere stattdessen immer sofort auf dem neuen Wert
+ // erschienen, ohne sichtbare Animation. Fix: Balken wird zunaechst auf der ZULETZT bekannten
+ // Breite (obLastPct, modulweite Variable) gerendert (siehe obFoot-Aufbau in onboard()), danach
+ // hier einen Frame spaeter auf den echten Zielwert gesetzt - jetzt erkennt der Browser eine
+ // tatsaechliche Breitenaenderung an einem bereits gemounteten Element und die bestehende
+ // .obBarFill{transition:width...}-Regel greift wie gewollt. Text (Schritt X von Y/Prozent)
+ // zeigt dabei sofort den korrekten, nicht animierten Zahlenwert - nur der Balken selbst gleitet.
+ // Ein einzelner requestAnimationFrame()-Aufruf reichte in der Praxis NICHT (per Emulator
+ // gegengeprueft: die Breite sprang trotzdem sofort auf den Zielwert, keine sichtbare Animation) -
+ // der Browser hatte die Ausgangsbreite noch nicht tatsaechlich gemalt, bevor die Aenderung kam,
+ // und hat beide Werte in denselben Layout-Durchgang gebuendelt. Doppeltes rAF (wartet auf einen
+ // abgeschlossenen Frame, bevor die eigentliche Aenderung kommt) ist das uebliche, zuverlaessige
+ // Muster dagegen - per Emulator erneut gegengeprueft: jetzt tatsaechlich eine sichtbare,
+ // ca. 350ms lange Breitenanimation.
+ if(s.onboard&&!s.obFinish){var __bf=document.querySelector(".obBarFill");if(__bf){var __tgt=obStepInfo().pct;requestAnimationFrame(function(){requestAnimationFrame(function(){__bf.style.width=__tgt+"%"})});obLastPct=__tgt}}
  save();
 }
 function starGlyph(){return'<svg class="staric" viewBox="0 0 32 32" width="14" height="14" aria-hidden="true" focusable="false"><path d="M16,3 C19,3 19,13 29,16 C19,19 19,19 16,29 C13,19 13,19 3,16 C13,13 13,13 16,3 Z" fill="currentColor"/></svg>'}
@@ -4511,28 +4576,63 @@ function compassGlyph(){
  '<circle cx="12" cy="12" r="0.9" fill="currentColor"/>'+
  '<text x="12" y="0.6" font-family="Arial, sans-serif" font-size="2.3" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="currentColor">N</text>'+
  '</svg>'}
+// ONBOARDING VISUELLE VEREDELUNG (17.12., Auftragspunkte 1+2): viewBox komplett neu auf ein
+// Hochformat (320x700, naeherungsweise Handy-Seitenverhaeltnis) umgestellt statt des alten,
+// queren 300x195 - mit "preserveAspectRatio=slice" fraass das alte, quere Seitenverhaeltnis auf
+// einem hochformatigen Bildschirm fast die gesamte Breite weg (nur ein schmaler, mittiger
+// Streifen blieb sichtbar), wodurch die meisten Staubsterne gar nicht erst zu sehen waren. Die
+// Konstellations-Lokalkoordinaten (pts) bleiben UNVERAENDERT (bereits getestete, bewaehrte
+// Proportionen) - nur die AEUSSERE Gruppen-Transformation (translate/scale) ruckt den ganzen
+// Polarstern+Konstellation als Einheit weiter nach unten/mittig, damit auch der aeussere Glow-
+// Halo (der lokal bis y=-34 reicht) vollstaendig INNERHALB der neuen, groesseren viewBox liegt -
+// vorher wurde er oben an der viewBox-Kante selbst abgeschnitten (eine Ursache des gemeldeten
+// "Sternenhimmel endet abrupt ueber dem Polarstern", unabhaengig vom Container aussenherum).
 function skyField(){
- var dust=[[15,20],[280,15],[40,160],[260,170],[10,100],[290,90],[130,15],[170,180],[55,70],[230,60],[8,160],[292,140],[100,180],[200,20],[20,140],[270,40],[150,190],[60,30],[240,110],[5,60]];
+ var dust=[[18,45],[295,30],[60,112],[250,92],[15,222],[300,182],[112,26],[200,56],[46,162],[270,142],[150,18],[310,252],[80,300],[230,322],[12,382],[290,402],[132,352],[190,382],[60,422],[262,442],[20,482],[300,502],[100,462],[220,482],[150,542],[40,562],[280,582],[170,602],[70,622],[250,642],[120,652],[300,662],[25,662],[195,682]];
  var dustSvg=dust.map(function(p,i){var r=(0.4+(i%4)*0.14).toFixed(2),o=(0.1+(i%5)*0.025).toFixed(2),d=(2.2+(i%5)*0.3).toFixed(1),del=(-((i*0.41)%parseFloat(d))).toFixed(2);return'<circle class="dust" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="currentColor" opacity="'+o+'" style="animation-duration:'+d+'s;animation-delay:'+del+'s"/>'}).join('');
- var pts=[{x:36,y:235,r:3,hr:7,ho:.08},{x:68,y:213,r:2.3,hr:5.5,ho:.07},{x:94,y:226,r:2.3,hr:5.5,ho:.07},{x:100,y:150,r:3.6,hr:9,ho:.1},{x:124,y:196,r:2.3,hr:5.5,ho:.07},{x:152,y:178,r:2.3,hr:5.5,ho:.07},{x:174,y:216,r:3,hr:7,ho:.08}];
+ // Konstellation (17.12.): y-Werte gegenueber Vorversion gestaucht (naeher an den Polarstern
+ // herangezogen) - Testscreenshot zeigte sonst eine Ueberlappung zwischen Konstellation und dem
+ // Begruessungstext darunter (die 700 Einheiten hohe neue viewBox selbst brauchen das nicht, aber
+ // das Begruessungstext sitzt unabhaengig davon vertikal zentriert in .welcome - die Konstellation
+ // muss deshalb kompakt genug bleiben, um sicher darueber zu passen, egal wie hoch die viewBox
+ // nominell ist). x-Werte/r/hr/ho unveraendert (gleiche Zacken-Form wie bisher).
+ var pts=[{x:36,y:172.5,r:3,hr:7,ho:.08},{x:68,y:161.5,r:2.3,hr:5.5,ho:.07},{x:94,y:168,r:2.3,hr:5.5,ho:.07},{x:100,y:130,r:3.6,hr:9,ho:.1},{x:124,y:153,r:2.3,hr:5.5,ho:.07},{x:152,y:144,r:2.3,hr:5.5,ho:.07},{x:174,y:163,r:3,hr:7,ho:.08}];
  var poly=pts.map(function(p){return p.x+","+p.y}).join(" ");
  var ptDots=pts.map(function(p){return'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.hr+'" fill="currentColor" opacity="'+p.ho+'"/><circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="currentColor" opacity="0.8"/>'}).join('');
- return'<div class="skywrap" aria-hidden="true"><svg class="skysvg" viewBox="0 0 300 195" preserveAspectRatio="xMidYMid slice">'+
+ // Auftragspunkt 2 "feine Lichtstrahlen": 4 laengere, entlang der Sparkle-Zacken ausgerichtete
+ // Strahlen + 4 kuerzere diagonale, alle vom selben Zentrum (100,58) ausgehend - rein dekorativ,
+ // kein eigener Bewegungsablauf (bleibt bewusst statisch, "sehr dezente Lichtbewegung" liefert
+ // weiterhin ausschliesslich das bestehende Glow-Flackern).
+ var rays='<g class="rays">'+
+ '<line x1="100" y1="58" x2="100" y2="8" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="100" y2="108" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="150" y2="58" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="50" y2="58" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>'+
+ '<line x1="100" y1="58" x2="122.6" y2="35.4" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '<line x1="100" y1="58" x2="77.4" y2="35.4" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '<line x1="100" y1="58" x2="122.6" y2="80.6" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '<line x1="100" y1="58" x2="77.4" y2="80.6" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.22"/>'+
+ '</g>';
+ return'<div class="skywrap" aria-hidden="true"><svg class="skysvg" viewBox="0 0 320 700" preserveAspectRatio="xMidYMid slice">'+
  '<defs><radialGradient id="aHaloO"><stop offset="0%" stop-color="currentColor" stop-opacity="0.15"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient>'+
  '<radialGradient id="aHaloI"><stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient>'+
  '<radialGradient id="aHaloA"><stop offset="0%" stop-color="currentColor" stop-opacity="0.8"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>'+
  dustSvg+
- '<g transform="translate(75,0) scale(0.75)">'+
- '<circle class="glow-accent" cx="100" cy="58" r="66" fill="url(#aHaloA)"/>'+
+ '<g transform="translate(85,40) scale(0.75)">'+
  '<circle class="glow-outer" cx="100" cy="58" r="92" fill="url(#aHaloO)"/>'+
+ '<circle class="glow-accent" cx="100" cy="58" r="66" fill="url(#aHaloA)"/>'+
  '<circle class="glow-inner" cx="100" cy="58" r="50" fill="url(#aHaloI)"/>'+
+ rays+
  '<path class="glow-core" d="M100,22 C101.5,43 115,56.5 136,58 C115,59.5 101.5,73 100,94 C98.5,73 79,59.5 64,58 C79,56.5 98.5,43 100,22 Z" fill="currentColor" stroke="currentColor" stroke-width="0.6" opacity="0.75"/>'+
- '<line x1="100" y1="100" x2="100" y2="146" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.35"/>'+
+ '<line x1="100" y1="100" x2="100" y2="130" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.35"/>'+
  '<polyline points="'+poly+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>'+
  ptDots+
  '</g>'+
  '</svg><i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i></div>'}
-function WELCOME(){return(s.ready?'<button class="back" data-a="back" aria-label="Zurück">←</button>':'')+'<div class="welcome">'+skyField()+'<h1>Hallo, Champ.</h1><p>Atlas ist ab jetzt an deiner Seite. Du gibst alles, wir denken mit.</p><p class="mute">Training, Erholung und Fokus in einem Plan, für Körper und Kopf.</p><button class="cta" data-a="next">Los geht’s</button></div>'}
+// ONBOARDING VISUELLE VEREDELUNG (17.12.): skyField() wird nicht mehr HIER innerhalb von
+// .welcome gerendert, sondern als fixierter Vollbild-Hintergrund direkt in onboard() VOR dem
+// eigentlichen (jetzt slide-animierten) Inhalt eingefuegt - siehe onboard() und die .skywrap-CSS.
+function WELCOME(){return(s.ready?'<button class="back" data-a="back" aria-label="Zurück">←</button>':'')+'<div class="welcome"><h1>Hallo, Champ.</h1><p>Atlas ist ab jetzt an deiner Seite. Du gibst alles, wir denken mit.</p><p class="mute">Training, Erholung und Fokus in einem Plan, für Körper und Kopf.</p><button class="cta" data-a="next">Los geht’s</button></div>'}
 // ONBOARDING-ABSCHLUSS (17.12., Auftrag "Optimierung des Onboardings"): kurze, nicht interaktive
 // Uebergangsanimation statt des bisherigen sofortigen Sprungs ins Dashboard. Nutzerentscheidung:
 // leichtes CSS-Element statt echter WebGL-Sphere (startet sofort, keine Ladezeit). Wiederverwendet
@@ -4541,10 +4641,19 @@ function WELCOME(){return(s.ready?'<button class="back" data-a="back" aria-label
 // reduced-motion-Behandlung (siehe .skywrap-Regeln), kein neues visuelles Risiko. Ausgeloest/
 // zeitgesteuert in act() (s.obFinish), hier nur die reine Darstellung.
 function obFinishScreen(){
- return'<div class="welcome">'+skyField()+'<h1>Alles bereit'+(s.name.trim()?", "+esc(s.name.trim()):"")+'.</h1><p class="mute">Dein Plan steht - auf zu deinem Dashboard.</p></div>'}
+ return'<div class="welcome"><h1>Alles bereit'+(s.name.trim()?", "+esc(s.name.trim()):"")+'.</h1><p class="mute">Dein Plan steht - auf zu deinem Dashboard.</p></div>'}
 function onboard(){
- if(s.obFinish)return obFinishScreen();
- var st=STEPS[s.step];if(st.k==="welcome")return WELCOME();if(st.k==="sport")st={k:"sport",q:st.q,sub:s.group,opts:GS()};if(st.k==="sports2")st={k:"sports2",t:"sports2",multi:true,q:st.q,sub:st.sub,opts:sports2Opts()};if(st.k==="sport2plan"){var sp2=s.sports2[s.sport2PlanIdx],p2opts=sport2PlanOpts(sp2);st={k:"sport2plan",q:p2opts.length?"Welchen Plan für "+sp2+"?":sp2+": noch kein Plan hinterlegt",sub:(p2opts.length?"Du kannst das später unter Pläne noch ändern. ":"Du kannst später unter Pläne nachsehen, ob es inzwischen einen gibt. ")+"("+(s.sport2PlanIdx+1)+" von "+s.sports2.length+")",opts:p2opts}}if(st.k==="focus")st={k:"focus",t:"focus",multi:true,q:st.q,sub:st.sub,opts:FOCUS[s.sport]};if(st.k==="goal")st={k:"goal",q:st.q,sub:age()<18?"Unter 18 verzichtet Atlas bewusst auf Abnehmen-Pläne.":"",opts:goals()};
+ // ONBOARDING VISUELLE VEREDELUNG (17.12., Auftragspunkt 1): der Sternenhimmel/Polarstern liegt
+ // als fixierter Vollbild-Hintergrund VOR (= im DOM vor, visuell dahinter, siehe z-index) dem
+ // eigentlichen Inhalt - als Geschwister-Element, NICHT innerhalb von #obSlide, damit die
+ // Slide-Transformation von #obSlide (Auftragspunkt 5) ihn nicht mitbewegt (ein transform auf
+ // einem Vorfahren wuerde "position:fixed" sonst relativ zu DIESEM Vorfahren statt zum
+ // Bildschirm verankern - siehe CSS-Kommentar bei .skywrap). Nur auf Begruessungs-/Abschluss-
+ // Seite ueberhaupt vorhanden (sonst leerer String) - die Frageseiten aendern sich laut Auftrag
+ // nicht und zeigen weiterhin keinen Sternenhimmel.
+ var sky=(s.obFinish||STEPS[s.step].k==="welcome")?skyField():"";
+ if(s.obFinish)return sky+'<div class="obSlide" id="obSlide">'+obFinishScreen()+'</div>';
+ var st=STEPS[s.step];if(st.k==="welcome")return sky+'<div class="obSlide" id="obSlide">'+WELCOME()+'</div>';if(st.k==="sport")st={k:"sport",q:st.q,sub:s.group,opts:GS()};if(st.k==="sports2")st={k:"sports2",t:"sports2",multi:true,q:st.q,sub:st.sub,opts:sports2Opts()};if(st.k==="sport2plan"){var sp2=s.sports2[s.sport2PlanIdx],p2opts=sport2PlanOpts(sp2);st={k:"sport2plan",q:p2opts.length?"Welchen Plan für "+sp2+"?":sp2+": noch kein Plan hinterlegt",sub:(p2opts.length?"Du kannst das später unter Pläne noch ändern. ":"Du kannst später unter Pläne nachsehen, ob es inzwischen einen gibt. ")+"("+(s.sport2PlanIdx+1)+" von "+s.sports2.length+")",opts:p2opts}}if(st.k==="focus")st={k:"focus",t:"focus",multi:true,q:st.q,sub:st.sub,opts:FOCUS[s.sport]};if(st.k==="goal")st={k:"goal",q:st.q,sub:age()<18?"Unter 18 verzichtet Atlas bewusst auf Abnehmen-Pläne.":"",opts:goals()};
  var c="";
  if(st.t==="text")c='<input class="inp" data-k="name" type="text" autocomplete="given-name" maxlength="30" placeholder="Dein Name" value="'+esc(s.name)+'">';
  else if(st.t==="date")c=birthSelects();
@@ -4556,9 +4665,11 @@ function onboard(){
  // ONBOARDING-FORTSCHRITTSANZEIGE: feste Fusszeile (wie .obFoot/nav), liegt unmittelbar ueber dem
  // Weiter-Button, der jetzt TEIL dieser Fusszeile ist (vorher lose am Ende des Inhalts, dadurch
  // sprang seine Position je nach Frageninhalt). obStepInfo() siehe oben bei total()/last().
+ // Balken startet bei obLastPct (zuletzt bekannte Breite), nicht beim neuen Zielwert - render()
+ // setzt ihn einen Frame spaeter sanft animiert auf info.pct (siehe dortiger Kommentar).
  var info=obStepInfo();
- var foot='<div class="obFoot"><div class="obFootIn"><div class="obMeta"><span>Schritt '+info.idx+' von '+info.total+'</span><span>'+info.pct+'%</span></div><div class="obBar" role="progressbar" aria-valuenow="'+info.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Onboarding-Fortschritt"><div class="obBarFill" style="width:'+info.pct+'%"></div></div><button class="cta" data-a="next"'+(valid()?"":" disabled")+'>'+(last()?"Ascevo starten":"Weiter")+'</button></div></div>';
- return bk+'<div class="q"><h1>'+st.q+'</h1>'+(st.sub?'<p class="mute" style="margin:8px 0 0">'+st.sub+'</p>':'')+'</div>'+c+foot;
+ var foot='<div class="obFoot"><div class="obFootIn"><div class="obMeta"><span>Schritt '+info.idx+' von '+info.total+'</span><span>'+info.pct+'%</span></div><div class="obBar" role="progressbar" aria-valuenow="'+info.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Onboarding-Fortschritt"><div class="obBarFill" style="width:'+obLastPct+'%"></div></div><button class="cta" data-a="next"'+(valid()?"":" disabled")+'>'+(last()?"Ascevo starten":"Weiter")+'</button></div></div>';
+ return sky+'<div class="obSlide" id="obSlide">'+bk+'<div class="q"><h1>'+st.q+'</h1>'+(st.sub?'<p class="mute" style="margin:8px 0 0">'+st.sub+'</p>':'')+'</div>'+c+'</div>'+foot;
 }
 function slotFeel(slot){
  var L=itemsFor(slot).filter(function(i){return i.core&&isSessItem(i.id)}),worst=-1;
@@ -5022,6 +5133,10 @@ function crew(){
 }
 function toast(m){s.toast=m;render();setTimeout(function(){s.toast="";render()},1800)}
 var busy=false;
+// ONBOARDING-FORTSCHRITTSBALKEN (17.12.): zuletzt gerenderte Balkenbreite, siehe render()-Hook
+// weiter oben - startet bei 0, sodass der allererste Schritt sichtbar von 0% auf seinen echten
+// Wert auffuellt.
+var obLastPct=0;
 // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Tageswechsel mit gerichteter Slide-Animation,
 // bewusst AUSSERHALB von render() (gleiches Prinzip wie die next/back-Fade-Uebergaenge weiter
 // unten: render() ersetzt bei jedem Aufruf #app komplett, daher kann eine Austritts-Animation nur
@@ -5428,12 +5543,24 @@ document.getElementById("app").addEventListener("click",function(e){var b=e.targ
  // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Tippen auf einen Tag im Streifen geht ueber dieselbe
  // gerichtete Animation wie das Wischen (wkGoto), statt direkt act() aufzurufen.
  if(a==="wo"){wkGoto(+v);return}
- if((a==="next"||a==="back")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){busy=true;ap.classList.add("fo");setTimeout(function(){
-  // HAERTUNG (16.12.): try/finally, gleicher Grund wie bei wkGoto()/tabGoto() - busy darf nie
-  // haengen bleiben, falls act() wirft, sonst waere danach JEDE Navigation in der ganzen App tot.
+ // ONBOARDING VISUELLE VEREDELUNG (17.12., Auftragspunkt 5 "Seitenuebergaenge"): ersetzt die
+ // bisherige #app-weite Opazitaets-Blende durch eine echte gerichtete Slide-Animation - Vorwaerts
+ // (next) gleitet von rechts herein, Rueckwaerts (back) von links, exakt wie beauftragt. Bewusst
+ // OHNE eine geklonte "Geister"-Kopie der alten Seite: nur der NEU gerenderte #obSlide-Inhalt
+ // bekommt die Einfliegen-Animation, die alte Seite wird einfach ersetzt (kein 180ms-Vorlauf vor
+ // act() mehr noetig wie bei der alten Blende) - dadurch reagiert "Weiter"/"Zurueck" sofort statt
+ // verzoegert, UND es gibt keine zweite DOM-Kopie eines Eingabefelds zu verwalten (Auftragspunkt
+ // 3 "keine verlorenen Eingaben" ist ohnehin bereits durch das bestehende Zustandsmodell
+ // garantiert - s.name/s.focusText werden bei jedem Tastendruck sofort in s geschrieben, render()
+ // zeigt beim naechsten Aufbau einfach wieder den aktuellen Wert an, unabhaengig von dieser
+ // Animation). data-a="next"/"back" wird ausschliesslich im Onboarding vergeben (geprueft), die
+ // s.onboard-Bedingung ist deshalb nur eine zusaetzliche Absicherung, kein Verhaltenswechsel.
+ if((a==="next"||a==="back")&&s.onboard&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+  busy=true;
   try{act(a,v)}finally{busy=false}
-  ap.classList.remove("fo");ap.classList.add("fi");setTimeout(function(){ap.classList.remove("fi")},300)
- },180)}else act(a,v)});
+  var neu=document.getElementById("obSlide");
+  if(neu){var cls=a==="next"?"obInR":"obInL";neu.classList.add(cls);setTimeout(function(){neu.classList.remove(cls)},260)}
+ }else act(a,v)});
 // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - Wisch-Geste auf dem Tagespanel (.wkDayPanel, per
 // CSS touch-action:pan-y - das ueberlaesst vertikales Scrollen vollstaendig dem Browser, ohne
 // dass hier manuell preventDefault() noetig waere, und JS bekommt trotzdem jede touchmove-
