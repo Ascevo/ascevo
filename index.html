@@ -87,6 +87,7 @@ html,body,nav,.item,.inp,.cta,.det,.trHead,.heuteUnit,.badge,.dayStatus,.wkDay,.
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 #app{max-width:480px;margin:0 auto;padding:18px 16px 150px}
+#app.obActive{padding-bottom:190px}
 h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -140,7 +141,15 @@ h2{font-size:30px;margin-bottom:4px}
 .cta{width:100%;padding:16px;background:var(--accent);color:var(--on-accent);border-radius:var(--glass-radius-lg);font-weight:600;font-size:18px;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border-strong);transition:filter .2s ease}
 .cta:active{filter:brightness(1.08)}
 .cta:disabled{opacity:.4}
-.dots{display:flex;gap:6px}.dots i{height:4px;flex:1;background:var(--line);border-radius:2px}.dots i.on{background:var(--accent)}
+/* ONBOARDING-FORTSCHRITTSANZEIGE (17.12.): ersetzt die alte .dots-Punktereihe (siehe
+   obStepInfo() in JS). Feste Fusszeile, exakt nach dem Muster von nav (volle Breite, Glas-
+   Hintergrund, Sicherheitsabstand unten, Inhalt innen auf 480px zentriert). */
+.obFoot{position:fixed;left:0;right:0;bottom:0;background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur-strong));-webkit-backdrop-filter:blur(var(--glass-blur-strong));border-top:1px solid var(--glass-border);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));z-index:5}
+.obFootIn{max-width:480px;margin:0 auto}
+.obMeta{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.obBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.obBarFill{height:100%;border-radius:3px;background:var(--accent);transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.obBarFill{transition:none}}
 .day{background:var(--surface);border:1.5px solid var(--line);border-radius:6px;margin-bottom:8px}
 .day>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px;text-align:left}
 .day b{font-size:17px}.badge{font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
@@ -709,7 +718,7 @@ leicht:["Leichter Tag: Bewegung ohne Druck hält den Rhythmus, die Erholung läu
 ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Streak.","Erholung und Anpassung, z. B. Kellmann et al. 2018"]};
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
-name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,
+name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,
 week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
 // Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
 // Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
@@ -735,7 +744,7 @@ function save(){try{localStorage.setItem("ascevo_state",JSON.stringify(s))}catch
  // zusaetzlich einen Fallback bekommen (siehe einheitBlock()/heute()/QL()).
  if(ALLE_TAGESTYPEN.indexOf(s.type)<0)s.type="leicht";
  if(ALLE_TAGESTYPEN.indexOf(s.type2)<0)s.type2="leicht";
- s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(s.wkSearch===undefined)s.wkSearch="";if(!s.wkGroupClosed)s.wkGroupClosed={};if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
+ s.pop=null;s.toast="";s.mstep=0;s.mforce=false;s.delConfirm=false;s.offO=false;s.chatOpen=false;s.prOpen=false;s.prText="";s.chatInput="";s.redoConfirm=false;s.obFinish=false;s.notifOpen=false;if(!s.notifRead)s.notifRead={};s.logOpen=false;s.logDraft=null;s.logDelConfirm="";if(!s.log)s.log=[];if(!s.planArchive)s.planArchive=[];if(s.wkSearch===undefined)s.wkSearch="";if(!s.wkGroupClosed)s.wkGroupClosed={};if(!s.wearables)s.wearables={};if(!s.wearData)s.wearData={};s.wearLoading={};s.crewBusy=false;s.crewUnpairing={};s.crewMsg="";if(!s.crewPeers)s.crewPeers=[];if(!s.crewPeerData)s.crewPeerData={};
  // Trainingsplan-Zuweisungssystem (Schritt B): offene Auswahl-/Busy-/Fehlerzustaende sind rein
  // transient und werden wie die anderen Modal-/Busy-Flags oben bei jedem Laden zurueckgesetzt;
  // die eigenen ausgehenden Zuweisungen und lokalen "Nicht jetzt"-Dismisses bleiben erhalten.
@@ -821,8 +830,31 @@ function nearestCrossHardGap(day,mySport,week){var days=[];
  week.forEach(function(d,i){d.ss.forEach(function(x){if(x.h&&sportOfSess(x)!==mySport)days.push(i)})});
  if(!days.length)return null;var min=7;days.forEach(function(i){if(i===day){min=0;return}var diff=Math.min(Math.abs(i-day),7-Math.abs(i-day));if(diff<min)min=diff});return min}
 function fx(){if(s.goal!=="Leistung steigern")return"";var a=s.focus.slice();if(s.focusText.trim())a.push(s.focusText.trim());return a.join(", ")}
-function total(){return s.goal&&s.goal!=="Leistung steigern"?STEPS.length-1:STEPS.length}
 function last(){return s.step===STEPS.length-1||(STEPS[s.step].k==="goal"&&s.goal!=="Leistung steigern")}
+// ONBOARDING-FORTSCHRITTSANZEIGE (17.12., Auftrag "Optimierung des Onboardings"): ersetzt die
+// bisherige Punktereihe (".dots", zaehlte stur ueber STEPS/total()) durch "Schritt X von Y" +
+// Prozent + Balken. Zaehlt NUR echte Frage-Seiten - die Begruessung ("Hallo, Champ.") zaehlt
+// nicht mit (Nutzerentscheidung), und die optionale zweite Sportart buendelt sich zusammen mit
+// ihrer Plan-Auswahl-Unterschleife (sport2plan kann 0 bis mehrere Unterseiten haben) zu GENAU
+// EINEM Schritt, damit die Gesamtzahl nicht bei jeder zusaetzlich gewaehlten zweiten Sportart
+// hochspringt (Nutzerentscheidung: "buendeln" statt "jede Unterseite einzeln zaehlen"). Die
+// Sportart-Frage selbst faellt serienmaessig weg, wenn die gewaehlte Gruppe nur eine Sportart hat
+// (Rueckschlagsport/Hybridsport) - bevor die Gruppe feststeht, wird sie vorsichtshalber mitgezaehlt
+// (optimistische Annahme, loest sich auf, sobald die Gruppe gewaehlt ist - genau wie total() das
+// vorher schon fuer den Fokus-Schritt gemacht hat). obCountedSteps() gibt die STEPS-Indizes der
+// aktuell "zaehlenden" Schritte zurueck (7 fuer sport2plan wird dabei absichtlich NICHT separat
+// aufgefuehrt, s.step===7 mappt in obStepInfo() auf denselben Eintrag wie 6/sports2).
+function obCountedSteps(){
+ var out=[1,2,3,4];
+ if(!s.group||GS().length!==1)out.push(5);
+ out.push(6,8,9);
+ if(!s.goal||s.goal==="Leistung steigern")out.push(10);
+ return out}
+function obStepInfo(){
+ var list=obCountedSteps(),raw=s.step===7?6:s.step,idx=list.indexOf(raw);
+ if(idx<0)idx=0;
+ var total=list.length,cur=idx+1;
+ return{idx:cur,total:total,pct:Math.round(cur/total*100)}}
 var GEN={"Abnehmen":{ph:"Abnehmen: langsam und verträglich",wy:"Regelmäßige Einheiten mit genug Erholung halten dich leistungsfähig, während das Gewicht langsam sinkt.",sr:"Quelle folgt (wird noch fachlich geprüft)"},
 "Wettkampf vorbereiten":{ph:"Wettkampfvorbereitung (allgemeiner Plan der Gruppe)",wy:"Harte Einheiten und Erholung wechseln sich ab, vor dem Wettkampf zählt die Frische.",sr:"Quelle folgt (Gruppenplan, noch nicht sportartspezifisch)"},
 "Leistung steigern":{ph:"Leistung steigern (allgemeiner Plan der Gruppe)",wy:"Gezielte harte Einheiten mit genug Erholung dazwischen verbessern deine Leistung.",sr:"Quelle folgt (Gruppenplan, noch nicht sportartspezifisch)"},
@@ -4425,6 +4457,11 @@ function render(){
  var __fk=null,__fs=0,__fe=0,__fo=document.activeElement;
  if(__fo&&__fo.dataset&&__fo.dataset.k&&typeof __fo.selectionStart==="number"){__fk=__fo.dataset.k;__fs=__fo.selectionStart;__fe=__fo.selectionEnd}
  if(s.onboard)document.documentElement.setAttribute("data-theme","dark");else if(s.theme==="light")document.documentElement.setAttribute("data-theme","light");else if(s.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
+ // ONBOARDING-FORTSCHRITTSANZEIGE (17.12.): #app braucht waehrend des Onboardings etwas mehr
+ // unteren Sicherheitsabstand als sonst (reserviert sonst nur fuer nav+Chat-Button, die neue feste
+ // Fusszeile .obFoot ist mit Fortschrittszeile+Balken+Button etwas hoeher). Keine Auswirkung
+ // ausserhalb des Onboardings (Klasse wird sofort wieder entfernt).
+ if(s.onboard&&!s.obFinish)document.getElementById("app").classList.add("obActive");else document.getElementById("app").classList.remove("obActive");
  if(s.printView){document.getElementById("app").innerHTML=printView();save();return}
  if(!s.onboard&&s.week&&s.week.length){snapshotToday();var curStreak=calcStreak();if(curStreak>(s.bestStreak||0))s.bestStreak=curStreak}
  // DIAGNOSE-ABSICHERUNG (16.12., v216): Nutzer-Meldung "sehe die Heute-Seite auf dem Handy
@@ -4496,9 +4533,19 @@ function skyField(){
  '</g>'+
  '</svg><i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i></div>'}
 function WELCOME(){return(s.ready?'<button class="back" data-a="back" aria-label="Zurück">←</button>':'')+'<div class="welcome">'+skyField()+'<h1>Hallo, Champ.</h1><p>Atlas ist ab jetzt an deiner Seite. Du gibst alles, wir denken mit.</p><p class="mute">Training, Erholung und Fokus in einem Plan, für Körper und Kopf.</p><button class="cta" data-a="next">Los geht’s</button></div>'}
+// ONBOARDING-ABSCHLUSS (17.12., Auftrag "Optimierung des Onboardings"): kurze, nicht interaktive
+// Uebergangsanimation statt des bisherigen sofortigen Sprungs ins Dashboard. Nutzerentscheidung:
+// leichtes CSS-Element statt echter WebGL-Sphere (startet sofort, keine Ladezeit). Wiederverwendet
+// bewusst skyField() (dieselbe Glow-/Sternbild-Grafik wie auf der Begruessungsseite) statt eine
+// neue Grafik zu bauen - bereits bestehendes, getestetes Markenelement inkl. eigener
+// reduced-motion-Behandlung (siehe .skywrap-Regeln), kein neues visuelles Risiko. Ausgeloest/
+// zeitgesteuert in act() (s.obFinish), hier nur die reine Darstellung.
+function obFinishScreen(){
+ return'<div class="welcome">'+skyField()+'<h1>Alles bereit'+(s.name.trim()?", "+esc(s.name.trim()):"")+'.</h1><p class="mute">Dein Plan steht - auf zu deinem Dashboard.</p></div>'}
 function onboard(){
+ if(s.obFinish)return obFinishScreen();
  var st=STEPS[s.step];if(st.k==="welcome")return WELCOME();if(st.k==="sport")st={k:"sport",q:st.q,sub:s.group,opts:GS()};if(st.k==="sports2")st={k:"sports2",t:"sports2",multi:true,q:st.q,sub:st.sub,opts:sports2Opts()};if(st.k==="sport2plan"){var sp2=s.sports2[s.sport2PlanIdx],p2opts=sport2PlanOpts(sp2);st={k:"sport2plan",q:p2opts.length?"Welchen Plan für "+sp2+"?":sp2+": noch kein Plan hinterlegt",sub:(p2opts.length?"Du kannst das später unter Pläne noch ändern. ":"Du kannst später unter Pläne nachsehen, ob es inzwischen einen gibt. ")+"("+(s.sport2PlanIdx+1)+" von "+s.sports2.length+")",opts:p2opts}}if(st.k==="focus")st={k:"focus",t:"focus",multi:true,q:st.q,sub:st.sub,opts:FOCUS[s.sport]};if(st.k==="goal")st={k:"goal",q:st.q,sub:age()<18?"Unter 18 verzichtet Atlas bewusst auf Abnehmen-Pläne.":"",opts:goals()};
- var d='<div class="dots">'+STEPS.slice(0,total()).map(function(_,i){return'<i class="'+(i<=s.step?"on":"")+'"></i>'}).join("")+'</div>',c="";
+ var c="";
  if(st.t==="text")c='<input class="inp" data-k="name" type="text" autocomplete="given-name" maxlength="30" placeholder="Dein Name" value="'+esc(s.name)+'">';
  else if(st.t==="date")c=birthSelects();
  else if(st.k==="sports2")c=groupedChips(st.opts,function(o){return'<button data-a="chip" data-v="'+o+'" aria-pressed="'+(s.sports2.indexOf(o)>-1)+'">'+o+'</button>'});
@@ -4506,7 +4553,12 @@ function onboard(){
  else c='<div style="height:28px"></div>';
  if(st.t==="focus")c+='<input class="inp" data-k="focusText" type="text" maxlength="80" placeholder="Oder schreib selbst, z. B. linke Gerade schneller" value="'+esc(s.focusText)+'">';
  var bk=(s.step>0||s.ready)?'<button class="back" data-a="back" aria-label="Zurück">←</button>':'';
- return bk+d+'<div class="q">'+(s.step===0?'<p class="mute" style="margin:0 0 8px">Atlas</p>':'')+'<h1>'+st.q+'</h1>'+(st.sub?'<p class="mute" style="margin:8px 0 0">'+st.sub+'</p>':'')+'</div>'+c+'<button class="cta" data-a="next"'+(valid()?"":" disabled")+'>'+(last()?"Ascevo starten":s.step===0?"Los geht’s":"Weiter")+'</button>';
+ // ONBOARDING-FORTSCHRITTSANZEIGE: feste Fusszeile (wie .obFoot/nav), liegt unmittelbar ueber dem
+ // Weiter-Button, der jetzt TEIL dieser Fusszeile ist (vorher lose am Ende des Inhalts, dadurch
+ // sprang seine Position je nach Frageninhalt). obStepInfo() siehe oben bei total()/last().
+ var info=obStepInfo();
+ var foot='<div class="obFoot"><div class="obFootIn"><div class="obMeta"><span>Schritt '+info.idx+' von '+info.total+'</span><span>'+info.pct+'%</span></div><div class="obBar" role="progressbar" aria-valuenow="'+info.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Onboarding-Fortschritt"><div class="obBarFill" style="width:'+info.pct+'%"></div></div><button class="cta" data-a="next"'+(valid()?"":" disabled")+'>'+(last()?"Ascevo starten":"Weiter")+'</button></div></div>';
+ return bk+'<div class="q"><h1>'+st.q+'</h1>'+(st.sub?'<p class="mute" style="margin:8px 0 0">'+st.sub+'</p>':'')+'</div>'+c+foot;
 }
 function slotFeel(slot){
  var L=itemsFor(slot).filter(function(i){return i.core&&isSessItem(i.id)}),worst=-1;
@@ -5037,7 +5089,20 @@ function act(a,v){
   if(curK==="sports2"){if(s.sports2.length){s.sport2PlanIdx=0;s.sport2plan=sport2PlanPrefill(0);s.step++}else s.step+=2}
   else if(curK==="sport2plan"){var sp2cur=s.sports2[s.sport2PlanIdx];if(sp2cur&&s.sport2plan){s.plans2=s.plans2.filter(function(x){return x.sport!==sp2cur});s.plans2.push({sport:sp2cur,b:s.sport2plan,st:1,startedAt:Date.now()})}s.sport2PlanIdx++;if(s.sport2PlanIdx<s.sports2.length)s.sport2plan=sport2PlanPrefill(s.sport2PlanIdx);else s.step++}
   else if(s.step<STEPS.length-1&&!(STEPS[s.step].k==="goal"&&s.goal!=="Leistung steigern")){s.step++;if(STEPS[s.step].k==="sport"&&GS().length===1){s.sport=GS()[0];s.step++}}
-  else{s.onboard=false;s.ready=true;s.tab="heute";s.done={};s.week=weekFor().map(dayFor);s.ovr={};s.wv=0;s.plan=null;s.planPM=null;s.pv="";s.race=null;s.rv="";s.wk=null;s.wkDatePick="";s.wkPaid=true;applyPlan();initTypes()}}
+  else{
+   // ONBOARDING-ABSCHLUSS (17.12.): vorher sprang hier sofort s.onboard=false - jetzt erst die
+   // kurze Uebergangsanimation (obFinishScreen(), s.obFinish) zeigen, danach per Timer den
+   // eigentlichen Abschluss nachholen und neu rendern (gleiches Timer-Prinzip wie toast()). Die
+   // eigentliche Abschluss-Logik (Woche aufbauen, Plan anwenden, Tagestypen setzen) ist dabei
+   // UNVERAENDERT - nur der Zeitpunkt, wann sie ausgefuehrt wird, verschiebt sich um den
+   // Animationszeitraum. s.obFinish wird beim Laden normalisiert (wie andere transiente Flags),
+   // falls die Seite genau waehrenddessen neu geladen wird - der Nutzer landet dann einfach wieder
+   // auf der letzten Frage und kann "Ascevo starten" erneut antippen.
+   s.obFinish=true;
+   setTimeout(function(){
+    s.obFinish=false;s.onboard=false;s.ready=true;s.tab="heute";s.done={};s.week=weekFor().map(dayFor);s.ovr={};s.wv=0;s.plan=null;s.planPM=null;s.pv="";s.race=null;s.rv="";s.wk=null;s.wkDatePick="";s.wkPaid=true;applyPlan();initTypes();render()
+   },1800)
+  }}
  if(a==="redo"){s.redoConfirm=true}
  if(a==="redocancel"){s.redoConfirm=false}
  if(a==="redo2"){s.redoConfirm=false;s.onboard=true;s.step=0}
