@@ -615,6 +615,17 @@ andere Animation in der App). */
 .plibCard{margin:0 0 14px}
 .plibIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink));border:1.5px solid var(--line)}
 .psearch{width:100%;box-sizing:border-box;padding:11px 14px;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);margin:0 0 12px}
+/* AUFTRAG "Optimierung der Sportarten-Darstellung": Zwei-Spalten-Kachelraster fuer die
+   "+ Sportart hinzufügen"-Liste (ersetzt dort die vorher lange, vertikale groupedChips()-Liste) -
+   feste 2 Spalten (Auftrag Abschnitt 6: "Zwei Spalten auf üblichen Smartphone-Bildschirmen"),
+   dezente violette Akzentfarbe ueber die bestehenden --accent/--accent-soft-Variablen (keine neue
+   Farbe erfunden), abgerundete, schattenarme Karten, kein Textabschneiden (word-break statt
+   Ellipsis), ausreichend grosse Touch-Flaeche (min-height 92px), dezente Tap-Animation. */
+.sportGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 6px}
+.sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);transition:transform .12s ease,border-color .12s ease;-webkit-tap-highlight-color:transparent}
+.sportTile:active{transform:scale(.96);border-color:var(--accent-soft,var(--accent))}
+.sportTile .plibIcon{width:34px;height:34px;pointer-events:none}
+.sportTileLbl{font-size:14px;font-weight:500;line-height:1.25;word-break:break-word;pointer-events:none}
 .psearch:focus-visible{outline:2px solid var(--accent,var(--ink))}
 /* WETTKAMPF-MODUS-REDESIGN: kompaktes 2-Spalten-Grid (fest, keine breiten-basierte @media-Regel -
    die App nutzt durchgehend keine einzige, siehe Begruendung im Heute-Redesign-Eintrag), kein
@@ -1006,9 +1017,15 @@ baseball:'<circle cx="12" cy="12" r="8"/><path d="M6 8c2 1.5 2 6 0 8M18 8c-2 1.5
 ball:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
 dumbbell:'<rect x="3" y="10" width="3" height="4" rx="1"/><rect x="18" y="10" width="3" height="4" rx="1"/><path d="M6 12h12"/><rect x="7.5" y="8.5" width="2" height="7" rx="1"/><rect x="14.5" y="8.5" width="2" height="7" rx="1"/>',
 rings:'<path d="M8 4v4M16 4v4"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/>',
-racket:'<circle cx="10" cy="9" r="6"/><path d="M10 3v12M4 9h12"/><path d="M14.2 13.2L20 19"/>'};
+racket:'<circle cx="10" cy="9" r="6"/><path d="M10 3v12M4 9h12"/><path d="M14.2 13.2L20 19"/>',
+// Sportarten-Darstellung-Auftrag (Abschnitt 5, "Sportartspezifische Icons"): "Laufen" hatte bisher
+// KEIN eigenes Icon und fiel auf WKICONS.ball zurueck (vorbestehende Luecke, nicht erst durch diesen
+// Auftrag entstanden) - da das neue Kachelraster genau diese Anforderung direkt betrifft, ergaenzt
+// statt stillschweigend uebernommen: einfaches Laeufer-Piktogramm im selben Strichstil wie die
+// uebrigen Icons.
+run:'<circle cx="14" cy="5" r="1.8" fill="currentColor" stroke="none"/><path d="M8 20l3-5-1.5-4 4-2 1.5 3h3.5M11 11l-4 2-1 5"/>'};
 var WKICONKEY={"Boxen":"punch","Kickboxen und MMA":"kick","Judo":"grapple","Ringen":"grapple",
-"Schwimmen":"wave","Radsport":"bike","Rudern":"boat","Triathlon":"cycle","Hyrox":"kbell",
+"Laufen":"run","Schwimmen":"wave","Radsport":"bike","Rudern":"boat","Triathlon":"cycle","Hyrox":"kbell",
 "Eishockey":"puck","American Football":"oval","Rugby":"oval","Baseball":"baseball",
 "Fußball":"ball","Handball":"ball","Basketball":"ball","Volleyball":"ball",
 "Kraft":"dumbbell","Turnen":"rings","Tennis":"racket"};
@@ -1118,6 +1135,17 @@ function jpPhaseNow(){var def=JPDEF[s.sport];if(!def)return null;var anchor=jpAn
  return null}
 function sportChips(){return GROUPS.map(function(g){return'<p class="mute" style="margin:16px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase">'+g[0]+'</p><div class="chips" style="margin:8px 0 4px">'+g[1].map(function(o){return'<button data-a="chip" data-v="'+o+'" aria-pressed="'+(s.sport===o)+'">'+o+'</button>'}).join("")+'</div>'}).join("")}
 function groupedChips(list,renderItem){return GROUPS.map(function(g){var items=g[1].filter(function(x){return list.indexOf(x)>-1});if(!items.length)return"";return'<p class="mute" style="margin:16px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase">'+g[0]+'</p><div class="chips" style="margin:8px 0 4px">'+items.map(renderItem).join("")+'</div>'}).join("")}
+// AUFTRAG "Optimierung der Sportarten-Darstellung": ersetzt NUR die lange vertikale
+// "+ Sportart hinzufügen"-Liste in der Trainingsbibliothek (plaene()) durch ein kompaktes
+// Zwei-Spalten-Kachelraster - groupedChips() selbst bleibt unveraendert und wird weiterhin fuer
+// die Sportarten-Auswahl im Onboarding (s.sports2-Schritt) verwendet, die nicht Teil dieses
+// Auftrags ist ("Ändere ausschließlich die Darstellung der weiteren Sportarten [...] in der
+// bestehenden Trainingsbibliothek"). Keine Kategorie-Ueberschriften mehr (anders als
+// groupedChips()) - der Auftrag zeigt in seinem eigenen Beispiel eine flache Anordnung, und echte
+// Kategorie-Gruppen waeren bei "Einheitliche Kachelgrößen" ungleich gross; die optionale
+// Kategorie-Filterung aus Abschnitt 4 des Auftrags ("Optional") wurde bewusst ausgelassen - die
+// bestehende Suche (sport2Q) deckt den Haupt-Anwendungsfall ab, ohne zusaetzlichen State/UI.
+function sportTileGrid(list,action){return'<div class="sportGrid">'+list.map(function(x){return'<button class="sportTile" data-a="'+action+'" data-v="'+esc(x)+'"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(x)+'</span><span class="sportTileLbl">'+esc(x)+'</span></button>'}).join("")+'</div>'}
 function G(){if(SP().grp)return GEN[s.goal];if(s.goal==="Wettkampf vorbereiten")return SP().g[GM[s.sport]];if(s.goal==="Leistung steigern")return SP().g[GL[s.sport]];return GEN[s.goal]||GEN["Gewicht halten"]}
 function ensureGoalStart(){var key=s.sport+"|"+s.goal;if(s.goalStartFor!==key){s.goalStartFor=key;s.goalStartTs=Date.now()}}
 function elapsedWk(){ensureGoalStart();var days=Math.floor((Date.now()-s.goalStartTs)/86400000);return Math.floor(days/7)+1}
@@ -3754,7 +3782,7 @@ function plaene(){var P=PLANS[s.sport];
  if(availAll.length){
   h+='<p class="mute" style="margin:14px 0 6px">+ Sportart hinzufügen</p><input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
   var s2q=(s.sport2Q||"").trim().toLowerCase(),avail=s2q?availAll.filter(function(x){return x.toLowerCase().indexOf(s2q)>-1}):availAll;
-  h+=avail.length?groupedChips(avail,function(x){return'<button data-a="sport2add" data-v="'+esc(x)+'"><span style="display:flex;align-items:center;gap:10px"><span class="plibIcon" aria-hidden="true" style="width:28px;height:28px;border-radius:8px">'+wkSportIcon(x)+'</span>'+esc(x)+'</span></button>'}):'<p class="small">Keine Treffer für diese Suche.</p>'
+  h+=avail.length?sportTileGrid(avail,"sport2add"):'<p class="small">Keine Treffer für diese Suche.</p>'
  }else h+='<p class="small">Alle Sportarten sind bereits ausgewählt oder kombiniert.</p>';
  h+=planArchiveSection();
  return h}
