@@ -648,6 +648,9 @@ andere Animation in der App). */
 .atlasbox{display:block;width:100%;text-align:left;font:inherit;margin-top:6px;padding:13px 14px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--line);position:relative;z-index:1;cursor:pointer}
 .atlashead{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .atlasdot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+/* Icon-First-Design: Statistiken/Diagramm-Icon statt des reinen Punkts - atlasInsight() selbst
+   bleibt unveraendert (liefert weiterhin genau EINE Erkenntnis als Text). */
+.atlasIco{flex:none;width:14px;height:14px;color:var(--accent2)}
 .atlaslabel{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .atlastxt{font-size:13px;line-height:1.5;color:var(--ink);margin:0}
 .ascCoreLbl{display:block;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 2px}
@@ -690,6 +693,23 @@ andere Animation in der App). */
    jede Klapp-/Chevron-Logik. .heuteUnit ist die neue kompakte Karte pro echter Trainingseinheit. */
 .trHead{display:flex;align-items:center;gap:14px;width:100%;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--glass-radius-lg);padding:14px 16px;margin:12px 0 0;text-align:left;box-shadow:var(--glass-shadow)}
 .trIcon{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcicesoft,rgba(127,217,255,.15));color:var(--accent2)}
+/* Icon-First-Design (Auftrag Abschnitt 8): einheitliche Icon-Sprache fuer die Heute-Ansicht.
+   .stIcon (Tagesstatus-Kacheln) und .tcIco (Kopfbereich-Zeilen) folgen demselben Rund-Abzeichen-
+   Muster wie das bestehende .trIcon (Trainingseinheiten) - selbe Groessenklasse, dieselbe
+   violette/cyanfarbene Akzentfarbe (Auftrag Punkt 5), kein neuer Stil. Icon = Kategorie/Identitaet
+   (immer gleich eingefaerbt); Schweregrad (gut/neutral/kritisch) wird weiterhin wie bisher schon
+   bei der Regeneration (recStufe/RECOVERY_COLOR_VAR) ueber die TEXTFARBE des Werts vermittelt
+   (.stOk/.stWarn/.stBad), nicht durch wechselnde Icon-Farben - das haelt die Icons selbst "dezent"
+   (Auftrag Punkt 5) und konsistent, unabhaengig vom aktuellen Wert. */
+.stIcon{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcviolettint,rgba(121,80,232,.13));color:var(--accent);margin-bottom:7px}
+.stVal.stOk{color:var(--tr-ok)}
+.stVal.stWarn{color:var(--tr-hart)}
+.stVal.stBad{color:var(--tr-miss)}
+.tcIco{display:inline-flex;vertical-align:-4px;width:17px;height:17px;color:var(--accent2);margin-right:5px}
+.pill.pill-ok{color:var(--tr-ok)}
+.pill.pill-warn{color:var(--tr-hart)}
+.pill.pill-bad{color:var(--tr-miss)}
+.linkIco{display:inline-flex;vertical-align:-3px;width:15px;height:15px;margin-right:4px;color:var(--accent2)}
 .trLbl{flex:1;font-size:13px;line-height:1.3;color:var(--mute)}
 .trLbl b{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
 .trBodyInner>:first-child{margin-top:12px}
@@ -4751,7 +4771,7 @@ function energyCore(){
  // dekorativen) 3D-Kugel selbst - sonst waere die Erholungs-/Leistungsansicht per Tastatur
  // oder Screenreader gar nicht erreichbar. Tippen/Klicken auf die Kugel funktioniert zusaetzlich
  // (siehe Pointerup-Handler weiter unten, EC.moved-Schwelle unterscheidet Tap von Dreh-Geste).
- h+='<button type="button" class="ecPerfBtn" data-a="perfopen">'+(recStufe?"Erholung: "+RECOVERY_LBL[recStufe]+" · ":"")+'Trend ansehen →</button>';
+ h+='<button type="button" class="ecPerfBtn" data-a="perfopen"><span class="linkIco" aria-hidden="true">'+CHARTICON+'</span>'+(recStufe?"Erholung: "+RECOVERY_LBL[recStufe]+" · ":"")+'Trend ansehen →</button>';
  return h}
 // AUFTRAG "Master-Optimierung der Heute-Ansicht" (umgesetzt ab v232): tagUeberblick() (eine
 // einzelne grosse "Dein Tag im Ueberblick"-Karte) ersetzt durch drei eigenstaendige Funktionen,
@@ -4768,11 +4788,14 @@ function energyCore(){
 // Dopplung.
 function tagKontext(){
  var today=dk(new Date()),dgVal=s.dgoal[today]||"",h="";
- if(s.dgoalOpen)h+='<div class="tcRow" style="align-items:center"><span class="tcLbl">Tagesziel</span><span style="display:flex;gap:6px;align-items:center"><input class="tcInp" data-k="dgoal:'+today+'" value="'+esc(dgVal)+'" placeholder="z.B. Technik sauber" maxlength="40"><button class="link tclink" data-a="dgoalopen">Fertig</button></span></div>';
- else if(dgVal.trim())h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><span class="tcVal">'+esc(dgVal)+'<button class="link tclink" data-a="dgoalopen" style="display:block;margin-top:2px;text-align:right">Ändern</button></span></div>';
- else h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><button class="link tclink" data-a="dgoalopen">Eintragen</button></div>';
+ // Icon-First-Design: Ziel-/Kalender-Icon vor dem Label (Auftrag: "Kalender und Termine:
+ // Kalender-Icon"), Label-Text bleibt erhalten (Entscheidung: Icon ergaenzt, ersetzt nicht).
+ var goalLbl='<span class="tcIco" aria-hidden="true">'+GOALICON+'</span>Tagesziel';
+ if(s.dgoalOpen)h+='<div class="tcRow" style="align-items:center"><span class="tcLbl">'+goalLbl+'</span><span style="display:flex;gap:6px;align-items:center"><input class="tcInp" data-k="dgoal:'+today+'" value="'+esc(dgVal)+'" placeholder="z.B. Technik sauber" maxlength="40"><button class="link tclink" data-a="dgoalopen">Fertig</button></span></div>';
+ else if(dgVal.trim())h+='<div class="tcRow"><span class="tcLbl">'+goalLbl+'</span><span class="tcVal">'+esc(dgVal)+'<button class="link tclink" data-a="dgoalopen" style="display:block;margin-top:2px;text-align:right">Ändern</button></span></div>';
+ else h+='<div class="tcRow"><span class="tcLbl">'+goalLbl+'</span><button class="link tclink" data-a="dgoalopen">Eintragen</button></div>';
  var ev=eventLine();
- if(ev)h+='<div class="tcRow"><span class="tcLbl">'+esc(ev.label)+'</span><span class="tcVal">'+esc(ev.txt)+'</span></div>';
+ if(ev)h+='<div class="tcRow"><span class="tcLbl"><span class="tcIco" aria-hidden="true">'+CALICON+'</span>'+esc(ev.label)+'</span><span class="tcVal">'+esc(ev.txt)+'</span></div>';
  return'<div class="tcRows">'+h+'</div>'}
 // Tagesstatus als 2x2-Kachelraster. Zeigt ausschliesslich bereits vorhandene Werte, keine neue
 // Datenquelle (Auftrag Punkt 6/7: "Nicht vorhandene Daten duerfen nicht durch erfundene Werte
@@ -4790,6 +4813,14 @@ function tagKontext(){
 //    ("wie hart hat sich die Einheit angefuehlt"), nur anders ausgedrueckt - deshalb hier im
 //    Detail der Trainingsbelastungs-Kachel zusammengefasst statt als eigene, fuenfte Kachel
 //    (Auftrag Punkt 13: "doppelte Informationen zusammenfassen").
+// Icon-First-Design: Schweregrad-Klassen fuer die vier Tagesstatus-Werte (gut/neutral/kritisch),
+// dieselbe Dreiteilung, die RECOVERY_COLOR_VAR fuer die Regeneration bereits vorgibt - hier nur
+// auf die anderen drei Werte uebertragen, keine neue Farbskala erfunden.
+function feSevCls(idx){return idx<=1?"stOk":idx===2?"stWarn":"stBad"}
+var REC_SEV={erholt:"stOk",gleichgewicht:"stWarn",angespannt:"stBad"};
+function soreSevCls(idx){return idx===0?"stOk":idx===1?"stWarn":"stBad"}
+function rpeSevCls(n){return n<=3?"stOk":n<=6?"stWarn":"stBad"}
+function sfSevCls(idx){return idx<=1?"pill-ok":idx===2?"pill-warn":"pill-bad"}
 function tagesStatus(){
  var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
  var L1=itemsFor(1),core1=L1.filter(function(i){return i.core}),cd1=core1.filter(function(i){return s.done[keyFor(1,i)]}).length;
@@ -4800,15 +4831,15 @@ function tagesStatus(){
  var today=dk(new Date()),feelIdx=s.feel[today],energyLbl=feelIdx!==undefined?FE[feelIdx][1]:null;
  var recStufe=recoveryStufe(today),rh=regenHint(r,all,typ,rpeAvg,soreMax),open=s.statusOpen;
  var h='<p class="hint" style="margin:0 0 7px">Tagesstatus</p><div class="statusGrid">';
- h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="energie" aria-expanded="'+(open==="energie")+'"><b>Energielevel</b>'+(energyLbl?'<span class="stVal">'+esc(energyLbl)+'</span>':'<span class="stVal stMuted">Noch nicht angegeben</span>')+'</button>';
- h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="regen" aria-expanded="'+(open==="regen")+'"><b>Regeneration</b>'+(recStufe?'<span class="stVal">'+esc(RECOVERY_LBL[recStufe])+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
- h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="muskel" aria-expanded="'+(open==="muskel")+'"><b>Muskelstatus</b>'+(soreMax!=null?'<span class="stVal">'+esc(SORE[soreMax])+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
- h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="belastung" aria-expanded="'+(open==="belastung")+'"><b>Trainingsbelastung</b>'+(rpeAvg!=null?'<span class="stVal">'+rpeAvg+' / 10</span><span class="stSub">'+rpeLabel(rpeAvg)+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="energie" aria-expanded="'+(open==="energie")+'"><span class="stIcon" aria-hidden="true">'+BATTERYICON+'</span><b>Energielevel</b>'+(feelIdx!==undefined?'<span class="stVal '+feSevCls(feelIdx)+'">'+esc(energyLbl)+'</span>':'<span class="stVal stMuted">Noch nicht angegeben</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="regen" aria-expanded="'+(open==="regen")+'"><span class="stIcon" aria-hidden="true">'+MOONICON+'</span><b>Regeneration</b>'+(recStufe?'<span class="stVal '+REC_SEV[recStufe]+'">'+esc(RECOVERY_LBL[recStufe])+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="muskel" aria-expanded="'+(open==="muskel")+'"><span class="stIcon" aria-hidden="true">'+MUSCLEICON+'</span><b>Muskelstatus</b>'+(soreMax!=null?'<span class="stVal '+soreSevCls(soreMax)+'">'+esc(SORE[soreMax])+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="belastung" aria-expanded="'+(open==="belastung")+'"><span class="stIcon" aria-hidden="true">'+TACHOICON+'</span><b>Trainingsbelastung</b>'+(rpeAvg!=null?'<span class="stVal '+rpeSevCls(rpeAvg)+'">'+rpeAvg+' / 10</span><span class="stSub">'+rpeLabel(rpeAvg)+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
  h+='</div>';
  if(open==="energie")h+='<div class="det" style="margin:0 0 16px"><b>Energielevel'+(energyLbl?": "+esc(energyLbl):'')+'</b><p class="small" style="margin:6px 0 10px">Dein Gefühl beim Morgen-Check-in.</p><button class="link" data-a="feelchg">'+(energyLbl?"Ändern":"Angeben")+'</button></div>';
- if(open==="regen"){h+='<div class="det" style="margin:0 0 16px"><b>Regeneration'+(recStufe?": "+esc(RECOVERY_LBL[recStufe]):'')+'</b><p class="small" style="margin:6px 0 10px">'+(recStufe?"Aus Morgen-Check-in und Belastung der letzten Tage berechnet.":"Trag dein Morgen-Gefühl ein, dann berechnet Ascevo deine Erholung.")+'</p>';if(rh)h+='<p class="small" style="margin:0 0 10px">'+esc(rh)+'</p>';h+='<button class="link" data-a="perfopen">Trend ansehen →</button></div>'}
+ if(open==="regen"){h+='<div class="det" style="margin:0 0 16px"><b>Regeneration'+(recStufe?": "+esc(RECOVERY_LBL[recStufe]):'')+'</b><p class="small" style="margin:6px 0 10px">'+(recStufe?"Aus Morgen-Check-in und Belastung der letzten Tage berechnet.":"Trag dein Morgen-Gefühl ein, dann berechnet Ascevo deine Erholung.")+'</p>';if(rh)h+='<p class="small" style="margin:0 0 10px">'+esc(rh)+'</p>';h+='<button class="link" data-a="perfopen"><span class="linkIco" aria-hidden="true">'+CHARTICON+'</span>Trend ansehen →</button></div>'}
  if(open==="muskel")h+='<div class="det" style="margin:0 0 16px"><b>Muskelstatus'+(soreMax!=null?": "+esc(SORE[soreMax]):'')+'</b><p class="small" style="margin:6px 0 0">'+(soreMax!=null?"Höchster gemeldeter Wert aus deinen heutigen Einheiten.":"Wird nach deiner ersten Einheit heute angezeigt.")+'</p></div>';
- if(open==="belastung"){h+='<div class="det" style="margin:0 0 16px"><b>Trainingsbelastung'+(rpeAvg!=null?": "+rpeAvg+" / 10 ("+rpeLabel(rpeAvg)+")":'')+'</b><p class="small" style="margin:6px 0 '+(feelWorst!=null?"6px":"0")+'">'+(rpeAvg!=null?"Durchschnittliche Anstrengung (RPE) deiner heutigen Einheiten.":"Wird nach deiner ersten Einheit heute angezeigt.")+'</p>';if(feelWorst!=null)h+='<p class="small" style="margin:0"><span class="pill pill-v">'+SF[feelWorst][0]+' '+SF[feelWorst][1]+'</span> Körpergefühl</p>';h+='</div>'}
+ if(open==="belastung"){h+='<div class="det" style="margin:0 0 16px"><b>Trainingsbelastung'+(rpeAvg!=null?": "+rpeAvg+" / 10 ("+rpeLabel(rpeAvg)+")":'')+'</b><p class="small" style="margin:6px 0 '+(feelWorst!=null?"6px":"0")+'">'+(rpeAvg!=null?"Durchschnittliche Anstrengung (RPE) deiner heutigen Einheiten.":"Wird nach deiner ersten Einheit heute angezeigt.")+'</p>';if(feelWorst!=null)h+='<p class="small" style="margin:0"><span class="pill '+sfSevCls(feelWorst)+'">'+SF[feelWorst][1]+'</span> Körpergefühl</p>';h+='</div>'}
  return h}
 // Atlas Insight als eigener, sichtbarer Abschnitt - atlasInsight() selbst inhaltlich unveraendert
 // (liefert weiterhin genau EINE Erkenntnis, wie gefordert).
@@ -4819,7 +4850,9 @@ function atlasBox(){
  if(twice){var L2=itemsFor(2),core2=L2.filter(function(i){return i.core}),cd2=core2.filter(function(i){return s.done[keyFor(2,i)]}).length;core+=core2.length;cd+=cd2}
  var all=core>0&&cd===core,rpeAvg=todayRpeAvg(),feelWorst=todayFeelWorst();
  var today=dk(new Date()),feelIdx=s.feel[today],energyLbl=feelIdx!==undefined?FE[feelIdx][1]:null;
- return'<button class="atlasbox" data-a="chatopen" aria-label="Ascevo-Insight im Chat öffnen"><div class="atlashead"><span class="atlasdot" aria-hidden="true"></span><span class="atlaslabel">Ascevo Insight</span></div><p class="atlastxt">'+esc(atlasInsight(r,all,cd,core,rpeAvg,feelWorst,energyLbl))+'</p></button>'}
+ // Icon-First-Design: Statistiken/Diagramm-Icon statt des reinen Punkts (.atlasdot) -
+ // atlasInsight() selbst bleibt unveraendert, weiterhin genau EINE Erkenntnis als Text.
+ return'<button class="atlasbox" data-a="chatopen" aria-label="Ascevo-Insight im Chat öffnen"><div class="atlashead"><span class="atlasIco" aria-hidden="true">'+CHARTICON+'</span><span class="atlaslabel">Ascevo Insight</span></div><p class="atlastxt">'+esc(atlasInsight(r,all,cd,core,rpeAvg,feelWorst,energyLbl))+'</p></button>'}
 // Zeigt einen frisch eingetragenen Bestwert (heute/gestern) noch einmal sichtbar an - nicht
 // dauerhaft, damit die Heute-Seite nicht mit alten Bestwerten zugestellt wird.
 function prFlagRecent(){
@@ -5085,6 +5118,19 @@ function einheitBlock(slot){
  h+='<div class="list">'+L.map(function(i){return isSessItem(i.id)?unitCard(slot,i,[txt,w[1]]):unitRow(slot,i)}).join("")+'</div>';
  return h}
 var TRAINICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="6" height="10" rx="1"/><path d="M5 10v4M3 9v6M19 10v4M21 9v6"/></svg>';
+// AUFTRAG "Master-Optimierung der Heute-Ansicht", Abschnitt 8 ("Icon-First-Design"): neue,
+// einheitliche Icon-Sprache (gleicher Strichstil/-staerke wie TRAINICON: 24x24 Viewbox,
+// stroke-width 1.8, runde Kappen) fuer die Heute-Ansicht. Trainingseinheiten (TRAINICON,
+// Hantel) und Wochenfortschritt (progressRing(), Fortschrittskreis) erfuellten die Vorgabe
+// bereits vor diesem Auftrag - hier nur die bisher fehlenden Kategorien ergaenzt.
+function icoWrap(svg,size){return'<svg viewBox="0 0 24 24" width="'+(size||20)+'" height="'+(size||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg>'}
+var BATTERYICON=icoWrap('<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><rect x="6" y="9.5" width="7" height="5" rx="1" fill="currentColor" stroke="none"/>');
+var MOONICON=icoWrap('<path d="M20.2 13.6A8 8 0 1 1 10.4 3.8 6.5 6.5 0 0 0 20.2 13.6z"/>');
+var TACHOICON=icoWrap('<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l3.5-4.5"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/>');
+var MUSCLEICON=icoWrap('<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-15 12 12)"/><circle cx="8.3" cy="10.6" r=".6" fill="currentColor" stroke="none"/><circle cx="15.3" cy="13.2" r=".6" fill="currentColor" stroke="none"/>');
+var CALICON=icoWrap('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v4M16 3v4"/>');
+var GOALICON=icoWrap('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor" stroke="none"/>');
+var CHARTICON=icoWrap('<path d="M3 20h18"/><path d="M6 20v-7M12 20V6M18 20v-10"/>');
 // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 2 (Abschnitt 5): wieder aufklappbar,
 // standardmaessig GESCHLOSSEN - bewusster Kurswechsel gegenueber HEUTE 2.0 (Auftrag Teil 2, Punkt
 // 7, dort "muessen ohne zusaetzlichen Klick sichtbar sein"), vom Nutzer nach Ruecksprache
