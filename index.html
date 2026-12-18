@@ -596,6 +596,21 @@ andere Animation in der App). */
 .tcVal{font-size:13px;font-weight:700;color:var(--ink);text-align:right}
 .tcSub{display:block;font-size:11px;font-weight:400;color:var(--mute2);text-align:right;margin-top:1px}
 .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+/* AUFTRAG "Master-Optimierung der Heute-Ansicht": Tagesziel/Ereignis jetzt frei im Kopfbereich
+   (vorher innerhalb der .tagcard-Kartenwand) - eigener, schlichter Rahmen statt der Glow-Karte, da
+   Abschnitt 3 des Auftrags fuer den Kopfbereich ausdruecklich "kompakt" und ohne zusaetzliche
+   Kennzahlen verlangt. */
+.tcRows{margin:10px 0 16px;border:1.5px solid var(--line);border-radius:14px;padding:2px 14px;background:var(--surface)}
+.tcRows .tcRow{border-top-color:var(--line)}
+/* Tagesstatus-Kachelraster (Abschnitt 4/6): bewusst an .modcard/.modrow angelehnt (gleiche
+   Kartensprache wie Wochenfortschritt/"Weitere Bereiche"), aber als <button> fuer die
+   Detail-Ansicht pro Kachel. */
+.statusGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.statusTile b{display:block;font-size:11.5px;font-weight:600;margin-bottom:6px;color:var(--mute)}
+.statusTile .stVal{font-size:16px;font-weight:700;color:var(--ink);display:block}
+.statusTile .stVal.stMuted{font-size:12.5px;font-weight:600;color:var(--mute2)}
+.statusTile .stSub{font-size:11.5px;color:var(--mute2);display:block;margin-top:2px}
 .plibCard{margin:0 0 14px}
 .plibIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink));border:1.5px solid var(--line)}
 .psearch{width:100%;box-sizing:border-box;padding:11px 14px;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);margin:0 0 12px}
@@ -801,7 +816,7 @@ leicht:["Leichter Tag: Bewegung ohne Druck hält den Rhythmus, die Erholung läu
 ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Streak.","Erholung und Anpassung, z. B. Kellmann et al. 2018"]};
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
-name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,perfOpen:false,perfRange:"4w",
+name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,perfOpen:false,perfRange:"4w",statusOpen:null,
 week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
 // Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
 // Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
@@ -4432,12 +4447,18 @@ function lastTrainingSummary(){
 function weekGoalTarget(){
  var map={"1–2 Einheiten":2,"3–4 Einheiten":4,"5–6 Einheiten":6,"Täglich":7,"Zweimal täglich":7};
  return map[s.freq]||4}
-function modRow(){
+// AUFTRAG "Master-Optimierung der Heute-Ansicht" (Abschnitt 9): kompakter Wochenfortschritt als
+// eigener, immer sichtbarer Abschnitt am Seitenende (vorher Teil von modRow(), nur hinter
+// "Mehr anzeigen" sichtbar) - exakt dieselben Werte (myWeekCount()/weekGoalTarget()), nur jetzt
+// ohne Zusatzklick erreichbar. Die Detail-Wochenbelastung bleibt bewusst im Wochenplan-Tab
+// (Auftrag: "Die detaillierte Wochenbelastung bleibt im Wochenplan").
+function wochenFortschritt(){
  var wgt=weekGoalTarget(),wc=myWeekCount();
- var h='<p class="hint" style="margin:0 0 7px">Weitere Bereiche</p><div class="modrow modrow1">';
- h+='<div class="modcard"><b>Wochenziel</b><div class="modring">'+progressRing(wc,wgt)+'<div><span class="modval">'+wc+'/'+wgt+'</span><span class="modsub">Einheiten</span></div></div></div>';
- h+='</div><div class="modstrip"><b>Ernährung</b><span>Folgt später</span></div>';
- return h}
+ return'<p class="hint" style="margin:0 0 7px">Wochenfortschritt</p><div class="modrow modrow1"><div class="modcard"><b>Diese Woche</b><div class="modring">'+progressRing(wc,wgt)+'<div><span class="modval">'+wc+'/'+wgt+'</span><span class="modsub">Einheiten erledigt</span></div></div></div></div>'}
+// Nur noch der Ernaehrungs-Platzhalter - das Wochenziel ist in wochenFortschritt() umgezogen
+// (s.o.), bleibt aber inhaltlich exakt gleich, nur jetzt immer sichtbar statt hinter diesem Klick.
+function modRow(){
+ return'<p class="hint" style="margin:0 0 7px">Weitere Bereiche</p><div class="modstrip"><b>Ernährung</b><span>Folgt später</span></div>'}
 // ===== "Dein Tag im Überblick" - Dashboard-Karte oben auf der Heute-Seite =====
 // Zeigt nur echte Daten: nichts wird erfunden, fehlende Felder werden weggelassen
 // oder (wo sinnvoll) mit einem Link zum Eintragen ersetzt statt mit Platzhalterwerten.
@@ -4671,41 +4692,73 @@ function energyCore(){
  // (siehe Pointerup-Handler weiter unten, EC.moved-Schwelle unterscheidet Tap von Dreh-Geste).
  h+='<button type="button" class="ecPerfBtn" data-a="perfopen">'+(recStufe?"Erholung: "+RECOVERY_LBL[recStufe]+" · ":"")+'Trend ansehen →</button>';
  return h}
-function tagUeberblick(){
- var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
- var L1=itemsFor(1),core1=L1.filter(function(i){return i.core}),cd1=core1.filter(function(i){return s.done[keyFor(1,i)]}).length;
- var core=core1.length,cd=cd1,typ=s.type;
- if(twice){var L2=itemsFor(2),core2=L2.filter(function(i){return i.core}),cd2=core2.filter(function(i){return s.done[keyFor(2,i)]}).length;core+=core2.length;cd+=cd2}
- var all=core>0&&cd===core;
- var statusLbl=r?"Pause":all?"Erledigt":cd>0?"Teilweise erledigt":"Geplant";
- var typLbl=r?"Pause":twice?tl(s.type)+" + "+tl(s.type2):tl(typ);
- var rpeAvg=todayRpeAvg(),soreMax=todaySoreMax(),feelWorst=todayFeelWorst();
- var feelIdx=s.feel[dk(new Date())],energyLbl=feelIdx!==undefined?FE[feelIdx][1]:null;
- var lt=lastTrainingSummary(),ltToday=lt&&lt.date&&dk(new Date(lt.date))===dk(new Date())?lt:null;
- var greet=r?"Pause heute. Dein Streak läuft weiter.":all?"Du bist auf einem guten Weg.":cd>0?"Weiter so, du bist mittendrin.":"Dein Tag liegt noch vor dir.";
- var h='<div class="tagcard'+(all?" done":"")+'"><div class="glow-v" aria-hidden="true"></div><div class="glow-i" aria-hidden="true"></div>';
- h+='<div class="tcTop"><div><span class="tcGreet">Dein Tag im Überblick</span><span class="tcStatusTxt">'+esc(greet)+'</span></div></div>';
- // Heute-Redesign Schritt 2, Nutzer-bestaetigt: die Kernpunkte-Zahl stand hier als Dopplung der
- // zentralen ecSummary-Fortschrittsanzeige weiter oben - nur noch die Wearable-Trainingsdauer
- // (falls vorhanden) als Zusatzinfo, sonst kein zweiter Fortschrittswert mehr.
- h+='<div class="tcRow"><span class="tcLbl">Training</span><span class="tcVal">'+esc(typLbl)+' · '+esc(statusLbl)+(ltToday&&ltToday.durationSec!=null?'<span class="tcSub">'+esc(fmtWearDur(ltToday.durationSec))+(ltToday.sport?' · '+esc(fmtWearSport(ltToday.sport)):'')+'</span>':'')+'</span></div>';
- var today=dk(new Date()),dgVal=s.dgoal[today]||"";
+// AUFTRAG "Master-Optimierung der Heute-Ansicht" (umgesetzt ab v232): tagUeberblick() (eine
+// einzelne grosse "Dein Tag im Ueberblick"-Karte) ersetzt durch drei eigenstaendige Funktionen,
+// die der neuen Informationsarchitektur folgen - siehe heute() fuer die Reihenfolge:
+//  - tagKontext(): Tagesziel + naechstes Ereignis, jetzt Teil des Kopfbereichs (Abschnitt 1,
+//    "Kopfbereich UND Trainingskontext").
+//  - tagesStatus(): neues 2x2-Kachelraster (Abschnitt 4/6).
+//  - atlasBox(): Atlas Insight als eigener, sichtbarer Abschnitt (Abschnitt 5/8).
+// Die bisherige "Training"-Zeile (Typ+Status) ist ersatzlos entfallen - reine Dopplung von
+// Sphere (ecSummary, "Tagesfortschritt") und der jetzt direkt darunter sichtbaren
+// Trainingseinheiten-Liste. Der generische Begruessungstext ("Du bist auf einem guten Weg." etc.)
+// ist ebenfalls entfallen - Atlas Insight liefert bereits eine konkretere, datenbasierte Einordnung
+// desselben Sachverhalts; beides nebeneinander waere genau die vom Auftrag (Punkt 13) kritisierte
+// Dopplung.
+function tagKontext(){
+ var today=dk(new Date()),dgVal=s.dgoal[today]||"",h="";
  if(s.dgoalOpen)h+='<div class="tcRow" style="align-items:center"><span class="tcLbl">Tagesziel</span><span style="display:flex;gap:6px;align-items:center"><input class="tcInp" data-k="dgoal:'+today+'" value="'+esc(dgVal)+'" placeholder="z.B. Technik sauber" maxlength="40"><button class="link tclink" data-a="dgoalopen">Fertig</button></span></div>';
  else if(dgVal.trim())h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><span class="tcVal">'+esc(dgVal)+'<button class="link tclink" data-a="dgoalopen" style="display:block;margin-top:2px;text-align:right">Ändern</button></span></div>';
  else h+='<div class="tcRow"><span class="tcLbl">Tagesziel</span><button class="link tclink" data-a="dgoalopen">Eintragen</button></div>';
  var ev=eventLine();
  if(ev)h+='<div class="tcRow"><span class="tcLbl">'+esc(ev.label)+'</span><span class="tcVal">'+esc(ev.txt)+'</span></div>';
- if(rpeAvg!=null)h+='<div class="tcRow"><span class="tcLbl">Trainingsintensität</span><span class="tcVal">'+rpeAvg+' / 10<span class="tcSub">'+rpeLabel(rpeAvg)+'</span></span></div>';
- if(feelWorst!=null)h+='<div class="tcRow"><span class="tcLbl">Körpergefühl</span><span class="pill pill-v">'+SF[feelWorst][0]+' '+SF[feelWorst][1]+'</span></div>';
- // HEUTE 2.0 (Auftrag Teil 2, Punkt 10): Energielevel direkt hier eintragbar/aenderbar statt ueber
- // einen zweiten, separaten Button weiter unten auf der Seite (siehe heute(), entfernt).
- if(energyLbl)h+='<div class="tcRow"><span class="tcLbl">Energielevel</span><span style="text-align:right"><span class="pill pill-i">'+esc(energyLbl)+'</span><button class="link tclink" data-a="feelchg" style="display:block;margin-top:2px">Ändern</button></span></div>';
- else h+='<div class="tcRow"><span class="tcLbl">Energielevel</span><button class="link tclink" data-a="feelchg">Angeben</button></div>';
- if(soreMax!=null)h+='<div class="tcRow"><span class="tcLbl">Muskelkater</span><span class="tcVal">'+SORE[soreMax]+'</span></div>';
- var regen=regenHint(r,all,typ,rpeAvg,soreMax);
- if(regen)h+='<div class="tcRow"><span class="tcLbl">Regeneration</span><span class="tcVal" style="font-weight:400;text-align:right">'+esc(regen)+'</span></div>';
- h+='<button class="atlasbox" data-a="chatopen" aria-label="Ascevo-Insight im Chat öffnen"><div class="atlashead"><span class="atlasdot" aria-hidden="true"></span><span class="atlaslabel">Ascevo Insight</span></div><p class="atlastxt">'+esc(atlasInsight(r,all,cd,core,rpeAvg,feelWorst,energyLbl))+'</p></button>';
- return h+'</div>'}
+ return'<div class="tcRows">'+h+'</div>'}
+// Tagesstatus als 2x2-Kachelraster. Zeigt ausschliesslich bereits vorhandene Werte, keine neue
+// Datenquelle (Auftrag Punkt 6/7: "Nicht vorhandene Daten duerfen nicht durch erfundene Werte
+// ersetzt werden"):
+//  - Energielevel: manueller Morgen-Check-in (FE/s.feel), wie zuvor.
+//  - Regeneration: Phase-4-Recovery-Score (recoveryStufe()) statt der aelteren, nur bei komplett
+//    erledigtem Tag verfuegbaren regenHint()-Textregel - dieselbe Frage ("wie steht's um meine
+//    Erholung"), EINE Antwort statt zwei parallelen Anzeigen. regenHint()s Text bleibt als
+//    Zusatzsatz im Detail erhalten (keine Information verloren), Tippen oeffnet denselben
+//    Trend-Screen wie der Sphere-Button (perfopen) - keine zweite, unabhaengige Regenerations-
+//    Anzeige (siehe Phase 4).
+//  - Muskelstatus: wie zuvor (todaySoreMax()).
+//  - Trainingsbelastung: RPE-Zahl wie zuvor (todayRpeAvg()); das qualitative Koerpergefuehl
+//    (SF-Pill, vorher eigene Zeile "Koerpergefuehl") beantwortet inhaltlich dieselbe Frage wie RPE
+//    ("wie hart hat sich die Einheit angefuehlt"), nur anders ausgedrueckt - deshalb hier im
+//    Detail der Trainingsbelastungs-Kachel zusammengefasst statt als eigene, fuenfte Kachel
+//    (Auftrag Punkt 13: "doppelte Informationen zusammenfassen").
+function tagesStatus(){
+ var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
+ var L1=itemsFor(1),core1=L1.filter(function(i){return i.core}),cd1=core1.filter(function(i){return s.done[keyFor(1,i)]}).length;
+ var core=core1.length,cd=cd1,typ=s.type;
+ if(twice){var L2=itemsFor(2),core2=L2.filter(function(i){return i.core}),cd2=core2.filter(function(i){return s.done[keyFor(2,i)]}).length;core+=core2.length;cd+=cd2}
+ var all=core>0&&cd===core;
+ var rpeAvg=todayRpeAvg(),soreMax=todaySoreMax(),feelWorst=todayFeelWorst();
+ var today=dk(new Date()),feelIdx=s.feel[today],energyLbl=feelIdx!==undefined?FE[feelIdx][1]:null;
+ var recStufe=recoveryStufe(today),rh=regenHint(r,all,typ,rpeAvg,soreMax),open=s.statusOpen;
+ var h='<p class="hint" style="margin:0 0 7px">Tagesstatus</p><div class="statusGrid">';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="energie" aria-expanded="'+(open==="energie")+'"><b>Energielevel</b>'+(energyLbl?'<span class="stVal">'+esc(energyLbl)+'</span>':'<span class="stVal stMuted">Noch nicht angegeben</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="regen" aria-expanded="'+(open==="regen")+'"><b>Regeneration</b>'+(recStufe?'<span class="stVal">'+esc(RECOVERY_LBL[recStufe])+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="muskel" aria-expanded="'+(open==="muskel")+'"><b>Muskelstatus</b>'+(soreMax!=null?'<span class="stVal">'+esc(SORE[soreMax])+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
+ h+='<button type="button" class="statusTile" data-a="statustoggle" data-v="belastung" aria-expanded="'+(open==="belastung")+'"><b>Trainingsbelastung</b>'+(rpeAvg!=null?'<span class="stVal">'+rpeAvg+' / 10</span><span class="stSub">'+rpeLabel(rpeAvg)+'</span>':'<span class="stVal stMuted">Noch keine Daten</span>')+'</button>';
+ h+='</div>';
+ if(open==="energie")h+='<div class="det" style="margin:0 0 16px"><b>Energielevel'+(energyLbl?": "+esc(energyLbl):'')+'</b><p class="small" style="margin:6px 0 10px">Dein Gefühl beim Morgen-Check-in.</p><button class="link" data-a="feelchg">'+(energyLbl?"Ändern":"Angeben")+'</button></div>';
+ if(open==="regen"){h+='<div class="det" style="margin:0 0 16px"><b>Regeneration'+(recStufe?": "+esc(RECOVERY_LBL[recStufe]):'')+'</b><p class="small" style="margin:6px 0 10px">'+(recStufe?"Aus Morgen-Check-in und Belastung der letzten Tage berechnet.":"Trag dein Morgen-Gefühl ein, dann berechnet Ascevo deine Erholung.")+'</p>';if(rh)h+='<p class="small" style="margin:0 0 10px">'+esc(rh)+'</p>';h+='<button class="link" data-a="perfopen">Trend ansehen →</button></div>'}
+ if(open==="muskel")h+='<div class="det" style="margin:0 0 16px"><b>Muskelstatus'+(soreMax!=null?": "+esc(SORE[soreMax]):'')+'</b><p class="small" style="margin:6px 0 0">'+(soreMax!=null?"Höchster gemeldeter Wert aus deinen heutigen Einheiten.":"Wird nach deiner ersten Einheit heute angezeigt.")+'</p></div>';
+ if(open==="belastung"){h+='<div class="det" style="margin:0 0 16px"><b>Trainingsbelastung'+(rpeAvg!=null?": "+rpeAvg+" / 10 ("+rpeLabel(rpeAvg)+")":'')+'</b><p class="small" style="margin:6px 0 '+(feelWorst!=null?"6px":"0")+'">'+(rpeAvg!=null?"Durchschnittliche Anstrengung (RPE) deiner heutigen Einheiten.":"Wird nach deiner ersten Einheit heute angezeigt.")+'</p>';if(feelWorst!=null)h+='<p class="small" style="margin:0"><span class="pill pill-v">'+SF[feelWorst][0]+' '+SF[feelWorst][1]+'</span> Körpergefühl</p>';h+='</div>'}
+ return h}
+// Atlas Insight als eigener, sichtbarer Abschnitt - atlasInsight() selbst inhaltlich unveraendert
+// (liefert weiterhin genau EINE Erkenntnis, wie gefordert).
+function atlasBox(){
+ var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
+ var L1=itemsFor(1),core1=L1.filter(function(i){return i.core}),cd1=core1.filter(function(i){return s.done[keyFor(1,i)]}).length;
+ var core=core1.length,cd=cd1;
+ if(twice){var L2=itemsFor(2),core2=L2.filter(function(i){return i.core}),cd2=core2.filter(function(i){return s.done[keyFor(2,i)]}).length;core+=core2.length;cd+=cd2}
+ var all=core>0&&cd===core,rpeAvg=todayRpeAvg(),feelWorst=todayFeelWorst();
+ var today=dk(new Date()),feelIdx=s.feel[today],energyLbl=feelIdx!==undefined?FE[feelIdx][1]:null;
+ return'<button class="atlasbox" data-a="chatopen" aria-label="Ascevo-Insight im Chat öffnen"><div class="atlashead"><span class="atlasdot" aria-hidden="true"></span><span class="atlaslabel">Ascevo Insight</span></div><p class="atlastxt">'+esc(atlasInsight(r,all,cd,core,rpeAvg,feelWorst,energyLbl))+'</p></button>'}
 // Zeigt einen frisch eingetragenen Bestwert (heute/gestern) noch einmal sichtbar an - nicht
 // dauerhaft, damit die Heute-Seite nicht mit alten Bestwerten zugestellt wird.
 function prFlagRecent(){
@@ -4987,11 +5040,21 @@ function heute(){
  var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">ℹ️</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
  if(s.redoConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Wirklich neu starten?</b> Dein aktiver Plan, deine Wochen-Änderungen und dein Rennplan gehen dabei verloren.<div class="fb"><button class="cta" data-a="redo2">Ja, neu starten</button><button class="link" data-a="redocancel">Abbrechen</button></div></div>';
  h+='<div class="goal"><b>Ziel: '+s.goal+'</b><span>'+phText(G())+(fx()?' · Fokus: '+esc(fx()):'')+'</span></div>';
- // Heute-Redesign Schritt 2: neue Abschnitts-Reihenfolge (abgestimmt) - Performance Core +
- // zentrale Fortschrittsanzeige (energyCore()) zuerst, dann das einklappbare "Dein Training"
- // (Wearable-Hinweis + Trainingskarte), DANACH erst "Dein Tag im Ueberblick" (tagUeberblick(),
- // darin am Ende "Ascevo Insight"). Vorher stand tagUeberblick() vor der Trainingskarte - reine
- // Reihenfolge-Aenderung, keine der beiden Funktionen inhaltlich veraendert.
+ // AUFTRAG "Master-Optimierung der Heute-Ansicht" (umgesetzt ab v232): neue Informationsarchitektur,
+ // Abschnitte 1-6 in genau dieser Reihenfolge:
+ //  1. Kopfbereich + Trainingskontext: obiger Kopf (Begruessung/Name/Streak/Ziel/Block/Fokus) +
+ //     tagKontext() (Tagesziel, naechstes Ereignis - umgezogen aus der frueheren tagUeberblick()).
+ //  2. Sphere + Tagesfortschritt: energyCore(), unveraendert.
+ //  3. Heutige Trainingseinheiten: wearTodaySuggestion()+trainCard(...), unveraendert (die
+ //     Aufklapp-Umstellung selbst ist eine spaetere, eigene Etappe). Direkt im Anschluss: Pause-
+ //     Status/"Ich konnte nicht trainieren" - gehoert inhaltlich zur Frage "wurde heute trainiert".
+ //  4. Kompakter Tagesstatus: tagesStatus(), neu (siehe dort).
+ //  5. Atlas Insight: atlasBox(), neu eigener Abschnitt (siehe dort).
+ //  6. Kompakter Wochenfortschritt: wochenFortschritt(), neu immer sichtbar (siehe dort).
+ // Alles danach (Bestwert-Hinweis, "Mehr anzeigen" mit den aelteren Zusatzkarten, Bestwert-
+ // Eintragen) ist bewusst NICHT Teil der neuen 6er-Architektur, bleibt aber unveraendert erhalten -
+ // "keine bestehende Funktion darf verloren gehen".
+ if(s.ready&&!s.redoConfirm)h+=tagKontext();
  if(s.ready&&!s.redoConfirm)h+=energyCore();
  h+=wearTodaySuggestion();
  if(twice){
@@ -5008,8 +5071,8 @@ function heute(){
   trInner+='<div class="list">'+L.map(function(i){return isSessItem(i.id)?unitCard(1,i,[txt,w[1]]):unitRow(1,i)}).join("")+'</div>';
   h+=trainCard(trInner,1,r);
  }
- if(s.ready&&!s.redoConfirm)h+=tagUeberblick();
  h+=r?pauseUI(r):'<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:12px 0 0" data-a="offt">Ich konnte nicht trainieren</button>';
+ if(s.ready&&!s.redoConfirm){h+=tagesStatus();h+=atlasBox();h+=wochenFortschritt()}
  h+=prFlagRecent();
  h+='<button class="link" data-a="heutemore" style="margin-top:8px;display:block">'+(s.heuteMore?'Weniger anzeigen':'Mehr anzeigen')+'</button>';
  if(s.heuteMore){h+=cornerSlot();h+=stufeCard2();h+=modRow();h+=loadCard()}
@@ -5680,6 +5743,10 @@ function act(a,v){
  // PHASE 4 (Performance-Dashboard): Trend-Sheet oeffnen/schliessen/Zeitraum wechseln - rein
  // transiente UI-Flags, analog chatopen/chatclose.
  if(a==="perfopen")s.perfOpen=true;if(a==="perfclose")s.perfOpen=false;if(a==="perfrange")s.perfRange=v;
+ // AUFTRAG "Master-Optimierung der Heute-Ansicht": Tagesstatus-Kacheln (tagesStatus()) - Klick auf
+ // dieselbe Kachel schliesst sie wieder (toggle), Klick auf eine andere wechselt direkt um, wie bei
+ // vergleichbaren Mustern im Bestand (z.B. s.huOpen).
+ if(a==="statustoggle")s.statusOpen=s.statusOpen===v?null:v;
  if(a==="chatsend"){var ctxt=(s.chatInput||"").trim();if(!ctxt)return;s.chat.push({r:"u",t:ctxt},{r:"c",t:cornerAnswer(ctxt)});s.chatInput="";save()}
  if(a==="ok"){toast("Wochenplan übernommen");return}
  if(a==="evtype"){var pp=v.split("|"),dkk=pp[0],ty=pp[1];if(ty==="turnier")s.evPick=dkk;else{s.events[dkk]={type:ty,days:1};s.evPick="";if(ty==="wk"&&!s.wk)s.wkPrompt=dkk}}
