@@ -700,6 +700,13 @@ andere Animation in der App). */
 .huBody .badge{align-self:flex-start}
 .huStat{flex:none;font-size:12px;color:var(--mute)}
 .huDet{margin-top:6px;font-size:13px}
+/* AUFTRAG "Master-Optimierung der Heute-Ansicht", Etappe 3: Start-/Abschluss-Session-Flow je
+   Trainingseinheit. */
+.sessRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.sessLive{font-size:12.5px;color:var(--mute)}
+.sessBtn{flex:none;padding:7px 14px;font-size:13px;font-weight:600;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink)}
+.sessBtn.start{width:100%;margin-top:8px;text-align:center;background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sessDone{margin-top:6px;color:var(--mute)}
 @keyframes ecflash{0%,100%{filter:brightness(1)}30%{filter:brightness(1.9)}}
 .ecWrap.ecfull .ecCore{animation:ecflash 1.1s ease-out}
 @media(prefers-reduced-motion:reduce){.ecWrap.ecfull .ecCore{animation:none!important}}
@@ -824,7 +831,7 @@ leicht:["Leichter Tag: Bewegung ohne Druck hält den Rhythmus, die Erholung läu
 ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Streak.","Erholung und Anpassung, z. B. Kellmann et al. 2018"]};
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
-name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,perfOpen:false,perfRange:"4w",statusOpen:null,trOpen:false,
+name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,perfOpen:false,perfRange:"4w",statusOpen:null,trOpen:false,sess:{},sessDur:{},
 week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
 // Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
 // Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
@@ -4134,20 +4141,37 @@ function feelRow(k){var cur=s.sfeel[k],curR=s.rpe[k],curS=s.sore[k];
  h+='<span class="small" style="margin-top:8px;display:block">Anstrengung (RPE, 1 locker - 10 maximal)</span><div class="chips" style="margin:4px 0 0">'+Array.from({length:10},function(_,i){return i+1}).map(function(n){return'<button data-a="rpe" data-v="'+k+'|'+n+'" aria-pressed="'+(curR===n)+'">'+n+'</button>'}).join("")+'</div>';
  h+='<span class="small" style="margin-top:8px;display:block">Muskelkater (optional)</span><div class="chips" style="margin:4px 0 0">'+SORE.map(function(o,n){return'<button data-a="sore" data-v="'+k+'|'+n+'" aria-pressed="'+(curS===n)+'">'+o+'</button>'}).join("")+'</div>';
  return h+'</div>'}
-// HEUTE 2.0: kompakte Karte pro ECHTER Trainingseinheit (isSessItem - nicht fuer die
-// Atlas-Zusatzvorschlaege/Mobility-Fuellzeile, die bleiben einfache Checklisten-Zeilen, siehe
-// unitRow()). Direkt sichtbar, kein Aufklappen noetig (Auftrag Teil 2, Punkt 7). "Details" nutzt
-// bewusst den bereits vorhandenen Warum-/Quelle-Text (keine neue Funktion erfunden) statt eines
-// neuen Screens - deckt sich mit deiner Antwort "Detailansicht statt neuer Timer-Funktion".
+// AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 3 (Abschnitt 5, "Start-, Fortsetzen- und
+// Abschlussfunktion"): echter Session-Flow zusaetzlich zur bestehenden Checkbox - Nutzerentscheidung
+// nach Rueckfrage: Checkbox bleibt als Schnellweg erhalten (kein Timer-Zwang), KEINE eigene
+// Pause-Funktion. "Fortsetzen" bedeutet hier bewusst Wiedererkennung: die echte Startzeit steht in
+// s.sess (localStorage-persistent ueber save()), eine laufende Einheit wird daher auch nach
+// Schliessen/Neuladen der App korrekt als laufend erkannt - ganz ohne eigene Fortsetzen-Aktion
+// oder Pause-Zustand. Die verstrichene Zeit wird bei jedem render() frisch aus der echten Startzeit
+// berechnet (kein setInterval/Live-Ticker - bisher ueberhaupt nicht im Code verwendet, und Auftrag
+// Punkt 11 verlangt "keine unnoetigen Animationen"), ist also beim naechsten Blick auf die Seite
+// immer korrekt. Fuer die Atlas-Zusatzvorschlaege/Mobility-Fuellzeile (keine echten
+// Trainingseinheiten) bleibt unitRow() unveraendert (nur Checkbox, kein Timer).
 function unitCard(slot,i,why){
- var k=slot+"|"+i.id,d=s.done[keyFor(slot,i)],open=!!s.huOpen[k];
+ var k=slot+"|"+i.id,realKey=keyFor(slot,i),d=s.done[realKey],open=!!s.huOpen[k];
+ var running=s.sess[realKey],dur=s.sessDur[realKey];
  var h='<div class="heuteUnit'+(d?" done":"")+'">';
  h+='<button class="huMain" data-a="chk" data-v="'+k+'" aria-pressed="'+!!d+'">';
  h+='<span class="huBox">'+(d?"✓":"")+'</span><span class="huBody"><span class="huName">'+i.l+'</span>'+(i.lvl?'<span class="badge '+i.lvl+'">'+tl(i.lvl)+'</span>':'')+'</span><span class="huStat">'+(d?"Erledigt":"Offen")+'</span>';
  h+='</button>';
- h+='<button class="link huDet" data-a="hudet" data-v="'+esc(k)+'">'+(open?"Details ausblenden":d?"Details":"Starten")+'</button>';
+ if(!d){
+  if(running){
+   var elapsedSec=Math.max(0,Math.round((Date.now()-running.startedAt)/1000));
+   h+='<div class="sessRow"><span class="sessLive">Läuft seit '+(elapsedSec<60?"< 1 Min.":fmtWearDur(elapsedSec))+'</span><button class="sessBtn" data-a="sessfinish" data-v="'+k+'">Abschließen</button></div>';
+  } else {
+   h+='<button class="sessBtn start" data-a="sessstart" data-v="'+k+'">▶ Starten</button>';
+  }
+ } else if(dur!=null){
+  h+='<p class="small sessDone">Dauer: '+fmtWearDur(dur)+'</p>';
+ }
+ h+='<button class="link huDet" data-a="hudet" data-v="'+esc(k)+'">'+(open?"Hintergrund ausblenden":"Hintergrund")+'</button>';
  if(open)h+='<p class="why" style="margin:6px 0 0">'+why[0]+'<button data-a="src">Quelle</button></p>'+(s.open?'<div class="src">'+why[1]+'. Beispielquelle für den Prototyp, vor dem Start fachlich prüfen lassen.</div>':'');
- if(d)h+=feelRow(keyFor(slot,i));
+ if(d)h+=feelRow(realKey);
  return h+'</div>'}
 function unitRow(slot,i){var d=s.done[keyFor(slot,i)];
  return'<button class="item'+(d?" done":"")+(i.isnew?" new":"")+'" data-a="chk" data-v="'+slot+'|'+i.id+'" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span class="lbl">'+i.l+(i.isnew&&i.w?'<span class="tag">Vorschlag von Atlas.'+i.w+'</span>':'')+'</span></button>'}
@@ -5603,7 +5627,17 @@ function act(a,v){
  if(a==="sugyes"){s.type2="leicht";s.sugSeen[dk(new Date())]=true}
  if(a==="sugno"){s.sugSeen[dk(new Date())]=true}
  if(a==="nu"){s.nu=!s.nu}
- if(a==="chk"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});s.done[k]=!s.done[k];if(!s.done[k]&&/^s\d/.test(cid)){var pre2=dk(new Date())+"_"+(cslot===2?"b2_":"")+typeFor(cslot);Object.keys(s.done).forEach(function(x){if(x.indexOf(pre2+"_fu")===0||x===pre2+"_joint")delete s.done[x]})}}
+ if(a==="chk"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});
+  // AUFTRAG "Master-Optimierung der Heute-Ansicht", Etappe 3: Checkbox bleibt der Schnellweg (ohne
+  // Timer-Zwang), faengt eine evtl. laufende Session aber sauber ab - wird waehrend des Laufens
+  // direkt abgehakt, zaehlt die bis dahin verstrichene Zeit noch mit statt sie zu verwerfen.
+  if(!s.done[k]&&s.sess[k])s.sessDur[k]=Math.max(0,Math.round((Date.now()-s.sess[k].startedAt)/1000));
+  delete s.sess[k];
+  s.done[k]=!s.done[k];if(!s.done[k]&&/^s\d/.test(cid)){var pre2=dk(new Date())+"_"+(cslot===2?"b2_":"")+typeFor(cslot);Object.keys(s.done).forEach(function(x){if(x.indexOf(pre2+"_fu")===0||x===pre2+"_joint")delete s.done[x]})}}
+ if(a==="sessstart"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});s.sess[k]={startedAt:Date.now()}}
+ if(a==="sessfinish"){var cp=v.split("|"),cslot=+cp[0],cid=cp[1];var k=keyFor(cslot,{id:cid});
+  if(s.sess[k])s.sessDur[k]=Math.max(0,Math.round((Date.now()-s.sess[k].startedAt)/1000));
+  delete s.sess[k];s.done[k]=true}
  // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - "wo" waehlt jetzt IMMER den Tag v aus (kein Toggle
  // zu null mehr, da es keinen "kein Tag ausgewaehlt"-Zustand mehr gibt). Die Animation selbst
  // passiert ausserhalb von act()/render() (siehe wkGoto() + Klick-/Touch-Handler ganz unten,
