@@ -613,7 +613,14 @@ andere Animation in der App). */
    Kartensprache wie Wochenfortschritt/"Weitere Bereiche"), aber als <button> fuer die
    Detail-Ansicht pro Kachel. */
 .statusGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
-.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s ease}
+/* Icon-System-Auftrag, Abschnitt 8 ("Animationen"): die vier Tagesstatus-Kacheln hatten bisher
+   gar keine Antipp-Rueckmeldung - interaktive Icons sollen "mit einem dezenten Farbwechsel"
+   reagieren. Kurze, einmalige Skalierung + Farbumkehr des Icon-Abzeichens beim Antippen, keine
+   Dauer-Animation; reduced-motion deaktiviert wie ueberall sonst nur den Uebergang. */
+.statusTile:active{transform:scale(.97)}
+.statusTile:active .stIcon{background:var(--accent);color:#fff}
+@media(prefers-reduced-motion:reduce){.statusTile{transition:none}.stIcon{transition:none}}
 .statusTile b{display:block;font-size:11.5px;font-weight:600;margin-bottom:6px;color:var(--mute)}
 .statusTile .stVal{font-size:16px;font-weight:700;color:var(--ink);display:block}
 .statusTile .stVal.stMuted{font-size:12.5px;font-weight:600;color:var(--mute2)}
@@ -630,7 +637,9 @@ andere Animation in der App). */
 .sportGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 6px}
 .sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);transition:transform .12s ease,border-color .12s ease;-webkit-tap-highlight-color:transparent}
 .sportTile:active{transform:scale(.96);border-color:var(--accent-soft,var(--accent))}
-.sportTile .plibIcon{width:34px;height:34px;pointer-events:none}
+.sportTile .plibIcon{width:34px;height:34px;pointer-events:none;transition:color .18s ease}
+.sportTile:active .plibIcon{color:var(--accent2)}
+@media(prefers-reduced-motion:reduce){.sportTile .plibIcon{transition:none}}
 .sportTileLbl{font-size:14px;font-weight:500;line-height:1.25;word-break:break-word;pointer-events:none}
 .psearch:focus-visible{outline:2px solid var(--accent,var(--ink))}
 /* WETTKAMPF-MODUS-REDESIGN: kompaktes 2-Spalten-Grid (fest, keine breiten-basierte @media-Regel -
@@ -707,7 +716,7 @@ andere Animation in der App). */
    bei der Regeneration (recStufe/RECOVERY_COLOR_VAR) ueber die TEXTFARBE des Werts vermittelt
    (.stOk/.stWarn/.stBad), nicht durch wechselnde Icon-Farben - das haelt die Icons selbst "dezent"
    (Auftrag Punkt 5) und konsistent, unabhaengig vom aktuellen Wert. */
-.stIcon{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcviolettint,rgba(121,80,232,.13));color:var(--accent);margin-bottom:7px}
+.stIcon{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcviolettint,rgba(121,80,232,.13));color:var(--accent);margin-bottom:7px;transition:background .18s ease,color .18s ease}
 .stVal.stOk{color:var(--tr-ok)}
 .stVal.stWarn{color:var(--tr-hart)}
 .stVal.stBad{color:var(--tr-miss)}
@@ -4331,7 +4340,11 @@ var BADGETIERS=[3,7,14,30,60,100];
 function unlockedBadges(best){return BADGETIERS.filter(function(t){return (best||0)>=t})}
 function nextTier(best){var r=BADGETIERS.filter(function(t){return t>(best||0)});return r.length?r[0]:null}
 function bellIcon(fillOp,ring,star){
- return'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+ // Icon-System-Auftrag, Abschnitt 2+11 ("einheitliche Strichstaerke" / "doppelte oder
+ // unpassende Symbole identifizieren"): stroke-width war hier (und bei flameIcon(), die
+ // bewusst dieselbe Form fuer die Streak-Abzeichen wiederverwendet) bisher 1.6 - als einzige
+ // Abweichung von der sonst app-weit einheitlichen 1.8 gefunden und angeglichen.
+ return'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
  +(ring?'<circle cx="12" cy="11.3" r="10.3" stroke-width="1" opacity=".45"/>':'')
  +'<path d="M12 2.4v2"/>'
  +'<path d="M7 16.6c0-5.3 1.2-9.1 5-9.1s5 3.8 5 9.1" fill="currentColor" fill-opacity="'+fillOp+'"/>'
@@ -4344,13 +4357,19 @@ function bellIcon(fillOp,ring,star){
 // den echten Mitteilungs-Button unveraendert. Gleiche Parameter (fillOp/ring/star) wie bellIcon(),
 // damit unlockedBadges()/nextTier()/badgeChipLocked() unveraendert bleiben.
 function flameIcon(fillOp,ring,star,locked){
- return'<svg class="'+(locked?"flameicon locked-flame":"flameicon")+'" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'+(ring?' style="filter:drop-shadow(0 0 3px var(--flame))"':'')+'>'
+ return'<svg class="'+(locked?"flameicon locked-flame":"flameicon")+'" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'+(ring?' style="filter:drop-shadow(0 0 3px var(--flame))"':'')+'>'
  +'<path d="M12.2 2.3c1.8 2.9.4 5-1 6.8-1.5 1.9-2.7 3.5-2.7 5.6a3.9 3.9 0 0 0 7.8.4c.1-1.3-.3-2.2-.8-3.1.3 1.3 0 2.3-.6 3a1.8 1.8 0 0 1-3.2-1.1c-.1-1.6 1.3-2.7 2-4.3.8-1.8.6-4.1-1.5-7.3Z" fill="currentColor" fill-opacity="'+fillOp+'"/>'
  +(star?'<path d="M12 .8l.6 1.3 1.4.1-1.1.9.4 1.4-1.3-.8-1.3.8.4-1.4-1.1-.9 1.4-.1z" fill="currentColor"/>':'')
  +'</svg>'}
 function notifCount(){return liveReminders().length+MOCKNOTIFS.filter(function(x){return !s.notifRead[x.id]}).length}
 function notifBell(){var c=notifCount();
  return'<button class="notifbtn" data-a="notiftoggle" aria-label="Mitteilungen'+(c?', '+c+' neu':'')+'">'+bellIcon(c?1:0,false,false)+(c?'<span class="notifdot">'+(c>9?"9+":c)+'</span>':'')+'</button>'}
+// Icon-System-Auftrag, Abschnitt 4 nennt "Profil: Person" als Beispiel-Zuordnung - bewusst NICHT
+// uebernommen: der Button zeigt stattdessen seit laengerem den Namensinitial der Nutzerin/des
+// Nutzers in einem Kreis, eine persoenlichere, individuellere Kennzeichnung als ein generisches
+// Personen-Piktogramm und direkt im Sinne von Abschnitt 1 ("eigene visuelle Identitaet" statt
+// "wahllose Symbolsammlung"). Ein generisches Icon wuerde hier Wiedererkennbarkeit verschlechtern,
+// nicht verbessern - deshalb unveraendert gelassen, keine echte Abwaegung.
 function profileBtn(){
  return'<button class="setbtn" data-a="set" aria-label="Profil und Einstellungen"'+(s.setO?' aria-current="page"':'')+'>'+esc((s.name||"?").trim().charAt(0).toUpperCase()||"?")+'</button>'}
 function notifPanel(){var rem=liveReminders();
