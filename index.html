@@ -530,6 +530,7 @@ nav{border-top-color:var(--line)}
 .perfcard .lk.gleichgewicht{background:var(--tr-hart)}
 .perfcard .lk.angespannt{background:var(--tr-miss)}
 .seg.seg3{grid-template-columns:repeat(3,1fr)}
+.seg.seg2{grid-template-columns:repeat(2,1fr)}
 .ecPerfBtn{display:block;width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600;font-size:13.5px;color:var(--ink)}
 .ecPerfBtn:active{background:var(--surface2)}
 .streakNums{display:flex;gap:18px;margin:8px 0 2px;font-family:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -832,7 +833,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,perfOpen:false,perfRange:"4w",statusOpen:null,trOpen:false,sess:{},sessDur:{},
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,heuteDichte:"basis",ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
 // Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
 // Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
 // s.wopen, aber unabhaengig davon, ob die Tageskarte selbst auf- oder zugeklappt ist). dayDup/
@@ -5119,8 +5120,16 @@ function heute(){
  h+=r?pauseUI(r):'<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:12px 0 0" data-a="offt">Ich konnte nicht trainieren</button>';
  if(s.ready&&!s.redoConfirm){h+=tagesStatus();h+=atlasBox();h+=wochenFortschritt()}
  h+=prFlagRecent();
- h+='<button class="link" data-a="heutemore" style="margin-top:8px;display:block">'+(s.heuteMore?'Weniger anzeigen':'Mehr anzeigen')+'</button>';
- if(s.heuteMore){h+=cornerSlot();h+=stufeCard2();h+=modRow();h+=loadCard()}
+ // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 4: formaler Basis/Performance-
+ // Umschalter (Abschnitt 10) statt des frueheren "Mehr anzeigen"-Links - zeigt in der
+ // Performance-Ansicht dieselben vier Zusatzkarten wie zuvor hinter "Mehr anzeigen"
+ // (Steigerungs-/Pause-Rueckkehr-Hinweise, Belastungschart, Ernaehrungs-Platzhalter) - inhaltlich
+ // unveraendert, nur jetzt unter einem benannten, dauerhaften Umschalter statt einem vagen Link.
+ // "Grundstruktur und Navigation bleiben identisch" (Auftrag): die oberen Abschnitte 1-6 sind in
+ // beiden Ansichten exakt gleich, nur diese Zusatzkarten werden ein-/ausgeblendet.
+ var dichte=s.heuteDichte||"basis";
+ h+='<p class="hint" style="margin:14px 0 7px">Ansicht</p><div class="seg seg2" role="group" aria-label="Detailtiefe"><button data-a="dichte" data-v="basis" aria-pressed="'+(dichte==="basis")+'">Basis</button><button data-a="dichte" data-v="performance" aria-pressed="'+(dichte==="performance")+'">Performance</button></div>';
+ if(dichte==="performance"){h+=cornerSlot();h+=stufeCard2();h+=modRow();h+=loadCard()}
  h+='<button class="link" data-a="prtoggle" style="margin-top:12px;display:block">'+(s.prOpen?'Abbrechen':'Bestwert erreicht?')+'</button>';
  if(s.prOpen)h+='<div class="det" style="margin:10px 0 0"><label class="lab">Was genau war dein Bestwert?<textarea class="inp" data-k="prText" rows="2" maxlength="120" placeholder="z. B. 60kg Bankdrücken x8">'+esc(s.prText)+'</textarea></label><button class="cta" data-a="prsave">Eintragen</button><p class="small" style="margin-top:6px">Sichtbar für deine Crew, kein Zahlenvergleich - nur damit sie sich mit dir freuen können.</p></div>';
  return h;
@@ -5714,7 +5723,12 @@ function act(a,v){
  if(a==="mgo"){if(v==="leicht"||v==="ruhe")s.type=v;s.mstep=0;s.mforce=false}
  if(a==="feelchg"){s.mstep=0;s.mforce=true}
  if(a==="prtoggle"){s.prOpen=!s.prOpen;s.prText=""}
- if(a==="heutemore")s.heuteMore=!s.heuteMore;
+ // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 4 (Abschnitt 10, "Adaptive
+ // Informationsdichte"): der bisherige "Mehr anzeigen"-Link wird zum formalen Basis/Performance-
+ // Umschalter ausgebaut (Nutzerentscheidung: bestehenden Mechanismus ausbauen statt eines zweiten,
+ // parallelen Schalters) - s.heuteMore bleibt aus Altbestand-Gruenden im State, wird aber nicht
+ // mehr gelesen; s.heuteDichte ("basis"|"performance") ist jetzt massgeblich.
+ if(a==="dichte")s.heuteDichte=v;
  if(a==="hudet")s.huOpen[v]=!s.huOpen[v];
  if(a==="dgoalopen")s.dgoalOpen=!s.dgoalOpen;
  if(a==="prsave"){var ptxt=(s.prText||"").trim();if(!ptxt){toast("Schreib kurz, was dein Bestwert war.");return}s.pr.push({date:dk(new Date()),text:ptxt});if(s.pr.length>20)s.pr.shift();s.prOpen=false;s.prText="";toast(starGlyph()+"Bestwert eingetragen. Stark!");return}
