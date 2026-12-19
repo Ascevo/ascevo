@@ -42,7 +42,14 @@
 --glass-blur:0px;--glass-blur-strong:0px;
 --glass-hover:rgba(23,33,59,.04);--glass-active:rgba(23,33,59,.08);
 --glass-radius-sm:10px;--glass-radius-md:16px;--glass-radius-lg:22px;
---glass-glow-v:transparent;--glass-glow-i:transparent;
+/* MASTER-DESIGN-SYSTEM Phase 4 (Ambient-Light-System, v244): --glass-glow-v/-i waren im
+   Hellmodus bisher "transparent" (kein Glow) - eine fruehere, explizite Entscheidung
+   ("VISUELLE PREMIUM-OPTIMIERUNG", siehe Kommentar oben: Light Mode bewusst opak/klar, keine
+   Leuchteffekte). Echte Rueckfrage dazu gestellt, da der neue Auftrag "identische Funktionen in
+   Dark und Light" verlangt - Nutzerentscheidung: jetzt doch ein sehr dezenter Glow auch im
+   Hellmodus, bewusst eine Groessenordnung schwaecher als im Dunkelmodus (dort rgba(...,.45)/
+   rgba(...,.35)), abgeleitet von den bestehenden Hellmodus-Akzentfarben --accent/--accent2. */
+--glass-glow-v:rgba(132,69,230,.05);--glass-glow-i:rgba(21,155,197,.045);
 /* Wochenplan-Redesign Schritt A: eigene, von den allgemeinen Marken-Akzentfarben (--accent/
    --accent2, die ueberall fuer Buttons/CTAs/Fokus stehen) GETRENNTE Variablen nur fuer die
    Trainings-Intensitaetsstufen - so bedeutet "Mittel" nicht ploetzlich auch "ausgewaehlter Button"
@@ -99,6 +106,33 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"] .cta{background:linear-gradient(135deg,var(--tcviolet),var(--tcice))}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(900px 600px at 85% -8%,var(--glass-glow-v),transparent 60%),radial-gradient(800px 560px at -10% 95%,var(--glass-glow-i),transparent 60%),var(--bg);background-attachment:fixed,fixed,scroll;color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent;transition:background-color .3s ease,color .3s ease}
+/* MASTER-DESIGN-SYSTEM Phase 4 (Ambient-Light-System, v244): der obige html,body-Verlauf deckt
+   bereits "weicher violetter Lichtfelder"/"dezente cyan Lichtakzente"/"subtile Farbverlaeufe" ab
+   (Auftrag Abschnitt 4), ist aber statisch - es fehlten noch "langsam schwebende Lichtpunkte".
+   Dafuer bewusst NICHT die bestehenden .glow-v/.glow-i-Klassen wiederverwendet: die sind seit
+   einem frueheren Auftrag fuer EINE andere Aufgabe vorbereitet (ueber "position:absolute" an die
+   "position:relative" von .tagcard gebunden, also als Ecken-Deko INNERHALB der Hauptsportart-Karte
+   gedacht, aktuell aber nirgends tatsaechlich eingesetzt) - .tagcard dient zugleich als wiederholte
+   Listen-Karte in der Plan-Bibliothek (siehe Phase 3), ein Einsatz dort haette dieselbe "leuchtende
+   Liste" erzeugt, die in Phase 3 bewusst vermieden wurde. Stattdessen zwei neue, eigene, app-weite
+   Elemente (.ambGlowV/.ambGlowI), einmal auf Hauptseiten-Ebene eingefuegt (siehe HTML), fest
+   positioniert, click-/scroll-transparent (pointer-events:none), nutzen aber dieselben zentralen
+   --glass-glow-v/-i-Tokens wie der Hintergrund oben - keine neue Farbe erfunden. Bewegung nur ueber
+   transform (lt. Auftrag Abschnitt 6 bevorzugt: guenstig, GPU-kompositiert, kein Reflow), 18s/22s
+   Dauer (Auftrag Abschnitt 6: "12-20s Hintergrundbewegungen" - bewusst am oberen Rand, wirklich
+   LANGSAM, kein Wahrnehmbares "Wandern"), leicht versetzte Dauer zwischen beiden fuer einen
+   organischen statt synchronen Eindruck. prefers-reduced-motion deaktiviert die Bewegung komplett
+   (wie ueberall sonst in der App), die Flaechen bleiben dann einfach ruhig stehen. Zusaetzliche
+   opacity:.55 auf beiden Elementen: im ersten Emulator-Test ueberlagerten sich die neuen Punkte an
+   denselben Ecken mit dem bereits bestehenden html,body-Verlauf und wirkten dort zusammen spuerbar
+   kraeftiger als beabsichtigt - gedaempft, damit die Ecke nicht insgesamt heller wird, sondern nur
+   die leise Bewegung hinzukommt. */
+.ambGlowV,.ambGlowI{position:fixed;border-radius:50%;filter:blur(8px);pointer-events:none;z-index:0;opacity:.55}
+.ambGlowV{width:220px;height:220px;top:-70px;right:-60px;background:radial-gradient(circle,var(--glass-glow-v) 0%,transparent 70%);animation:ambFloatV 18s ease-in-out infinite}
+.ambGlowI{width:190px;height:190px;bottom:-60px;left:-50px;background:radial-gradient(circle,var(--glass-glow-i) 0%,transparent 70%);animation:ambFloatI 22s ease-in-out infinite}
+@keyframes ambFloatV{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,12px)}}
+@keyframes ambFloatI{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,-10px)}}
+@media(prefers-reduced-motion:reduce){.ambGlowV,.ambGlowI{animation:none}}
 /* THEME-WECHSEL OHNE FLACKERN (Umsetzungsauftrag Punkt 8): weiche Ueberblendung der wichtigsten
    farbtragenden Flaechen beim Umschalten Hell/Dunkel/Automatisch, statt eines harten Umspringens.
    Bewusst NICHT per "*" auf alle Elemente, damit Press-/Hover-Feedback (transform, opacity) weiter
@@ -839,6 +873,7 @@ andere Animation in der App). */
 <script type="module" src="./ec3d-loader.js"></script>
 </head>
 <body>
+<div class="ambGlowV" aria-hidden="true"></div><div class="ambGlowI" aria-hidden="true"></div>
 <div id="app"></div>
 <script>
 function g(w,ph,wy,sr,tw,cd,suf){return{w:w.split(" "),ph:ph,wy:wy,sr:sr,tw:tw,cd:cd,suf:suf||""}}
