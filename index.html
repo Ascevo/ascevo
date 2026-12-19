@@ -304,6 +304,18 @@ nav{border-top-color:var(--line)}
 /* Kennzahlen staerker betonen, Beschriftung bleibt zurueckhaltend (Umsetzungsauftrag "VISUELLE
    PREMIUM-OPTIMIERUNG" Punkt 5: "Kennzahlen und Fortschrittswerte duerfen staerker betont werden"). */
 .wkStats b{color:var(--ink);font-size:16px;font-weight:700}
+/* TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 3: Wochenbelastung farblich - dieselben, bereits
+   bestehenden Intensitaets-Variablen wie Tagesstreifen/Badge/Kalender (.wkDay.hart usw.), keine
+   neue Farbskala erfunden. "Ruhe" nutzt --mute (neutrales Grau), wie im Auftrag vorgeschlagen. */
+.wkStats b.c-hart{color:var(--int-hart)}.wkStats b.c-mittel{color:var(--int-mittel)}
+.wkStats b.c-leicht{color:var(--int-leicht)}.wkStats b.c-ruhe{color:var(--mute)}
+/* TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 5: kompakte Aktionsflaeche statt einzelner, grosser
+   Erklaer-/CTA-Kaesten fuer "Woche anders planen"/"Woche uebernehmen"/"Pause eintragen" - gleiche
+   Tap-Rueckmeldung (Skalierung) wie bei anderen kompakten Kacheln (z.B. .sportTile) im Code. */
+.actRow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.actBtn{font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;transition:transform .12s ease,border-color .12s ease}
+.actBtn:active{transform:scale(.96);border-color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.actBtn{transition:none}}
 .wday{border-radius:20px;box-shadow:0 6px 20px var(--shadow)}
 .wday>button{padding:16px}
 .dayHead{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
@@ -3631,7 +3643,7 @@ function logTab(){var def=logDef();
 function planIntro(){return'<div class="paper"><div class="pt">HINWEIS</div><h2 style="font-size:26px">Wie die Pläne aufgebaut sind</h2><div class="introtxt"><ul><li><b>Wichtig:</b> Ein gestarteter Plan kommt <b>zusätzlich</b> zu deinem normalen Training nach Sportart/Häufigkeit/Ziel – er ersetzt nichts. An Tagen, an denen der Bereich dran ist, siehst du unter "Heute" dadurch eine Einheit mehr.</li><li>Jeder <b>Bereich</b> (z. B. Maximalkraft) hat <b>3 Stufen</b> mit steigender Belastung. Du startest in Stufe 1 und schaltest hoch, wenn du bereit bist.</li><li>Die Einheiten jeder Stufe sind nach <b>Wochentag</b> sortiert, inklusive Ruhetagen.</li><li><b>Q</b> an einer Übung heißt: Wert direkt aus einer Quelle. <b>E</b> heißt: Entwurf nach Trainingspraxis, noch nicht an einer Studie geprüft.</li><li>Alles ist <b>Entwurf, ungeprüft</b> – ein Trainer oder Sportwissenschaftler sollte vor dem Start draufschauen.</li><li>Unter <b>„Meine Sportarten kombinieren“</b> kannst du zusätzlich zu deiner Hauptsportart echte Pläne aus anderen Sportarten einbauen (z. B. Krafttraining dazu) – deine Hauptsportart bleibt führend für Ziel und Fokus. Harte Tage mehrerer Sportarten sollten nicht aufeinanderstapeln: Atlas versucht das automatisch zu vermeiden und legt harte Einheiten der kombinierten Sportart auf freiere Wochentage (der Wochentag kann dadurch vom Trainingsplan-Entwurf abweichen). Reicht das nicht aus, weist Atlas zumindest darauf hin.</li><li>Unter <b>„Deine Trainingskombination“</b> siehst du, wann deine kombinierten Einheiten in der Woche liegen, und kannst Tag und Uhrzeit pro Einheit anpassen. Atlas schlägt automatisch einen Tag vor, der harte Tage verschiedener Sportarten meidet – deine eigene Wahl hat danach Vorrang.</li></ul></div><button class="cta" data-a="planintrox" style="margin-top:14px">Verstanden, zu den Plänen</button></div>'}
 var INFOTXT={
 heute:["Hier siehst du dein <b>Ziel</b>, deinen aktuellen <b>Fokus</b> und bis zu 6 <b>Kernpunkte</b> für heute - hake ab, was du geschafft hast.","Oben zählt der <b>Streak</b> deine Tage in Folge. Ein Ruhetag oder eine ehrlich eingetragene Pause unterbricht ihn nicht.","Über <b>Tagestyp</b> (Hart/Leicht) kannst du den vorgeschlagenen Tagestyp manuell ändern, falls er heute nicht passt.","<b>Ich konnte nicht trainieren</b> trägst du ein, wenn aus echten Gründen (Krankheit, Verletzung, Termin) nichts ging - ehrlicher als Haken zu setzen, die nicht stimmen.","Neue Vorschläge von Atlas erkennst du am Hinweis <b>„Vorschlag von Atlas“</b> direkt am Punkt.","<b>Bestwert erreicht?</b> trägst du ein, wenn du eine persönliche Bestleistung geschafft hast - sichtbar für deine Crew."],
-woche:["Das ist deine <b>Vorlage „Jede Woche so“</b>: Hart-, Leicht- und Ruhetage für eine normale Woche.","Mit <b>„Nur diese Woche anders planen“</b> änderst du nur die aktuelle Woche, die Vorlage bleibt unberührt. Darüber kommst du jederzeit zurück zur Vorlage.","Tippe einen Tag an, um seine Einheiten zu sehen: dort kannst du sie als <b>Hart/Leicht</b> markieren, als <b>festen Termin</b> kennzeichnen (den verschiebt Atlas nie) oder dokumentieren, was du gemacht hast.","Drei harte Tage hintereinander oder eine Woche ganz ohne freien Tag zeigt Atlas als <b>Warnhinweis</b> an - geben kannst du trotzdem, es ist nur ein Hinweis."],
+woche:["Das ist deine <b>Vorlage „Jede Woche so“</b>: Hart-, Leicht- und Ruhetage für eine normale Woche. Änderungen hier gelten für alle Wochen.","Mit <b>„Woche anders planen“</b> änderst du nur die aktuelle Woche, die Vorlage bleibt unberührt. Darüber kommst du jederzeit zurück zur Vorlage.","Tippe einen Tag an, um seine Einheiten zu sehen: dort kannst du sie als <b>Hart/Leicht</b> markieren, als <b>festen Termin</b> kennzeichnen (den verschiebt Atlas nie) oder dokumentieren, was du gemacht hast.","Drei harte Tage hintereinander oder eine Woche ganz ohne freien Tag zeigt Atlas als <b>Warnhinweis</b> an - geben kannst du trotzdem, es ist nur ein Hinweis. Die Empfehlungen dahinter stützen sich auf Quellen aus der Trainingswissenschaft (u. a. Boxing Science, Übersichtsarbeiten zu Kraft- und Ausdauertraining)."],
 kalender:["Jeder Tag ist nach <b>Tagestyp</b> eingefärbt: Hart, Leicht, Ruhetag oder Pause, so wie er in deiner Woche geplant ist oder tatsächlich gelaufen ist.","Tippe auf einen <b>Tag</b>, um die Einheiten dieses Tages im Detail zu sehen.","Eingetragene <b>Termine</b> (Wettkampf, Turnier, Saisonstart) erscheinen hier markiert, zusammen mit deinem eingetragenen Gefühl des Tages, falls vorhanden.","<b>Vergangene</b> Tage zeigen, was du wirklich gemacht hast (Erledigt/Ausgefallen). <b>Heutige und künftige</b> Tage kannst du hier direkt bearbeiten, verschieben oder ergänzen."],
 // WETTKAMPF-MODUS-REDESIGN, Auftrag Punkt 6 ("Beschreibungstexte reduzieren"): die hier
 // gekuerzten Absaetze der Hauptseite sind woertlich hierher verschoben, nicht geloescht - ueber
@@ -3883,10 +3895,12 @@ function recHint(){var d=new Date();d.setHours(0,0,0,0);var y=new Date(d);y.setD
  if(n>=3)return'<div class="warn">Mehrere Tage Pause. Falls Krankheit oder Verletzung dahintersteckt, lass es ärztlich abklären, bevor du wieder voll einsteigst.</div>';
  if(s.off[dk(y)]&&!s.off[dk(d)])return'<div class="warn">Erster Tag nach der Pause: locker anfangen. Hat die Pause länger gedauert, lass es ärztlich abklären.</div>';return""}
 function pauseUI(r){var tk=dk(new Date());return'<div class="det" style="margin:12px 0"><b>Pause heute</b><p class="small" style="margin:6px 0 8px">Dein Streak läuft weiter.</p><button class="link" data-a="offx" data-v="'+tk+'">Doch trainiert</button></div>'}
+// TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 5: der bisherige, immer sichtbare Ausloese-Button ist in
+// die neue, gemeinsame Aktionsflaeche (.actRow, siehe woche()) gewandert - offUI() liefert jetzt
+// nur noch das aufklappbare Panel selbst (data-a="off" bleibt dieselbe Aktion/Toggle wie vorher).
 function offUI(){
- var h='<button class="cta" style="background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin:0 0 12px" data-a="off">Mehrere Tage als Pause eintragen</button>';
- if(!s.offO)return h;
- return h+'<div class="det" style="margin:0 0 12px"><b>Welche Tage?</b><div class="chips" style="margin:8px 0">'+DAYS.map(function(n,i){var dt=wdate(s.wv,i);return'<button data-a="offd" data-v="'+i+'" aria-pressed="'+(s.offD.indexOf(i)>-1)+'">'+n.slice(0,2)+' '+p2(dt.getDate())+'.</button>'}).join("")+'</div><p class="small">Es wird nur gespeichert, dass du pausiert hast. Dein Streak läuft weiter.</p><button class="cta" data-a="offok"'+(s.offD.length?'':' disabled')+'>Eintragen</button></div>'}
+ if(!s.offO)return"";
+ return '<div class="det" style="margin:0 0 12px"><b>Welche Tage?</b><div class="chips" style="margin:8px 0">'+DAYS.map(function(n,i){var dt=wdate(s.wv,i);return'<button data-a="offd" data-v="'+i+'" aria-pressed="'+(s.offD.indexOf(i)>-1)+'">'+n.slice(0,2)+' '+p2(dt.getDate())+'.</button>'}).join("")+'</div><p class="small">Es wird nur gespeichert, dass du pausiert hast. Dein Streak läuft weiter.</p><button class="cta" data-a="offok"'+(s.offD.length?'':' disabled')+'>Eintragen</button></div>'}
 function todayIdx(){return(new Date().getDay()+6)%7}
 // Wochenplan-Redesign Schritt A: echte 3. Intensitaetsstufe "Mittel" + Sichtbarmachung der
 // bisher stillen 4. Stufe "Sparring/Spitze" (vorher wurde ein harter Schluesseleinheit-Tag in
@@ -5281,7 +5295,7 @@ function nutri(){
 // sonst im Code ((x.getDay()+6)%7).
 function wkTodayIdx(){return(new Date().getDay()+6)%7}
 function woche(){
- if(s.infoOpen==="woche")return infoOverlay("Wie der Wochenplan funktioniert",INFOTXT.woche);
+ if(s.infoOpen==="woche")return infoOverlay("Wie die Trainingsplanung funktioniert",INFOTXT.woche);
  // s.wopen bedeutete bisher "welcher Tag ist aufgeklappt (oder keiner, null)". Jetzt bedeutet es
  // "welcher Tag ist gerade ausgewaehlt" - es gibt immer genau einen, nie "keinen" mehr. Nur beim
  // allerersten Rendern (s.wopen noch null aus dem Default-State) wird auf den heutigen Wochentag
@@ -5289,7 +5303,15 @@ function woche(){
  // man bleibt auf demselben Wochentag, nur eine Woche weiter.
  if(s.wopen==null||s.wopen<0||s.wopen>6)s.wopen=wkTodayIdx();
  var W=wkOf(s.wv),run=0,max=0,ov=!!s.ovr[kd(mon(s.wv))];var TW=W.map(function(d,i){return s.off[dk(wdate(s.wv,i))]?"pause":dayType(d)});TW.concat(TW).forEach(function(x){run=isHartLike(x)?run+1:0;max=Math.max(max,run)});
- var h='<h2>Dein Wochenplan<button class="introbtn" data-a="infoopen" data-v="woche" aria-label="Hinweis zum Wochenplan zeigen">ℹ️</button></h2><div class="seg" role="group" aria-label="Woche">'+[[0,"Diese Woche"],[1,"Nächste Woche"]].map(function(x){return'<button data-a="wv" data-v="'+x[0]+'" aria-pressed="'+(s.wv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><p class="why">'+rng(s.wv)+'. Ziel: '+s.goal+'.</p>';
+ // TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 1: "Dein Wochenplan" -> "Trainingsplanung" (professionellere,
+ // auch fuer spaetere Planungsebenen passende Bezeichnung). Den im Auftrag selbst als "optional"
+ // bezeichneten Untertitel ("Deine Trainingsstruktur...") bewusst NICHT ergaenzt: Abschnitt 2
+ // desselben Auftrags verbietet ausdruecklich "zusaetzliche erklaerende Textbloecke unter der
+ // Ueberschrift" - genau das waere der Untertitel gewesen. Abschnitt 2 ("Kopfbereich komprimieren")
+ // wiegt hier staerker, da er nicht als optional markiert ist.
+ // Abschnitt 2: .why-Abstand lokal (nur hier, nicht app-weit ueber die geteilte Klasse) von 16px auf
+ // 8px verkleinert - Datumsbereich+Ziel sind reine Daten, keine Erklaerung, duerfen aber enger stehen.
+ var h='<h2>Trainingsplanung<button class="introbtn" data-a="infoopen" data-v="woche" aria-label="Hinweis zur Trainingsplanung zeigen">ℹ️</button></h2><div class="seg" role="group" aria-label="Woche">'+[[0,"Diese Woche"],[1,"Nächste Woche"]].map(function(x){return'<button data-a="wv" data-v="'+x[0]+'" aria-pressed="'+(s.wv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><p class="why" style="margin:0 0 8px">'+rng(s.wv)+'. Ziel: '+s.goal+'.</p>';
  // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - der Streifen ist jetzt die EINZIGE Navigation
  // (sticky, siehe CSS) statt nur einer Kurzuebersicht ueber einer zusaetzlichen Akkordeon-Liste
  // aller sieben Tage. Tippen auf einen Tag WAEHLT ihn aus (kein Auf-/Zuklappen mehr), ebenso wie
@@ -5308,16 +5330,27 @@ function woche(){
  // Wochenplan-Redesign Schritt A: "Mittel" nur zeigen, wenn es diese Woche tatsaechlich
  // vorkommt (keine "0 mittel"-Zeile fuer alle, die die Stufe nie nutzen) - intensiv/leicht/Ruhe
  // bleiben unveraendert immer sichtbar (bestehendes Verhalten).
- h+='<div class="wkStats"><span><b>'+wls.hart+'</b> intensiv</span>'+(wls.mittel>0?'<span><b>'+wls.mittel+'</b> mittel</span>':'')+'<span><b>'+wls.leicht+'</b> leicht</span><span><b>'+wls.ruhe+'</b> Ruhe</span>'+(wls.trainDaysSoFar>0?'<span><b>'+wls.doneDays+'/'+wls.trainDaysSoFar+'</b> erledigt</span>':'')+'</div>';
+ // TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 3: Wochenbelastung farblich (dieselben, bereits
+ // bestehenden Intensitaets-Variablen wie Tagesstreifen/Badge/Kalender, siehe CSS .c-hart usw.).
+ h+='<div class="wkStats"><span><b class="c-hart">'+wls.hart+'</b> intensiv</span>'+(wls.mittel>0?'<span><b class="c-mittel">'+wls.mittel+'</b> mittel</span>':'')+'<span><b class="c-leicht">'+wls.leicht+'</b> leicht</span><span><b class="c-ruhe">'+wls.ruhe+'</b> Ruhe</span>'+(wls.trainDaysSoFar>0?'<span><b>'+wls.doneDays+'/'+wls.trainDaysSoFar+'</b> erledigt</span>':'')+'</div>';
  // Wochenplan-Redesign Schritt B: kompakte Belastungsanzeige aus bereits vorhandenen Werten (max,
  // hasKey, weekRpeAvg) - keine erfundenen Kennzahlen, RPE nur wenn echte Daten vorhanden sind.
  var keyCount=W.filter(hasKey).length,rpeAvg=weekRpeAvg(s.wv);
  h+='<p class="small" style="margin:0 0 12px;opacity:.85">Belastung: '+(max>=2?'bis zu '+max+' harte Tage in Folge':'keine harten Tage in Folge')+(keyCount?' · '+keyCount+' Schlüsseleinheit'+(keyCount===1?'':'en'):'')+(rpeAvg!=null?' · Ø RPE '+rpeAvg:'')+'</p>';
- h+=ov?'<div class="det" style="margin:0 0 12px"><b>Diese Woche angepasst.</b> Deine Vorlage bleibt unverändert.<br><button class="link" data-a="ovr0">Zurück zur Vorlage</button></div>':'<div class="det" style="margin:0 0 12px"><b>Jede Woche so.</b> Änderungen gelten für alle Wochen.<br><button class="link" data-a="ovr1">Nur diese Woche anders planen</button></div>';
- // Wochenplan-Redesign Schritt B: "Woche duplizieren" - nur in "Diese Woche" sichtbar, uebernimmt die
- // aktuell gueltige Woche (Vorlage oder Override) als Override fuer "Naechste Woche" (dupgo oben definiert).
- if(s.wv===0){var nextOv=!!s.ovr[kd(mon(1))];
-  h+=s.dupConfirm?'<div class="det" style="margin:0 0 12px"><b>Woche duplizieren?</b> '+(nextOv?'Nächste Woche ist bereits individuell angepasst und würde überschrieben.':'Übernimmt diese Woche 1:1 als Plan für nächste Woche.')+'<br><button class="link" data-a="dupgo">Ja, übernehmen</button> <button class="link" data-a="dupcancel">Abbrechen</button></div>':'<p class="small" style="margin:0 0 12px"><button class="link" data-a="dupask">Diese Woche für nächste Woche übernehmen</button></p>'}
+ // TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 4+5: die bisherige, immer sichtbare "Jede Woche so.
+ // Aenderungen gelten fuer alle Wochen."-Erklaerung ist inhaltlich bereits in INFOTXT.woche (Punkt
+ // 1+2) enthalten - entfernt statt verschoben, reine Dopplung. Der aktive Override-Zustand selbst
+ // ist aber eine echte Statusanzeige (kein Erklaertext, Auftrag Punkt 2/4 schuetzt Statusanzeigen)
+ // und bleibt sichtbar, nur als kompakte Zeile statt grossem "det"-Kasten. Die drei Aktionen (Woche
+ // anders planen/uebernehmen/Pause eintragen) bilden jetzt EINE kompakte Aktionsflaeche (Abschnitt
+ // 5: "kompakte Aktionsflaeche oder uebersichtliches Menue") statt drei getrennter Kaesten/Links -
+ // die Aktionen selbst (ovr1/ovr0/dupask/dupgo/dupcancel/off) sind unveraendert, nur ihr Container.
+ if(ov)h+='<p class="small" style="margin:0 0 8px">Diese Woche individuell angepasst. <button class="link" data-a="ovr0">Zurück zur Vorlage</button></p>';
+ var nextOv=!!s.ovr[kd(mon(1))];
+ h+='<div class="actRow">'+(ov?'':'<button class="actBtn" data-a="ovr1">Woche anders planen</button>')+(s.wv===0?'<button class="actBtn" data-a="dupask" aria-haspopup="true" aria-expanded="'+(!!s.dupConfirm)+'">Woche übernehmen</button>':'')+'<button class="actBtn" data-a="off" aria-haspopup="true" aria-expanded="'+(!!s.offO)+'">Pause eintragen</button></div>';
+ // "Woche duplizieren" - nur in "Diese Woche" sichtbar, uebernimmt die aktuell gueltige Woche
+ // (Vorlage oder Override) als Override fuer "Naechste Woche" (dupgo oben definiert).
+ if(s.wv===0&&s.dupConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Woche duplizieren?</b> '+(nextOv?'Nächste Woche ist bereits individuell angepasst und würde überschrieben.':'Übernimmt diese Woche 1:1 als Plan für nächste Woche.')+'<br><button class="link" data-a="dupgo">Ja, übernehmen</button> <button class="link" data-a="dupcancel">Abbrechen</button></div>';
  h+=offUI();if(max>=3)h+='<div class="warn">Drei harte Tage hintereinander. Atlas empfiehlt dazwischen einen leichten Tag. <button class="link" data-a="warn">Verstanden</button></div>';
  if(s.sports2.length||s.wk){var hcd=hardConflictDays(W);if(hcd.length){
   // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 7): der bisherige Hinweis war IMMER
@@ -5326,8 +5359,12 @@ function woche(){
   // Einheiten beanspruchen stark deine Explosivkraft...") - der bestehende, mit Quellen belegte
   // Abstands-Hinweis bleibt in jedem Fall erhalten.
   var qhw=combQualHints(W),qhwTxt=hcd.map(function(i){return qhw[i]}).filter(Boolean)[0];
-  h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. '+(qhwTxt?qhwTxt+' ':'')+'Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen (Boxing Science; Übersichtsarbeit zu Kraft- und Ausdauertraining). <button class="link" data-a="warn">Verstanden</button></div>'}
-  if(!TW.some(function(x){return x==="ruhe"||x==="pause"}))h+='<div class="warn">Diese Woche hat keinen wirklich freien Tag mehr über alle kombinierten Sportarten/Pläne. Fachleute empfehlen mindestens einen Tag mit insgesamt niedriger Belastung (Polar, Combining Sports). <button class="link" data-a="warn">Verstanden</button></div>'}
+  // TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 6: die wissenschaftlichen Quellenangaben in Klammern
+  // sind hier entfernt (kompakterer Warnhinweis) und als kurze Sammelnotiz in INFOTXT.woche
+  // zusammengefasst statt bei jeder einzelnen Warnung ausgeschrieben zu werden - die konkrete,
+  // dynamische Begruendung (qhwTxt) bleibt erhalten, das ist keine generische Erklaerung.
+  h+='<div class="warn">An '+(hcd.length===1?DAYS[hcd[0]]:hcd.length+' Tagen')+' treffen harte Einheiten aus verschiedenen Sportarten aufeinander. '+(qhwTxt?qhwTxt+' ':'')+'Fachleute empfehlen mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen. <button class="link" data-a="warn">Verstanden</button></div>'}
+  if(!TW.some(function(x){return x==="ruhe"||x==="pause"}))h+='<div class="warn">Diese Woche hat keinen wirklich freien Tag mehr über alle kombinierten Sportarten/Pläne. Fachleute empfehlen mindestens einen Tag mit insgesamt niedriger Belastung. <button class="link" data-a="warn">Verstanden</button></div>'}
  if(s.freq==="Zweimal täglich")h+='<div class="warn">Zweimal täglich ist viel. Der Ruhetag ist Pflicht, nicht optional.</div>';
  h+=wkDayPanel(W[s.wopen],s.wopen);
  // ERKLAERENDE-TEXTE-AUFTRAG: "Feste Termine...verschiebt Atlas nie" entfernt - deckt sich
@@ -5370,7 +5407,13 @@ function wkDayPanel(d,i){
  var body=r?'<p style="margin:0 0 8px">Pause. <button data-a="offx" data-v="'+dk(dt)+'">Doch trainiert</button></p>'
   :(d.ss.length?d.ss.map(function(x,j){return sessEditRow(dt,j,x,d.ss.length,j===0,j===d.ss.length-1)}).join("")
     :'<p style="margin:0 0 8px">Geplanter Ruhetag · Aktive Regeneration empfohlen (Spaziergang oder Mobility)</p>');
- return'<div class="day wday wkDayPanel" id="wkDayPanel"><div class="dayHeadRow"><span class="dayHead">'+head+'</span>'+kebabBtn+'</div>'+kebabMenu+dupUI+mvUI+delUI+body+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+'<p style="margin:12px 0 0">'+w[0]+'</p><span style="font-size:13px">Quelle: '+w[1]+'</span></div>'}
+ return'<div class="day wday wkDayPanel" id="wkDayPanel"><div class="dayHeadRow"><span class="dayHead">'+head+'</span>'+kebabBtn+'</div>'+kebabMenu+dupUI+mvUI+delUI+body+'<button data-a="sa" data-v="'+dk(dt)+'">+ Einheit</button>'+(r?'':' <button class="link" data-a="calpauseset" data-v="'+dk(dt)+'">Ich konnte nicht trainieren</button>')+(
+  // TRAININGSPLANUNG-OPTIMIERUNG Abschnitt 4/7: weekWhy() liefert pro Tag eine ANDERE, konkrete
+  // Trainingsbegruendung + Quelle (kein statischer Erklaertext) - per Nutzerentscheidung bewusst
+  // NICHT in den i-Button verschoben (dort kaeme nur noch EIN Beispielsatz an, nicht der jeweils
+  // zutreffende), sondern nur kompakter/dezenter in einer Zeile statt zwei getrennten Elementen.
+  '<p class="small" style="margin:10px 0 0;color:var(--mute)">'+w[0]+' <span style="opacity:.75">– '+w[1]+'</span></p>'
+ )+'</div>'}
 function kalender(){
  if(s.infoOpen==="kalender")return infoOverlay("Wie der Kalender funktioniert",INFOTXT.kalender);
  if(!s.cal){var n=new Date();s.cal={y:n.getFullYear(),m:n.getMonth(),sel:n.getDate()}}
@@ -5955,7 +5998,7 @@ function act(a,v){
  // AUFTRAG "Master-Optimierung der Heute-Ansicht", Etappe 2: Trainingseinheiten auf-/zuklappen.
  if(a==="trtoggle")s.trOpen=!s.trOpen;
  if(a==="chatsend"){var ctxt=(s.chatInput||"").trim();if(!ctxt)return;s.chat.push({r:"u",t:ctxt},{r:"c",t:cornerAnswer(ctxt)});s.chatInput="";save()}
- if(a==="ok"){toast("Wochenplan übernommen");return}
+ if(a==="ok"){toast("Trainingsplanung übernommen");return}
  if(a==="evtype"){var pp=v.split("|"),dkk=pp[0],ty=pp[1];if(ty==="turnier")s.evPick=dkk;else{s.events[dkk]={type:ty,days:1};s.evPick="";if(ty==="wk"&&!s.wk)s.wkPrompt=dkk}}
  if(a==="evdays"){var p2=v.split("|");s.events[p2[0]]={type:"turnier",days:+p2[1]};s.evPick="";if(!s.wk)s.wkPrompt=p2[0]}
  if(a==="evcancel")s.evPick="";
