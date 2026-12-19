@@ -98,7 +98,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root:not([data-theme="light"]) .tcRow{border-top-color:rgba(255,255,255,.07)}
 :root:not([data-theme="light"]) .pill-v{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(146,91,255,.35)}
 :root:not([data-theme="light"]) .pill-i{background:var(--tcicetint);color:var(--tcicepill);border-color:rgba(56,200,245,.3)}
-:root:not([data-theme="light"]) .atlasbox{background:var(--tcviolettint);border-color:rgba(146,91,255,.22)}.wkFocusCard{background:var(--tcviolettint);border-color:rgba(146,91,255,.3);border-left:3px solid var(--tcice)}
+:root:not([data-theme="light"]) .atlasbox{background:var(--tcviolettint);border-color:rgba(146,91,255,.22)}
 :root:not([data-theme="light"]) .atlasdot{background:var(--tcvioletpill);box-shadow:0 0 7px 2px rgba(196,181,253,.6)}
 :root:not([data-theme="light"]) .atlaslabel{color:var(--tcvioletpill)}
 :root:not([data-theme="light"]) .ecCore{background:radial-gradient(circle at 35% 28%,#e4d9ff 0%,var(--tcviolet) 40%,#3a1f78 78%,#1a0f3a 100%);box-shadow:0 0 calc(10px + 40px*var(--ec-energy,0)) calc(2px + 14px*var(--ec-energy,0)) var(--tcvioletsoft),inset -8px -8px 16px rgba(0,0,0,.4),inset 6px 6px 14px rgba(255,255,255,.25)}
@@ -113,7 +113,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"] .tcRow{border-top-color:rgba(255,255,255,.07)}
 :root[data-theme="dark"] .pill-v{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(146,91,255,.35)}
 :root[data-theme="dark"] .pill-i{background:var(--tcicetint);color:var(--tcicepill);border-color:rgba(56,200,245,.3)}
-:root[data-theme="dark"] .atlasbox{background:var(--tcviolettint);border-color:rgba(146,91,255,.22)}.wkFocusCard{background:var(--tcviolettint);border-color:rgba(146,91,255,.3);border-left:3px solid var(--tcice)}
+:root[data-theme="dark"] .atlasbox{background:var(--tcviolettint);border-color:rgba(146,91,255,.22)}
 :root[data-theme="dark"] .atlasdot{background:var(--tcvioletpill);box-shadow:0 0 7px 2px rgba(196,181,253,.6)}
 :root[data-theme="dark"] .atlaslabel{color:var(--tcvioletpill)}
 :root[data-theme="dark"] .ecCore{background:radial-gradient(circle at 35% 28%,#e4d9ff 0%,var(--tcviolet) 40%,#3a1f78 78%,#1a0f3a 100%);box-shadow:0 0 calc(10px + 40px*var(--ec-energy,0)) calc(2px + 14px*var(--ec-energy,0)) var(--tcvioletsoft),inset -8px -8px 16px rgba(0,0,0,.4),inset 6px 6px 14px rgba(255,255,255,.25)}
@@ -758,6 +758,24 @@ andere Animation in der App). */
 .wkTileIcon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink))}
 .wkTileName{font-size:14px;font-weight:600;line-height:1.25;word-break:break-word;overflow-wrap:break-word}
 .wkTile .badge{align-self:flex-start}
+/* MASTER-DESIGN-SYSTEM Phase 8 (Dark/Light-Konsistenz, v248): systematischer Bestandsaufnahme-Fund
+   (per computed-style-Check im Emulator bestaetigt, nicht nur vermutet) - seit v201 gab es in den
+   beiden Dunkelmodus-Bloecken (Zeile ~101/116) eine zweite, unbeabsichtigt UNGESCHUETZTE Regel
+   ".wkFocusCard{background:var(--tcviolettint)...border-left:3px solid var(--tcice)}" direkt hinter
+   der (korrekt geschuetzten) ".atlasbox"-Regel auf derselben Zeile - vermutlich ein Tippfehler beim
+   Zusammenfassen zweier Selektoren in einer Zeile, bei dem das Dark-Mode-Praefix nur einmal statt
+   zweimal geschrieben wurde. Da diese Regel GLEICHE Spezifitaet wie die hiesige Basis-Regel hat
+   (beide reines ".wkFocusCard", keine Praefixe) und QUELLTEXT-REIHENFOLGE bei gleicher Spezifitaet
+   entscheidet, hat diese Basis-Regel (steht spaeter im Dokument) die violette Einfaerbung + den
+   cyanfarbenen linken Rahmen IMMER ueberschrieben - in BEIDEN Themes, nie nur in einem. Die
+   "Aktiver Wettkampf"-Karte zeigte also nie die offenbar urspruenglich beabsichtigte Sonderfarbe,
+   sondern bereits immer dieses neutrale Erscheinungsbild. Entfernt statt reaktiviert: Phase 3
+   (Kartensystem, v243) hat .wkFocusCard bereits bewusst und dokumentiert der neutralen PRIMAER-
+   Kartenebene zugeordnet (".modcard/.wkTile/.wkFocusCard/.wkEvalBox/..." - "Alltags-Infokarten",
+   keine Sonderfarbe erwaehnt) - die tote Regel widersprach dieser bereits getroffenen, diese Session
+   dokumentierten Entscheidung, aenderte am sichtbaren Ergebnis aber nichts (totes Rudiment). Reine
+   Bereinigung, keine optische Aenderung - mit Screenshot/Computed-Style-Vergleich vorher/nachher
+   bestaetigt identisch. */
 .wkFocusCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:14px 16px;margin:0 0 10px;box-shadow:var(--glass-shadow)}
 .wkEvalBox{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:2px;margin:0 0 20px;box-shadow:var(--glass-shadow)}
 .wkEvalCard{display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid var(--line)}
