@@ -3677,7 +3677,12 @@ function wettkampf(){
  // ERKLAERENDE-TEXTE-AUFTRAG: der generische Zweck-Satz stand hier zusaetzlich zur Seite UND
  // bereits (gleicher Inhalt) als erste INFOTXT.wettkampf-Zeile hinter dem i-Button - entfernt
  // statt verschoben, da reine Dopplung, kein Informationsverlust.
- var h='<div style="display:flex;align-items:center;gap:6px"><h2>Wettkampf-Modus</h2><button class="introbtn" data-a="infoopen" data-v="wettkampf" aria-label="Hinweis zum Wettkampf-Modus zeigen">ℹ️</button></div>';
+ // MASTER-DESIGN-SYSTEM Phase 7 (Seiten-Harmonisierung, v247): dies war die einzige Seite, deren
+ // Ueberschrift den i-Button in einem separaten Flex-Wrapper AUSSERHALB des <h2> platzierte - alle
+ // anderen Hauptseiten (Heute/Trainingsplanung/Kalender/Kampf-Log/Trainingsbibliothek) setzen den
+ // Button DIREKT in den <h2>. Auf das einheitliche Muster umgestellt (kein neues CSS noetig - h2
+ // ist bereits inline genug, dass sich der Button ohne Flex-Wrapper sauber einreiht).
+ var h='<h2>Wettkampf-Modus<button class="introbtn" data-a="infoopen" data-v="wettkampf" aria-label="Hinweis zum Wettkampf-Modus zeigen">ℹ️</button></h2>';
  // AKTIVER WETTKAMPF-FOKUS (Auftrag Punkt 2): zeigt jede aktuell aktive Sportart (s.wk UND/ODER
  // s.mc, beide koennen gleichzeitig gesetzt sein) oben in eigenem Abschnitt. Klick oeffnet
  // dieselbe bestehende Detailansicht wie die Kachel weiter unten - keine neue Zuweisungs-Logik,
