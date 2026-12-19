@@ -749,11 +749,42 @@ andere Animation in der App). */
    Heute-Begruessungskarte u.a. genutzt), hier nur weniger Innenabstand/Aussenabstand. */
 .plibCardCompact{padding:14px 16px 14px;margin:0 0 10px}
 .plibCardCompact .tcRow{padding:6px 0}
+/* TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 3: Trainingsbereiche als kompakte, durchgehend
+   anklickbare "Performance-Zeilen" statt Karte+separatem CTA-Button - .plibList ist der
+   gemeinsame Rahmen (eine Karte mit duennen Trennlinien zwischen den Zeilen statt vieler Karten). */
+.plibList{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);box-shadow:var(--glass-shadow);overflow:hidden;margin:0 0 10px}
+.plibRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);background:transparent;min-height:44px}
+.plibList .plibRow:last-child{border-bottom:none}
+.plibRow:disabled{opacity:.5}
+.plibIconSm{width:32px;height:32px;flex:none}
+.plibRowMain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.plibRowTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plibRowTitle{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plibRowSub{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.plibRowSub .pill{padding:2px 8px;font-size:11px}
+.plibChev{flex:none;font-size:22px;color:var(--mute);line-height:1}
+.plibStage{display:inline-flex;gap:3px;flex:none}
+.plibStage i{width:5px;height:5px;border-radius:50%;background:var(--line);display:inline-block}
+.plibStage i.on{background:var(--accent)}
 /* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 5: kleines Verbindungselement + Nummerierung
    zwischen Hauptsportart- und Ergaenzungssportart-Karten ("BOXEN + KRAFT"-Kette). */
 .combChain{display:flex;flex-direction:column;align-items:stretch}
 .combConnect{align-self:center;width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--mute);margin:-7px 0;position:relative;z-index:1}
 .combNum{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: .combUnit buendelt Verbindungselement+Karte zu
+   einem gemeinsam verschiebbaren Block (siehe combDrag-Logik im Script) - optisch unveraendert
+   gegenueber v250, da selbst wieder eine Spalte (Connect oben, Karte darunter). touch-action:none
+   auf dem Greifpunkt verhindert, dass ein vertikaler Ziehversuch stattdessen die Seite scrollt. */
+.combUnit{display:flex;flex-direction:column;align-items:stretch}
+.combDragHandle{flex:none;display:flex;align-items:center;color:var(--mute);touch-action:none;cursor:grab;padding:6px 4px;margin:-6px 0 -6px -8px}
+.combDragHandle:active{cursor:grabbing}
+.combCard.combDragging{box-shadow:0 10px 24px var(--shadow);opacity:.94;position:relative;z-index:5}
+/* TRAININGSBIBLIOTHEK 2.0 (v251): kompakte, horizontal umbrechende Fokus-Bereich-Pillen innerhalb
+   einer Ergaenzungssportart-Karte (ersetzt dort die vertikal gestapelte .chips-Variante). */
+.focusPills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.focusPills button{padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600;background:var(--surface2);color:var(--ink)}
+.focusPills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.focusPills button:disabled{opacity:.5}
 .plibIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink));border:1.5px solid var(--line)}
 .psearch{width:100%;box-sizing:border-box;padding:11px 14px;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);margin:0 0 12px}
 /* AUFTRAG "Optimierung der Sportarten-Darstellung": Zwei-Spalten-Kachelraster fuer die
@@ -762,19 +793,34 @@ andere Animation in der App). */
    dezente violette Akzentfarbe ueber die bestehenden --accent/--accent-soft-Variablen (keine neue
    Farbe erfunden), abgerundete, schattenarme Karten, kein Textabschneiden (word-break statt
    Ellipsis), ausreichend grosse Touch-Flaeche (min-height 92px), dezente Tap-Animation. */
-.sportGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 6px}
-.sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:var(--glass-radius-md);background:var(--surface);transition:transform var(--dur-fast) ease,border-color var(--dur-fast) ease;-webkit-tap-highlight-color:transparent}
+.sportGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 6px}
+/* TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 5: Kachel von gestapelt (Icon oben, Name darunter,
+   min-height 92px) auf eine flache, horizontale Zeile umgestellt (Icon links, Name daneben) -
+   deutlich weniger vertikale Hoehe, wie ausdruecklich verlangt ("Kacheln deutlich weniger vertikale
+   Hoehe als bisher"). */
+.sportTile{display:flex;flex-direction:row;align-items:center;gap:10px;text-align:left;padding:11px 30px 11px 12px;border:1.5px solid var(--line);border-radius:var(--glass-radius-md);background:var(--surface);transition:transform var(--dur-fast) ease,border-color var(--dur-fast) ease,background var(--dur-fast) ease;-webkit-tap-highlight-color:transparent;position:relative}
 .sportTile:active{transform:scale(.96);border-color:var(--accent-soft,var(--accent))}
-.sportTile .plibIcon{width:34px;height:34px;pointer-events:none;transition:color var(--dur-fast) ease}
+.sportTile .plibIcon{width:26px;height:26px;border-radius:9px;pointer-events:none;transition:color var(--dur-fast) ease;flex:none}
 .sportTile:active .plibIcon{color:var(--accent2)}
 @media(prefers-reduced-motion:reduce){.sportTile .plibIcon{transition:none}}
-/* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 4: bereits aktive Sportarten bleiben im Raster
-   sichtbar, aber erkennbar markiert (Akzent-Rahmen+Haekchen) statt disabled/ausgegraut zu wirken -
-   "hervorgehoben", nicht einfach deaktiviert. */
-.sportTile.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);position:relative}
+/* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 4 (weiterhin gueltig): bereits aktive Sportarten
+   bleiben im Raster sichtbar, aber erkennbar markiert statt disabled/ausgegraut zu wirken.
+   TRAININGSBIBLIOTHEK 2.0, Anforderung 5: zusaetzlich "leicht hervorgehobener Hintergrund" - ueber
+   dieselbe --tcviolettint-Variable wie .pill-v/.dayStatus.teil (kein neuer Farbwert erfunden), mit
+   Fallback fuer den Hellmodus, wo --tcviolettint nicht definiert ist. */
+.sportTile.active{border-color:var(--accent);background:var(--tcviolettint,rgba(132,69,230,.08));box-shadow:inset 0 0 0 1px var(--accent)}
 .sportTile.active .plibIcon{color:var(--accent)}
-.sportTileCheck{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:var(--accent)}
-.sportTileLbl{font-size:14px;font-weight:500;line-height:1.25;word-break:break-word;pointer-events:none}
+.sportTileCheck{position:absolute;top:9px;right:10px;font-size:13px;font-weight:700;color:var(--accent)}
+.sportTilePlus{position:absolute;top:7px;right:10px;font-size:16px;font-weight:600;color:var(--mute2,var(--mute));line-height:1;pointer-events:none}
+.sportTileLbl{font-size:13.5px;font-weight:500;line-height:1.25;word-break:break-word;pointer-events:none;flex:1 1 auto;min-width:0}
+/* TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 6: horizontale, scrollbare Kategorie-Filter-Pillen -
+   ersetzen die gestapelte Alle-Kategorien-Anzeige aus v250. Eigene, schlanke Pillen-Optik statt
+   .seg (dessen festes 4-Spalten-Grid fuer eine variable Kategorie-Anzahl ungeeignet waere) oder
+   .chips (dort vertikal gestapelt - genau das Gegenteil von "horizontal"). */
+.catPills{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;padding:0 0 2px;scrollbar-width:none}
+.catPills::-webkit-scrollbar{display:none}
+.catPills button{flex:none;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;background:var(--surface);color:var(--ink);white-space:nowrap}
+.catPills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 .psearch:focus-visible{outline:2px solid var(--accent,var(--ink))}
 /* WETTKAMPF-MODUS-REDESIGN: kompaktes 2-Spalten-Grid (fest, keine breiten-basierte @media-Regel -
    die App nutzt durchgehend keine einzige, siehe Begruendung im Heute-Redesign-Eintrag), kein
@@ -1356,7 +1402,10 @@ function groupedChips(list,renderItem){return GROUPS.map(function(g){var items=g
 // sichtbar/erkennbar, sind aber nicht erneut antippbar (disabled, eigener aria-pressed-Zustand). Die
 // eigentliche, funktionale Kartenansicht (Status/Stufe/Entfernen) bleibt unveraendert in der
 // "Meine Sportarten kombinieren"-Kette (combChain) - dieses Raster ist der kompakte Gesamtueberblick.
-function sportTileGrid(list,action,activeSet){return'<div class="sportGrid">'+list.map(function(x){var act=!!(activeSet&&activeSet[x]);return'<button class="sportTile'+(act?' active':'')+'" data-a="'+(act?'noop':action)+'" data-v="'+esc(x)+'" aria-pressed="'+act+'"'+(act?' disabled':'')+'><span class="plibIcon" aria-hidden="true">'+wkSportIcon(x)+'</span><span class="sportTileLbl">'+esc(x)+'</span>'+(act?'<span class="sportTileCheck" aria-hidden="true">✓</span>':'')+'</button>'}).join("")+'</div>'}
+// TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 5: deutlich flachere Kachel (horizontal statt
+// gestapelt: Icon links, Name daneben) + sichtbares Plus-Symbol auf noch nicht ausgewaehlten
+// Kacheln (vorher nur implizit anklickbar ohne eigenes Symbol).
+function sportTileGrid(list,action,activeSet){return'<div class="sportGrid">'+list.map(function(x){var act=!!(activeSet&&activeSet[x]);return'<button class="sportTile'+(act?' active':'')+'" data-a="'+(act?'noop':action)+'" data-v="'+esc(x)+'" aria-pressed="'+act+'"'+(act?' disabled':'')+'><span class="plibIcon" aria-hidden="true">'+wkSportIcon(x)+'</span><span class="sportTileLbl">'+esc(x)+'</span>'+(act?'<span class="sportTileCheck" aria-hidden="true">✓</span>':'<span class="sportTilePlus" aria-hidden="true">+</span>')+'</button>'}).join("")+'</div>'}
 // Anforderung 4: "logisch gruppiert werden koennen" - bewusste Rueckkehr zur Kategorie-Gruppierung
 // (siehe Kommentar am Aufrufort/weiter oben zur frueheren, jetzt bewusst revidierten Entscheidung),
 // mit der bereits vorhandenen GROUPS-Einteilung statt einer neu erfundenen Taxonomie. Gleiches
@@ -3834,17 +3883,21 @@ function bereichIcon(name){return BEREICH_ICON_MAP[name]||PLAENEICON}
 // Status einer Bereichs-Karte - nur aus tatsaechlich vorhandenen Daten (s.plan/s.planPM/s.focus/
 // s.goal), KEINE der in diesem Auftrags-Schritt bewusst verschobenen Status ("zugewiesen",
 // "abgeschlossen" - siehe Fortsetzungs-Code, Schritt B/C).
+// TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 3 ("sehr dezente Fortschrittsanzeige... sofern echte
+// Fortschrittsdaten vorhanden"): stage (1-3 oder null) ist exakt dieselbe Stufen-Zahl, die auch im
+// Label steht - hier einmal zentral herausgezogen, damit bereichCard() sie nicht aus dem Text
+// zurueckrechnen muss (keine erfundenen/zusaetzlichen Daten, nur dieselbe Zahl zweimal verwendet).
 function bereichStatus(sport,b,has){
- if(!has)return{lbl:"Bald",cls:""};
+ if(!has)return{lbl:"Bald",cls:"",stage:null};
  if(sport===s.sport){
-  if(s.plan&&s.plan.b===b)return{lbl:"Aktiv · Stufe "+s.plan.st+" von 3",cls:"pill-i"};
-  if(s.planPM&&s.planPM.b===b)return{lbl:"Aktiv (abends) · Stufe "+s.planPM.st+" von 3",cls:"pill-i"};
-  if(s.goal==="Leistung steigern"&&s.focus.indexOf(b)>-1)return{lbl:"Dein Fokus",cls:"pill-v"};
+  if(s.plan&&s.plan.b===b)return{lbl:"Aktiv · Stufe "+s.plan.st+" von 3",cls:"pill-i",stage:s.plan.st};
+  if(s.planPM&&s.planPM.b===b)return{lbl:"Aktiv (abends) · Stufe "+s.planPM.st+" von 3",cls:"pill-i",stage:s.planPM.st};
+  if(s.goal==="Leistung steigern"&&s.focus.indexOf(b)>-1)return{lbl:"Dein Fokus",cls:"pill-v",stage:null};
  }else{
   var cur=s.plans2.filter(function(x){return x.sport===sport})[0];
-  if(cur&&cur.b===b)return{lbl:"Aktiv · Stufe "+cur.st+" von 3",cls:"pill-i"}
+  if(cur&&cur.b===b)return{lbl:"Aktiv · Stufe "+cur.st+" von 3",cls:"pill-i",stage:cur.st}
  }
- return{lbl:"Noch nicht begonnen",cls:""}}
+ return{lbl:"Noch nicht begonnen",cls:"",stage:null}}
 // Aus dem Dispatcher (a==="pstart"/"pstart2") herausgezogen, damit sowohl der direkte Kaltstart
 // als auch der bestaetigte Wechsel (pstartgo, siehe Bestaetigungs-Dialog) dieselbe Logik nutzen.
 function doPstart(v){
@@ -3898,18 +3951,17 @@ function planArchiveSection(){
 // TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): eine Karte pro Bereich, fuer die eigene
 // Leitsportart UND fuer kombinierte Sportarten gleichermassen nutzbar (bereichStatus() kennt
 // beide Faelle). "has" steuert den deaktivierten "bald"-Zustand (noch kein Plan hinterlegt).
-// TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 3 ("Lange Beschreibungen sollen aus der
-// Hauptuebersicht verschwinden... in der geoeffneten Detailansicht weiterhin vollstaendig
-// verfuegbar"): die bisher IMMER gezeigte Ziel-Beschreibung ist hier entfernt - planDetail() zeigt
-// "Ziel:" bereits vollstaendig und unveraendert (siehe dort), reine Dopplung, kein Informationsverlust.
-// Karte dadurch automatisch kompakter (ein Textblock weniger), eigene plibCardCompact-Klasse statt
-// die geteilte .plibCard/.tagcard-Abstaende selbst zu aendern (die werden auch anderswo genutzt).
+// TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 3: aus der Karte (Icon/Titel/Pille/Dauer-Zeile/
+// Öffnen-Button) wird eine einzeilige "Performance-Zeile" - die GESAMTE Zeile ist jetzt die
+// Klickflaeche (ein <button>, kein separater CTA mehr), Chevron statt Button-Text als Oeffnen-Hinweis.
+// Die Detailansicht (planDetail) ist exakt dieselbe wie zuvor - nur der Einstieg dahin ist kompakter.
+// Fortschritt (3 kleine Segmente) nur, wenn es eine echte Stufe gibt (st.stage!=null) - keine
+// erfundene Anzeige fuer "Bald"/"Noch nicht begonnen".
 function bereichCard(sport,b,has){
  var q=has?PLANS[sport][b]:null,st=bereichStatus(sport,b,has),dur=has?planDurRange(q):null,isOwn=sport===s.sport;
  var openAttr=isOwn?' data-a="pv" data-v="'+esc(b)+'"':' data-a="pv2" data-v="'+esc(sport)+'|'+esc(b)+'"';
- return'<div class="tagcard plibCard plibCardCompact"><div class="tcTop" style="margin-bottom:'+(has?'0':'8px')+'"><span class="plibIcon" aria-hidden="true">'+bereichIcon(b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">'+(isOwn?'BEREICH':esc(sport))+'</span><span class="tcStatusTxt">'+esc(b)+'</span></div><span class="pill '+st.cls+'">'+esc(st.lbl)+'</span></div>'
- +(has?'<div class="tcRow"><span class="tcLbl">Dauer pro Einheit</span><span class="tcVal">'+(dur||'–')+'</span></div>':'<p class="small mute" style="margin:0 0 10px">Für diesen Bereich gibt es noch keinen eigenen Plan. Atlas arbeitet daran.</p>')
- +'<button class="cta" style="margin-top:10px"'+(has?openAttr:' disabled')+'>'+(has?'Öffnen':'Bald verfügbar')+'</button></div>'}
+ var stageDots=st.stage!=null?'<span class="plibStage" aria-hidden="true">'+[1,2,3].map(function(n){return'<i class="'+(n<=st.stage?'on':'')+'"></i>'}).join("")+'</span>':'';
+ return'<button class="plibRow"'+(has?openAttr:' disabled')+'><span class="plibIcon plibIconSm" aria-hidden="true">'+bereichIcon(b)+'</span><span class="plibRowMain"><span class="plibRowTop"><span class="plibRowTitle">'+esc(b)+(isOwn?'':' · '+esc(sport))+'</span>'+stageDots+'</span><span class="plibRowSub">'+(has?(dur||'–'):"Noch kein Plan")+' · <span class="pill '+st.cls+'">'+esc(st.lbl)+'</span></span></span><span class="plibChev" aria-hidden="true">›</span></button>'}
 // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6, Rueckfragen beantwortet: Nutzer-Overlay
 // auf die automatische Vorlage + konkrete Zahlenwerte/Skalen fuer Abschnitt 7): "Deine
 // Trainingskombination" zeigt JEDE Einheit jeder aktiven Ergaenzungssportart einzeln ("Einheit 1",
@@ -3955,7 +4007,10 @@ function plaene(){var P=PLANS[s.sport];
  // TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 2: "Ein Trainer oder Sportwissenschaftler
  // prueft sie vor dem Start" steht inhaltlich bereits in planIntro() (i-Button, Punkt 5) - hier nur
  // noch die knappe Kennzeichnung, keine Dopplung.
- var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Deine Trainingsbereiche für '+esc(s.sport)+'. <b>Entwurf, ungeprüft.</b></p>';
+ // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 2: noch kuerzere Unterzeile statt der Beschreibung -
+ // "Entwurf, ungeprueft" stand ohnehin schon zusaetzlich in planIntro() (i-Button, Punkt 5), hier
+ // also kein Informationsverlust, nur keine Dopplung mehr in der Hauptansicht.
+ var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Dein Training im Überblick</p>';
  if(s.plan){var e=elig2(s.plan);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv'+(s.planPM?' (morgens)':'')+': '+s.plan.b+' · Stufe '+s.plan.st+' von 3</b><br>'+e.msg+(e.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="AM">Auf Stufe '+(s.plan.st+1)+' steigern</button>':'')+'</div>'}
  if(s.planPM){var ePM=elig2(s.planPM);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv (abends): '+s.planPM.b+' · Stufe '+s.planPM.st+' von 3</b><br>'+ePM.msg+(ePM.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="PM">Auf Stufe '+(s.planPM.st+1)+' steigern</button>':'')+'</div>'}
  if(s.freq==="Zweimal täglich"&&!s.plan&&!s.planPM)h+='<p class="mute" style="margin:0 0 12px">Bei Zweimal täglich kannst du zwei Bereiche gleichzeitig laufen lassen – einen morgens, einen abends.</p>';
@@ -3993,7 +4048,7 @@ function plaene(){var P=PLANS[s.sport];
   if(s.planFI&&!(has&&planIntensity(P[b])===s.planFI))return false;
   if(s.planFD&&!(has&&planDurBucket(P[b])===s.planFD))return false;
   return true});
- h+=list.length?list.map(function(b){return bereichCard(s.sport,b,!!P[b])}).join(""):'<p class="small">Keine Treffer für diese Suche oder diesen Filter.</p>';
+ h+=list.length?'<div class="plibList">'+list.map(function(b){return bereichCard(s.sport,b,!!P[b])}).join("")+'</div>':'<p class="small">Keine Treffer für diese Suche oder diesen Filter.</p>';
  if(s.sport==="Laufen"){h+='<h3 style="margin:22px 0 10px">Renndistanz-Pläne</h3><p class="why">Für ein konkretes Renndatum: Trainingsphasen rückwärts gerechnet, mit Taper vor dem Rennen.</p>'+Object.keys(RACEPLANS).map(function(t){var active=s.race&&s.race.typ===t;return'<div class="day"><button data-a="rv" data-v="'+t+'"><b>'+t+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button></div>'}).join("")}
  // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 3/4/5): eigener, klar betitelter Bereich
  // "Meine Sportarten kombinieren" (vorher "Sportart kombinieren"). Die Leitsportart stand bisher
@@ -4002,29 +4057,39 @@ function plaene(){var P=PLANS[s.sport];
  // zweites Icon-Set noetig) und klarer "HAUPTSPORTART"/"ERGÄNZUNGSSPORTART"-Kennzeichnung (vorher
  // "KOMBINIERT") - entspricht dem Beispiel aus dem Auftrag ("Hauptsportart: Boxen. Ergänzende
  // Sportart: Krafttraining."). Keine neuen Daten - s.sport/s.sports2/s.plans2 unveraendert.
- // ERKLAERENDE-TEXTE-AUFTRAG: der erste Absatz (generische Erklaerung der Funktion) ist nach
- // planIntro() (i-Button) verschoben. Der zweite Absatz ("Reihenfolge am selben Tag") bleibt
- // bewusst sichtbar - das ist eine konkrete Handlungsempfehlung genau an der Stelle, wo sie
- // gebraucht wird, keine allgemeine Seiten-Erklaerung (Auftrag Punkt 3: Handlungsanweisungen
- // bleiben sichtbar).
- // TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 5: die bisherige lange Erklaerung ("Reihenfolge
- // am selben Tag: ...") ist in planIntro() (i-Button) verschoben - hier nur noch die knappe
- // Handlungsempfehlung in einer Zeile, kein Fliesstext mehr unter der Kombination. Haupt- und
- // Ergaenzungssportart(en) stehen jetzt sichtbar in einer "Kette" (.combChain) mit kleinem
+ // ERKLAERENDE-TEXTE-AUFTRAG/TRAININGSBIBLIOTHEK-OPTIMIERUNG II: der Erklaerungstext ("Reihenfolge
+ // am selben Tag: ...") stand hier zunaechst vollstaendig, dann gekuerzt auf eine Zeile. Mit
+ // TRAININGSBIBLIOTHEK 2.0 (v251) jetzt KOMPLETT entfernt, wie dort Anforderung 4 ausdruecklich
+ // verlangt ("Entferne den sichtbaren Erklaerungstext... in den Info-Button verschoben") - der
+ // vollstaendige Text steht bereits seit v250 in planIntro(), hier also kein Informationsverlust.
+ // Haupt- und Ergaenzungssportart(en) stehen sichtbar in einer "Kette" (.combChain) mit kleinem
  // Verbindungselement (.combConnect) und Nummerierung (.combNum, "1"/"2"/...) dazwischen, passend
  // zum Auftragsbeispiel "BOXEN + KRAFT". Reihenfolge-Buttons (↑/↓) nur, wenn es ueberhaupt mehr als
  // eine Ergaenzungssportart gibt - echtes Drag-and-drop bewusst ausgelassen (siehe Antwort an den
  // Nutzer: die Reihenfolge hat keine Auswirkung auf die tatsaechliche Platzierung, die steuert
  // weiterhin pin2/syncPlanInto() pro Einheit einzeln).
- h+='<h3 style="margin:26px 0 10px">Meine Sportarten kombinieren</h3><p class="why" style="margin:0 0 12px"><b>Reihenfolge am selben Tag:</b> Kraft meist zuerst, wichtiger ist der Abstand (2–3 Std.).</p>';
+ // TRAININGSBIBLIOTHEK 2.0, Anforderung 4: auch der kurze Hinweis von v250 ist jetzt komplett raus -
+ // "Entferne den sichtbaren Erklaerungstext... Diese Informationen werden in den bereits
+ // vorhandenen Info-Button verschoben" - die vollstaendige Begruendung steht dort bereits (v250).
+ h+='<h3 style="margin:22px 0 10px">Meine Sportarten kombinieren</h3>';
  h+='<div class="combChain">';
  h+='<div class="tagcard plibCard"><div class="tcTop"><span class="combNum" aria-hidden="true">1</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(s.sport)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">HAUPTSPORTART</span><span class="tcStatusTxt">'+esc(s.sport)+'</span></div></div><div class="tcRow"><span class="tcLbl">Ziel</span><span class="tcVal">'+esc(s.goal)+'</span></div></div>';
  h+=s.sports2.map(function(sp,spi){var cur=s.plans2.filter(function(x){return x.sport===sp})[0],multi2=s.sports2.length>1;
-  return'<div class="combConnect" aria-hidden="true">+</div><div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="combNum" aria-hidden="true">'+(spi+2)+'</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(sp)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(sp)+'</span></div>'
+  // TRAININGSBIBLIOTHEK 2.0, Anforderung 4: echtes Drag-and-drop UEBER den Greifpunkt
+  // (.combDragHandle), die bestehenden ↑/↓-Knoepfe bleiben als ausdruecklich geforderte
+  // zuverlaessige Alternative fuer mobile Bedienung zusaetzlich bestehen (Auftrag: "zusaetzlich
+  // muessen alternative Bedienelemente... verfuegbar sein"). .combUnit buendelt Verbindungselement
+  // (+) und Karte zu einem gemeinsam verschiebbaren Block, siehe combDrag-Logik weiter unten.
+  return'<div class="combUnit" data-sp="'+esc(sp)+'"><div class="combConnect" aria-hidden="true">+</div><div class="tagcard plibCard combCard"><div class="tcTop" style="margin-bottom:8px">'+(multi2?'<span class="combDragHandle" data-drag-idx="'+spi+'" aria-hidden="true">'+GRIPICON+'</span>':'')+'<span class="combNum" aria-hidden="true">'+(spi+2)+'</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(sp)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(sp)+'</span></div>'
   +(multi2?'<button data-a="s2up" data-v="'+esc(sp)+'"'+(spi===0?' disabled':'')+' aria-label="'+esc(sp)+' nach oben">↑</button><button data-a="s2dn" data-v="'+esc(sp)+'"'+(spi===s.sports2.length-1?' disabled':'')+' aria-label="'+esc(sp)+' nach unten">↓</button>':'')
   +'<button class="link" data-a="sport2rm" data-v="'+esc(sp)+'" style="display:inline-flex;align-items:center;gap:4px">'+TRASHICON+'Entfernen</button></div>'
   +'<div class="tcRow"><span class="tcLbl">Status</span><span class="tcVal">'+(cur?'Aktiv · '+esc(cur.b)+' · Stufe '+cur.st+' von 3':'Noch kein Plan aktiv')+'</span></div>'
-  +'<div class="chips" style="margin:10px 0 0">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div>'}).join("");
+  // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: die bisherige .chips-Liste (vertikal gestapelt,
+  // eine Zeile pro Bereich) trug deutlich zur Kartenhoehe bei - widerspricht dem Auftrag ("Bereich
+  // Sportarten kombinieren soll deutlich kompakter werden"). Eigene, horizontal umbrechende
+  // Pillen-Reihe (.focusPills) statt .chips fuer genau diese Stelle - .chips selbst bleibt
+  // unveraendert (wird an anderer Stelle, z.B. Onboarding, bewusst vertikal gestapelt gebraucht).
+  +'<div class="focusPills">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div></div>'}).join("");
  h+='</div>';
  h+=combUnitsView();
  // Auftrag Abschnitt 4: "Zusaetzlich soll eine Suchfunktion integriert werden" - bisher gab es nur
@@ -4034,10 +4099,23 @@ function plaene(){var P=PLANS[s.sport];
  // nicht gewaehlte) in Kategorien gruppiert - bereits aktive (Hauptsportart+Ergaenzungssportarten)
  // bleiben sichtbar, aber erkennbar markiert ("hervorgehoben") statt aus der Liste zu verschwinden.
  // Eigene Bearbeitung (Entfernen/Status/Stufe) bleibt unveraendert Aufgabe der Karten-Kette oben.
- h+='<h3 style="margin:22px 0 10px">Weitere Sportarten</h3><input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
+ // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 5/6: "Weitere Sportarten" wird zum kompakten
+ // "Sportarten-Explorer" - horizontale, einzeln waehlbare Kategorie-Filter (s.pcat) ersetzen v250's
+ // gestapelte Alle-Kategorien-Anzeige (sportTileGridGrouped() bleibt als Funktion bestehen, wird
+ // hier aber bewusst nicht mehr verwendet). Bei aktiver Suche wird IMMER ueber alle Sportarten
+ // gesucht, unabhaengig von der Kategorie-Auswahl (Auftrag Punkt 6: "Suchfunktion muss weiterhin
+ // alle Sportarten durchsuchen koennen").
+ h+='<h3 style="margin:22px 0 10px">Sportarten-Explorer</h3><input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
  var activeSet={};activeSet[s.sport]=true;s.sports2.forEach(function(sp){activeSet[sp]=true});
- var allSp=allSports(),s2q=(s.sport2Q||"").trim().toLowerCase(),avail=s2q?allSp.filter(function(x){return x.toLowerCase().indexOf(s2q)>-1}):allSp;
- h+=avail.length?sportTileGridGrouped(avail,"sport2add",activeSet):'<p class="small">Keine Treffer für diese Suche.</p>';
+ var allSp=allSports(),s2q=(s.sport2Q||"").trim().toLowerCase();
+ if(s2q){
+  var avail=allSp.filter(function(x){return x.toLowerCase().indexOf(s2q)>-1});
+  h+=avail.length?sportTileGrid(avail,"sport2add",activeSet):'<p class="small">Keine Treffer für diese Suche.</p>';
+ }else{
+  h+='<div class="catPills">'+["Alle"].concat(GROUPS.map(function(g){return g[0]})).map(function(c){var cv=c==="Alle"?"":c;return'<button data-a="pcat" data-v="'+esc(cv)+'" aria-pressed="'+((s.pcat||"")===cv)+'">'+esc(c)+'</button>'}).join("")+'</div>';
+  var curCat=s.pcat||"",catGrp=curCat?GROUPS.filter(function(g){return g[0]===curCat})[0]:null,list2=catGrp?catGrp[1]:allSp;
+  h+=list2.length?sportTileGrid(list2,"sport2add",activeSet):'<p class="small">Keine Sportarten in dieser Kategorie.</p>';
+ }
  h+=planArchiveSection();
  return h}
 var SLOTS=["Morgens","Mittags","Abends"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -5391,6 +5469,11 @@ var PAUSEICON=icoWrap('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="
 // war bisher reiner Text - gleicher Icon-Stil, 14px (noch kleiner, da neben einem .link-Text statt
 // in einem eigenen Pillen-Button).
 var TRASHICON=icoWrap('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',14);
+// TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: Greifpunkt-Icon fuer echtes Drag-and-drop der
+// Ergaenzungssportarten (siehe combDrag-Logik weiter unten) - sechs Punkte, klassisches
+// "Grip"-Symbol, damit der Greifbereich klar vom Rest der Karte (Status-Pillen etc.) unterscheidbar
+// bleibt und nicht versehentlich andere Interaktionen der Karte ausloest.
+var GRIPICON=icoWrap('<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',16);
 // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 2 (Abschnitt 5): wieder aufklappbar,
 // standardmaessig GESCHLOSSEN - bewusster Kurswechsel gegenueber HEUTE 2.0 (Auftrag Teil 2, Punkt
 // 7, dort "muessen ohne zusaetzlichen Klick sichtbar sein"), vom Nutzer nach Ruecksprache
@@ -6083,6 +6166,10 @@ function act(a,v){
  if(a==="pblk"){var pbOpen=libBlockOpen(v,+v.slice(v.lastIndexOf("_")+1));s.pblkOpen=s.pblkOpen||{};s.pblkOpen[v]=!pbOpen}
  if(a==="planfi")s.planFI=s.planFI===v?"":v;
  if(a==="planfd")s.planFD=s.planFD===v?"":v;
+ // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 6: horizontaler Kategorie-Filter fuer den
+ // Sportarten-Explorer - "" bedeutet "Alle". Kein Toggle noetig (jede Kategorie inkl. "Alle" ist
+ // eine eigene Pille, die direkt gesetzt wird), Klick auf die bereits aktive Pille bleibt dabei.
+ if(a==="pcat")s.pcat=v;
  if(a==="rv"){s.rv=v;s.rpst=0}
  if(a==="rpst")s.rpst=s.rpst===+v?-1:+v;
  if(a==="rvx")s.rv="";
@@ -6432,6 +6519,15 @@ document.getElementById("app").addEventListener("input",function(e){var k=e.targ
  if(k.indexOf("dgoal:")===0){s.dgoal[k.slice(6)]=e.target.value;save();return}
  if(k==="planQ"){s.planQ=e.target.value;render();return}
  if(k==="wkSearch"){s.wkSearch=e.target.value;render();return}
+ // FEHLERKORREKTUR (TRAININGSBIBLIOTHEK 2.0 / v251, bei der Browser-Pruefung des neuen
+ // Sportarten-Explorers entdeckt, siehe Fehlerliste): sport2Q fehlte bisher in dieser Liste und
+ // lief stattdessen in den allgemeinen Fallback ganz unten, der bei normalen (Nicht-SELECT)
+ // Eingaben nur save() statt render() aufruft - das Suchfeld speicherte den Suchbegriff zwar
+ // korrekt, aktualisierte die sichtbare Kachelliste aber erst beim naechsten ohnehin faelligen
+ // render() (z.B. Kategoriewechsel), nicht live beim Tippen. Vorbestehender Fehler, nicht durch
+ // die Explorer-Neugestaltung verursacht, aber hier behoben, weil die neue "Suche durchsucht
+ // immer alle Sportarten"-Funktion (Anforderung 6) sonst in der Praxis kaum sichtbar waere.
+ if(k==="sport2Q"){s.sport2Q=e.target.value;render();return}
  // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6): data-k="pin2:Sportart|EinheitIndex|d"
  // bzw. "...|sl" fuer die Tag-/Uhrzeit-Auswahl einer einzelnen kombinierten Einheit in
  // combUnitsView(). Schreibt NUR in p.pin (Nutzer-Overlay), nie in die Vorlage PLANS selbst.
@@ -6469,6 +6565,49 @@ document.getElementById("app").addEventListener("pointermove",function(e){if(!EC
 document.getElementById("app").addEventListener("pointerup",function(e){if(!EC.dragging)return;EC.dragging=false;
  if(EC.moved<6){act("perfopen");render()}});
 document.getElementById("app").addEventListener("pointercancel",function(){EC.dragging=false});
+// TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: echtes Drag-and-drop fuer die Reihenfolge von
+// s.sports2, ueber den Greifpunkt .combDragHandle. Gleiches delegierte-Pointer-Events-Muster wie
+// beim Energy-Core-Drag oben (render() ersetzt #app komplett, darum Listener einmalig auf #app).
+// Waehrend des Ziehens wird bewusst NICHT bei jedem Pixel render() aufgerufen (das wuerde das
+// DOM komplett neu aufbauen und jedes Drag-Gefuehl zerstoeren) - stattdessen wird nur die gezogene
+// Karte per transform:translateY bewegt, und beim Ueberschreiten der Mitte eines Nachbar-.combUnit
+// werden die beiden .combUnit-Bloecke (Verbindungselement + Karte als ein Block) direkt im DOM
+// vertauscht und zeitgleich s.sports2 synchron getauscht. Erst beim Loslassen (pointerup/-cancel)
+// einmal render(), damit Nummerierung ("1"/"2"/...) und ↑/↓-Deaktivierung wieder exakt zum neuen
+// Stand passen. s.sports2-Reihenfolge hat laut bereichStatus()/syncPlanInto() ohnehin keinen
+// Einfluss auf Tag/Uhrzeit der Einheiten (siehe pin2) - rein kosmetisch, aber jetzt wie gefordert
+// per echtem Drag statt nur per Pfeil-Buttons aenderbar.
+var CD={dragging:false,el:null,units:[]};
+document.getElementById("app").addEventListener("pointerdown",function(e){
+ var h=e.target.closest(".combDragHandle");if(!h)return;
+ var unit=h.closest(".combUnit"),card=h.closest(".combCard");if(!unit||!card)return;
+ CD.dragging=true;CD.el=card;CD.unit=unit;CD.startY=e.clientY;
+ CD.units=Array.prototype.slice.call(unit.parentNode.querySelectorAll(".combUnit"));
+ card.classList.add("combDragging");
+ try{h.setPointerCapture(e.pointerId)}catch(err){}
+ e.preventDefault()});
+document.getElementById("app").addEventListener("pointermove",function(e){
+ if(!CD.dragging)return;
+ var dy=e.clientY-CD.startY;CD.el.style.transform="translateY("+dy+"px)";
+ var myRect=CD.el.getBoundingClientRect(),curIdx=CD.units.indexOf(CD.unit);
+ if(curIdx>0){
+  var pr=CD.units[curIdx-1].getBoundingClientRect();
+  if(myRect.top<pr.top+pr.height/2){combDragSwap(curIdx,curIdx-1);CD.startY=e.clientY;CD.el.style.transform="translateY(0px)";e.preventDefault();return}}
+ if(curIdx>-1&&curIdx<CD.units.length-1){
+  var nr=CD.units[curIdx+1].getBoundingClientRect();
+  if(myRect.bottom>nr.top+nr.height/2){combDragSwap(curIdx,curIdx+1);CD.startY=e.clientY;CD.el.style.transform="translateY(0px)";e.preventDefault();return}}
+ e.preventDefault()},{passive:false});
+function combDragSwap(i,j){
+ var a=CD.units[i],b=CD.units[j],parent=a.parentNode;
+ if(i<j)parent.insertBefore(a,b.nextSibling);else parent.insertBefore(a,b);
+ CD.units[i]=b;CD.units[j]=a;
+ var spA=a.getAttribute("data-sp"),spB=b.getAttribute("data-sp"),ia=s.sports2.indexOf(spA),ib=s.sports2.indexOf(spB);
+ if(ia>-1&&ib>-1){var t2=s.sports2[ia];s.sports2[ia]=s.sports2[ib];s.sports2[ib]=t2}}
+function combDragEnd(){if(!CD.dragging)return;CD.dragging=false;
+ if(CD.el){CD.el.style.transform="";CD.el.classList.remove("combDragging")}
+ save();render()}
+document.getElementById("app").addEventListener("pointerup",combDragEnd);
+document.getElementById("app").addEventListener("pointercancel",combDragEnd);
 // Echtes 3D (Three.js/WebGL) fuer den Energy Core, mit der bestehenden CSS-Kugel als
 // Fallback, wenn WebGL fehlt oder das Modul nicht laden konnte. EC3D baut die Szene genau
 // einmal (eigenes <canvas>, ausserhalb von #app an document.body gehaengt, da render() den
