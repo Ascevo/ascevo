@@ -69,7 +69,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
    ~3.6:1 bei gleicher Amber-Farbfamilie. Ein vollstaendiger WCAG-Kontrastcheck bleibt weiterhin
    ein eigenstaendiger, noch offener Programmpunkt (siehe Fortsetzungs-Code). */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#090D1A;--surface:#171A35;--surface2:#1f2847;--ink:#F2F4FF;--mute:#9aa1c4;--mute2:#6f769a;--accent:#925BFF;--accent2:#38C8F5;--line:#262c4a;--on-accent:#ffffff;--shadow:rgba(0,0,0,.55);--tr-hart:#E0923D;--tr-hart-tint:#3a2b18;--tr-hart-wash:#241c14;--tr-hart-line:#4a3420;--tr-ok:#48D6A0;--tr-miss:#EF6678;--tc1:#090D1A;--tc2:#171A35;--tcborder:rgba(255,255,255,.08);--tcviolet:#925BFF;--tcvioletsoft:rgba(146,91,255,.45);--tcice:#38C8F5;--tcicesoft:rgba(56,200,245,.35);--tcviolettint:rgba(146,91,255,.22);--tcicetint:rgba(56,200,245,.18);--tcvioletpill:#c4b5fd;--tcicepill:#7dd3fc;--int-leicht:#38C8F5;--int-mittel:#925BFF;--int-hart:#E0923D;--int-spitze:#ca8a04;--flame:#60a5fa;--glass-bg:rgba(20,26,48,.52);--glass-bg-strong:rgba(20,26,48,.72);--glass-bg-soft:rgba(20,26,48,.34);--glass-border:rgba(255,255,255,.09);--glass-border-strong:rgba(255,255,255,.14);--glass-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--glass-shadow-strong:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);--glass-blur:20px;--glass-blur-strong:28px;--glass-hover:rgba(255,255,255,.06);--glass-active:rgba(255,255,255,.10);--glass-glow-v:var(--tcvioletsoft);--glass-glow-i:var(--tcicesoft);color-scheme:dark}
-:root:not([data-theme="light"]) .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+:root:not([data-theme="light"]) .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:var(--glass-shadow-strong)}
 :root:not([data-theme="light"]) .glow-v{display:block;position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tcvioletsoft) 0%,rgba(0,0,0,0) 70%);top:-80px;right:-60px;filter:blur(8px);pointer-events:none}
 :root:not([data-theme="light"]) .glow-i{display:block;position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--tcicesoft) 0%,rgba(0,0,0,0) 70%);bottom:-60px;left:-50px;filter:blur(8px);pointer-events:none}
 :root:not([data-theme="light"]) .tcRow{border-top-color:rgba(255,255,255,.07)}
@@ -84,7 +84,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root:not([data-theme="light"]) .cta{background:linear-gradient(135deg,var(--tcviolet),var(--tcice))}
 }
 :root[data-theme="dark"]{--bg:#090D1A;--surface:#171A35;--surface2:#1f2847;--ink:#F2F4FF;--mute:#9aa1c4;--mute2:#6f769a;--accent:#925BFF;--accent2:#38C8F5;--line:#262c4a;--on-accent:#ffffff;--shadow:rgba(0,0,0,.55);--tr-hart:#E0923D;--tr-hart-tint:#3a2b18;--tr-hart-wash:#241c14;--tr-hart-line:#4a3420;--tr-ok:#48D6A0;--tr-miss:#EF6678;--tc1:#090D1A;--tc2:#171A35;--tcborder:rgba(255,255,255,.08);--tcviolet:#925BFF;--tcvioletsoft:rgba(146,91,255,.45);--tcice:#38C8F5;--tcicesoft:rgba(56,200,245,.35);--tcviolettint:rgba(146,91,255,.22);--tcicetint:rgba(56,200,245,.18);--tcvioletpill:#c4b5fd;--tcicepill:#7dd3fc;--int-leicht:#38C8F5;--int-mittel:#925BFF;--int-hart:#E0923D;--int-spitze:#ca8a04;--flame:#60a5fa;--glass-bg:rgba(20,26,48,.52);--glass-bg-strong:rgba(20,26,48,.72);--glass-bg-soft:rgba(20,26,48,.34);--glass-border:rgba(255,255,255,.09);--glass-border-strong:rgba(255,255,255,.14);--glass-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--glass-shadow-strong:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);--glass-blur:20px;--glass-blur-strong:28px;--glass-hover:rgba(255,255,255,.06);--glass-active:rgba(255,255,255,.10);--glass-glow-v:var(--tcvioletsoft);--glass-glow-i:var(--tcicesoft);color-scheme:dark}
-:root[data-theme="dark"] .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .tagcard{background:linear-gradient(160deg,var(--tc2),var(--tc1));border-color:var(--tcborder);box-shadow:var(--glass-shadow-strong)}
 :root[data-theme="dark"] .glow-v{display:block;position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tcvioletsoft) 0%,rgba(0,0,0,0) 70%);top:-80px;right:-60px;filter:blur(8px);pointer-events:none}
 :root[data-theme="dark"] .glow-i{display:block;position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--tcicesoft) 0%,rgba(0,0,0,0) 70%);bottom:-60px;left:-50px;filter:blur(8px);pointer-events:none}
 :root[data-theme="dark"] .tcRow{border-top-color:rgba(255,255,255,.07)}
@@ -336,7 +336,7 @@ nav{border-top-color:var(--line)}
 .actBtn{font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;transition:transform .12s ease,border-color .12s ease}
 .actBtn:active{transform:scale(.96);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.actBtn{transition:none}}
-.wday{border-radius:20px;box-shadow:0 6px 20px var(--shadow)}
+.wday{border-radius:var(--glass-radius-lg);box-shadow:var(--glass-shadow-strong)}
 .wday>button{padding:16px}
 .dayHead{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .dayCount{font-size:12px;color:var(--mute);font-weight:500}
@@ -348,7 +348,7 @@ nav{border-top-color:var(--line)}
 .goal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:14px}
 .goal b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px}
 .goal span{font-size:13px;color:var(--mute);text-align:right}
-.nu{margin-top:22px;background:var(--surface);border-radius:18px;padding:18px}
+.nu{margin-top:22px;background:var(--surface);border-radius:var(--glass-radius-md);padding:18px;box-shadow:var(--glass-shadow)}
 .nu b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px}
 .nu p{margin:6px 0 12px;color:var(--mute);font-size:15px}
 .nu button{padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}
@@ -610,21 +610,46 @@ andere Animation in der App). */
 .ring{display:block;flex-shrink:0}
 .corner.hart{background:var(--tr-hart)}
 .seg button[data-v="hart"][aria-pressed="true"]{background:var(--tr-hart);border-color:var(--tr-hart)}
+/* MASTER-DESIGN-SYSTEM Phase 3 (Kartensystem, v243): Phase 1 hatte festgestellt, dass das
+   --glass-*-Tokensystem (Radien/Schatten/Glow) bereits seit v214 existiert, aber nur auf 8
+   Klassen angewendet war (.item/.cta/.inp/.trHead/.heuteUnit/.det/.toast/.corner) - die meisten
+   anderen Karten (.modcard/.wkTile/.wkFocusCard/.wkEvalBox/.statusTile/.tcRows/.trSummary/.nu/
+   .sportTile/.atlasbox/.modstrip/.wday/.tagcard/.ecSummary) hatten stattdessen weiterhin eigene,
+   uneinheitliche Radius-Werte (12-20px) und groesstenteils GAR KEINEN Schatten. Jetzt auf
+   drei Ebenen vereinheitlicht, konsistent mit dem bereits etablierten Muster: PRIMAER (Alltags-
+   Infokarten: .modcard/.wkTile/.wkFocusCard/.wkEvalBox/.statusTile/.tcRows/.trSummary/.nu) =
+   --glass-radius-md + --glass-shadow. SEKUNDAER (bewusst ruhiger/flacher, kein Schatten:
+   .sportTile - Begruendung laut eigenem Code-Kommentar von 2 Abschnitten weiter unten bereits
+   "schattenarm" gewollt -, .atlasbox, .modstrip) = nur Radius vereinheitlicht, Schatten bewusst
+   weggelassen (sonst "Kartensuppe" bei Rastern mit vielen gleichzeitig sichtbaren Kacheln).
+   HERVORGEHOBEN (die jeweils einzige fokale Haupt-Karte ihrer Seite: .wday = Tages-Detailpanel
+   in der Trainingsplanung, .tagcard = Hauptsportart-Karte auf Heute) = --glass-radius-lg +
+   --glass-shadow-strong. PERFORMANCE-Karte mit gezieltem Glow (Auftrag Abschnitt 5: "Glow muss
+   gezielt eingesetzt werden, nicht bei jeder Karte"): .ecSummary (Tagesfortschritt-Anzeige unter
+   der Sphere, die einzige echte Kennzahlen-Karte dieser Art) nutzt zusaetzlich --glass-glow-v -
+   dieses Token war durch einen Fund aus Phase 1 bereits fertig verdrahtet (steuert bereits den
+   App-Hintergrund-Lichtschein in html,body), ist aber im Hellmodus bewusst "transparent" (kein
+   Glow in Light Mode, ganz wie Abschnitt 4 es verlangt: "keine ueberladenen Lichteffekte"), im
+   Dunkelmodus dezentes Violett. .tagcard erscheint technisch auch als wiederholte Listen-Karte
+   (Plan-Bibliothek) - deshalb bewusst OHNE zusaetzlichen Glow, nur Radius/Schatten vereinheitlicht,
+   um dort keine "leuchtende Liste" zu erzeugen. Hintergrund-Unschaerfe (backdrop-filter) wurde
+   bewusst NICHT auf alle diese Karten uebertragen - ohne einen farbigen Ambient-Hintergrund dahinter
+   (kommt erst in Phase 4) waere der Unterschied unsichtbar, nur unnoetige GPU-Last. */
 .modrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
-.modcard{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px}
+.modcard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:12px 13px;box-shadow:var(--glass-shadow)}
 .modcard.soon{border-style:dashed;opacity:.72}
 .modcard b{display:block;font-size:11.5px;font-weight:600;margin-bottom:6px;color:var(--mute)}
 .modcard .modval{font-size:16px;font-weight:700;display:block;color:var(--ink)}
 .modcard .modsub{font-size:11.5px;color:var(--mute2);display:block;margin-top:2px}
 .modcard .modring{display:flex;align-items:center;gap:9px;margin-top:2px}
 .modcard .modring svg{flex-shrink:0}
-.modstrip{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px dashed var(--line);border-radius:12px;padding:9px 13px;margin:0 0 16px;font-size:11.5px}
+.modstrip{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--glass-radius-sm);padding:9px 13px;margin:0 0 16px;font-size:11.5px}
 .modstrip b{color:var(--mute);font-weight:600}
 .modstrip span{color:var(--mute2)}
 .prflag{background:var(--tr-hart-wash);border:1.5px solid var(--tr-hart-line);border-left:4px solid var(--tr-hart);border-radius:12px;padding:11px 13px;margin:0 0 14px;font-size:13.5px}
 .prflag b{color:var(--tr-hart)}
 .modrow1{grid-template-columns:1fr}
-.tagcard{position:relative;border-radius:20px;padding:20px 18px 18px;margin:0 0 16px;overflow:hidden;background:var(--surface);border:1.5px solid var(--line)}
+.tagcard{position:relative;border-radius:var(--glass-radius-lg);padding:20px 18px 18px;margin:0 0 16px;overflow:hidden;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--glass-shadow)}
 .glow-v,.glow-i{display:none}
 .tcTop{display:flex;align-items:center;gap:13px;position:relative;z-index:1;margin-bottom:14px}
 .tcGreet{display:block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
@@ -639,13 +664,13 @@ andere Animation in der App). */
    (vorher innerhalb der .tagcard-Kartenwand) - eigener, schlichter Rahmen statt der Glow-Karte, da
    Abschnitt 3 des Auftrags fuer den Kopfbereich ausdruecklich "kompakt" und ohne zusaetzliche
    Kennzahlen verlangt. */
-.tcRows{margin:10px 0 16px;border:1.5px solid var(--line);border-radius:14px;padding:2px 14px;background:var(--surface)}
+.tcRows{margin:10px 0 16px;border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:2px 14px;background:var(--surface);box-shadow:var(--glass-shadow)}
 .tcRows .tcRow{border-top-color:var(--line)}
 /* Tagesstatus-Kachelraster (Abschnitt 4/6): bewusst an .modcard/.modrow angelehnt (gleiche
    Kartensprache wie Wochenfortschritt/"Weitere Bereiche"), aber als <button> fuer die
    Detail-Ansicht pro Kachel. */
 .statusGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
-.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s ease}
+.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s ease;box-shadow:var(--glass-shadow)}
 /* Icon-System-Auftrag, Abschnitt 8 ("Animationen"): die vier Tagesstatus-Kacheln hatten bisher
    gar keine Antipp-Rueckmeldung - interaktive Icons sollen "mit einem dezenten Farbwechsel"
    reagieren. Kurze, einmalige Skalierung + Farbumkehr des Icon-Abzeichens beim Antippen, keine
@@ -667,7 +692,7 @@ andere Animation in der App). */
    Farbe erfunden), abgerundete, schattenarme Karten, kein Textabschneiden (word-break statt
    Ellipsis), ausreichend grosse Touch-Flaeche (min-height 92px), dezente Tap-Animation. */
 .sportGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 6px}
-.sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);transition:transform .12s ease,border-color .12s ease;-webkit-tap-highlight-color:transparent}
+.sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:var(--glass-radius-md);background:var(--surface);transition:transform .12s ease,border-color .12s ease;-webkit-tap-highlight-color:transparent}
 .sportTile:active{transform:scale(.96);border-color:var(--accent-soft,var(--accent))}
 .sportTile .plibIcon{width:34px;height:34px;pointer-events:none;transition:color .18s ease}
 .sportTile:active .plibIcon{color:var(--accent2)}
@@ -679,12 +704,12 @@ andere Animation in der App). */
    Abschneiden von Namen (word-break statt ellipsis/nowrap). */
 .wkGroupHead{display:block;width:100%;text-align:left;background:none;border:none;padding:0;margin:16px 0 8px;font:inherit;font-weight:700;font-size:15px;color:inherit}
 .wkGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 4px}
-.wkTile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:left}
+.wkTile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:12px;text-align:left;box-shadow:var(--glass-shadow)}
 .wkTileIcon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink))}
 .wkTileName{font-size:14px;font-weight:600;line-height:1.25;word-break:break-word;overflow-wrap:break-word}
 .wkTile .badge{align-self:flex-start}
-.wkFocusCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
-.wkEvalBox{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:2px;margin:0 0 20px}
+.wkFocusCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:14px 16px;margin:0 0 10px;box-shadow:var(--glass-shadow)}
+.wkEvalBox{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:2px;margin:0 0 20px;box-shadow:var(--glass-shadow)}
 .wkEvalCard{display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid var(--line)}
 .wkEvalCard:first-child{border-top:none}
 .pblkhead{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font:inherit;font-size:13.5px;font-weight:700;padding:10px 0;background:none;border:none;border-top:1px solid var(--line);color:var(--ink);cursor:pointer}
@@ -692,7 +717,7 @@ andere Animation in der App). */
 .tclink{font-size:13px}
 .tcInp{width:140px;max-width:45vw;padding:5px 9px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);text-align:right}
 .tcInp:focus-visible{outline:2px solid var(--ink)}
-.atlasbox{display:block;width:100%;text-align:left;font:inherit;margin-top:6px;padding:13px 14px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--line);position:relative;z-index:1;cursor:pointer}
+.atlasbox{display:block;width:100%;text-align:left;font:inherit;margin-top:6px;padding:13px 14px;border-radius:var(--glass-radius-md);background:var(--surface2);border:1.5px solid var(--line);position:relative;z-index:1;cursor:pointer}
 .atlashead{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .atlasdot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
 /* Icon-First-Design: Statistiken/Diagramm-Icon statt des reinen Punkts - atlasInsight() selbst
@@ -728,7 +753,7 @@ andere Animation in der App). */
 .ecDots{position:absolute;inset:0;transform-style:preserve-3d}
 .ecDot{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--accent2);opacity:.22}
 .ecDot.on{opacity:.95;box-shadow:0 0 6px 2px var(--accent2)}
-.ecSummary{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 0 14px;text-align:left;box-shadow:0 6px 20px var(--shadow)}
+.ecSummary{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-lg);padding:14px 16px;margin:0 0 14px;text-align:left;box-shadow:var(--glass-shadow),0 0 32px var(--glass-glow-v)}
 .ecSumPct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:34px;font-weight:700;color:var(--accent);flex:none;min-width:58px}
 .ecSumTxt{flex:1;font-size:13px;line-height:1.3;color:var(--ink)}
 .ecSumTxt b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700;margin-bottom:2px;text-transform:uppercase}
@@ -763,7 +788,7 @@ andere Animation in der App). */
 /* AUFTRAG "Master-Optimierung der Heute-Ansicht", Etappe 2: geschlossene Ansicht der
    Trainingseinheiten (Zahlen + Intensitaetsuebersicht), .trHead ist jetzt ein <button>. */
 .trChev{flex:none;font-size:13px;color:var(--mute2)}
-.trSummary{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0 0}
+.trSummary{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:12px 16px;margin:8px 0 0;box-shadow:var(--glass-shadow)}
 .trCounts{display:flex;gap:18px}
 .trCounts span{display:flex;flex-direction:column;align-items:flex-start;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .trCounts b{font-size:18px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
