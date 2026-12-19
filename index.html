@@ -50,6 +50,22 @@
    Hellmodus, bewusst eine Groessenordnung schwaecher als im Dunkelmodus (dort rgba(...,.45)/
    rgba(...,.35)), abgeleitet von den bestehenden Hellmodus-Akzentfarben --accent/--accent2. */
 --glass-glow-v:rgba(132,69,230,.05);--glass-glow-i:rgba(21,155,197,.045);
+/* MASTER-DESIGN-SYSTEM Phase 5 (Animationssystem, v245): Bestandsaufnahme per Grep ergab fuer
+   Interaktions-Uebergaenge neun verschiedene, dicht beieinanderliegende Dauerwerte (.12s/.14s/
+   .15s/.18s/.2s), die alle de facto denselben Zweck erfuellen (Press-/Hover-Feedback, Icon-
+   Farbwechsel, Swipe-Transform) - der Auftrag verlangt hier ausdruecklich EINE einheitliche Dauer,
+   nicht neun leicht unterschiedliche. Drei neue, zentrale Dauer-Tokens (gilt fuer Hell UND Dunkel
+   gleich, hat nichts mit Farben zu tun): --dur-fast (120-180ms-Rahmen aus Auftrag Abschnitt 6:
+   kurze Interaktionen - Taps, Icon-/Farbwechsel, Swipe-Mitlaufen), --dur-card (180-280ms-Rahmen:
+   Karten-/Seiten-/Panel-Uebergaenge - vereinheitlicht zugleich zwei bisher UNTERSCHIEDLICH schnelle
+   Implementierungen derselben Geste: der Swipe-Transition von #wkDayPanel/#pageMain lief bisher mit
+   .14s, die dazugehoerige Slide-in-Animation der neuen Seite mit .19s), --dur-progress (500-800ms-
+   Rahmen: Fortschrittsbalken/Zaehler - .ecBarFill/.obBarFill liefen bisher mit .3s/.35s, deutlich
+   UNTER dem vom Auftrag selbst geforderten Rahmen, wirkten dadurch eher wie ein Sprung als wie ein
+   Fortschritt). Hintergrundbewegungen (12-20s-Rahmen) bestehen bereits seit Phase 4 als zwei knapp
+   gegeneinander versetzte Werte (18s/22s) - das ist dort ABSICHTLICH so (organischer, nicht
+   synchroner Eindruck), deshalb bewusst NICHT auf einen einzigen Wert zusammengezogen. */
+--dur-fast:150ms;--dur-card:200ms;--dur-progress:650ms;
 /* Wochenplan-Redesign Schritt A: eigene, von den allgemeinen Marken-Akzentfarben (--accent/
    --accent2, die ueberall fuer Buttons/CTAs/Fokus stehen) GETRENNTE Variablen nur fuer die
    Trainings-Intensitaetsstufen - so bedeutet "Mittel" nicht ploetzlich auch "ausgewaehlter Button"
@@ -175,21 +191,21 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
    Stufen umgestellt: Alltags-Karten (.item/.heuteUnit/.det) = --glass-radius-md, hervorgehobene
    Elemente (.cta/.inp/.trHead) = --glass-radius-lg. Gilt automatisch fuer Dark UND Light (die
    Tokens sind theme-unabhaengig gleich, Rundung soll sich zwischen den Modi nicht unterscheiden). */
-.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--glass-radius-md);padding:15px 14px;min-height:60px;box-shadow:var(--glass-shadow);transition:background .2s ease}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--glass-radius-md);padding:15px 14px;min-height:60px;box-shadow:var(--glass-shadow);transition:background var(--dur-fast) ease}
 .item:active{background:var(--glass-active)}
 .box{flex:none;width:28px;height:28px;border:2px solid var(--mute);border-radius:4px;display:grid;place-items:center;font-weight:700}
 .item.done{opacity:.6}.item.done .lbl{text-decoration:line-through}
 .item.done .box{background:var(--tr-ok);border-color:var(--tr-ok);color:var(--on-accent)}
 .lbl{font-size:17px;font-weight:500}
 .tag{font-size:12px;color:var(--accent2);font-weight:600;display:block}
-.item.new{animation:pop .35s ease-out}
+.item.new{animation:pop var(--dur-card) ease-out}
 @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.item.new{animation:none}}
 .hint{font-size:13px;color:var(--mute2);margin-top:14px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur-strong));-webkit-backdrop-filter:blur(var(--glass-blur-strong));border-top:1px solid var(--glass-border);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 nav button{padding:16px 0;font-weight:600;color:var(--mute)}
-nav button svg{display:block;margin:0 auto;transition:transform .18s ease,color .18s ease}
+nav button svg{display:block;margin:0 auto;transition:transform var(--dur-fast) ease,color var(--dur-fast) ease}
 .menurow{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:16px 4px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600}
 .menurow .sub{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
 .menurow i{font-style:normal;color:var(--mute);font-size:20px;margin-left:10px}
@@ -206,7 +222,7 @@ h2{font-size:30px;margin-bottom:4px}
 .chips{display:flex;flex-direction:column;gap:8px;margin:18px 0 22px}
 .chips button{padding:16px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);text-align:left;font-size:18px;font-weight:500}
 .chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent);font-weight:600}
-.cta{width:100%;padding:16px;background:var(--accent);color:var(--on-accent);border-radius:var(--glass-radius-lg);font-weight:600;font-size:18px;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border-strong);transition:filter .2s ease}
+.cta{width:100%;padding:16px;background:var(--accent);color:var(--on-accent);border-radius:var(--glass-radius-lg);font-weight:600;font-size:18px;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border-strong);transition:filter var(--dur-fast) ease}
 .cta:active{filter:brightness(1.08)}
 .cta:disabled{opacity:.4}
 /* ONBOARDING-FORTSCHRITTSANZEIGE (17.12.): ersetzt die alte .dots-Punktereihe (siehe
@@ -216,7 +232,7 @@ h2{font-size:30px;margin-bottom:4px}
 .obFootIn{max-width:480px;margin:0 auto}
 .obMeta{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
 .obBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:14px}
-.obBarFill{height:100%;border-radius:3px;background:var(--accent);transition:width .35s ease}
+.obBarFill{height:100%;border-radius:3px;background:var(--accent);transition:width var(--dur-progress) ease}
 @media (prefers-reduced-motion:reduce){.obBarFill{transition:none}}
 .day{background:var(--surface);border:1.5px solid var(--line);border-radius:6px;margin-bottom:8px}
 .day>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px;text-align:left}
@@ -259,7 +275,7 @@ h2{font-size:30px;margin-bottom:4px}
    Tokens (--tcviolettint/--tcvioletpill, siehe .pill-v) - selbe Optik wie an anderer Stelle der
    App, keine neue Farbentscheidung. padding-right auf ALLEN Chips (nicht nur der ausgewaehlten),
    damit das Haekchen beim Umschalten keinen Textsprung verursacht. */
-#app.obActive .chips button{padding-right:40px;transition:background .2s ease,border-color .2s ease,color .2s ease}
+#app.obActive .chips button{padding-right:40px;transition:background var(--dur-fast) ease,border-color var(--dur-fast) ease,color var(--dur-fast) ease}
 #app.obActive .chips button[aria-pressed="true"]{background:var(--tcviolettint);color:var(--tcvioletpill);border-color:rgba(146,91,255,.45);box-shadow:none;font-weight:600;position:relative}
 #app.obActive .chips button[aria-pressed="true"]::after{content:"✓";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700}
 .day{border-color:transparent;box-shadow:0 1px 3px var(--shadow)}
@@ -295,13 +311,13 @@ nav{border-top-color:var(--line)}
    (bezogen auf die Panel-Breite, die der verfuegbaren #app-Breite entspricht). Technik bewusst
    UNVERAENDERT (zwei-Phasen Austritt-dann-Eintritt auf demselben #wkDayPanel-Knoten, siehe
    wkGoto() - kein zweites Gestensystem, nur die bestehende Animation verbessert, Auftrag Punkt 7). */
-#wkDayPanel{transition:transform .14s cubic-bezier(.3,.7,.4,1),opacity .14s ease}
+#wkDayPanel{transition:transform var(--dur-card) cubic-bezier(.3,.7,.4,1),opacity var(--dur-card) ease}
 #wkDayPanel.wkOutNext{transform:translateX(-18%);opacity:0}
 #wkDayPanel.wkOutPrev{transform:translateX(18%);opacity:0}
 @keyframes wkInNext{from{transform:translateX(18%);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes wkInPrev{from{transform:translateX(-18%);opacity:0}to{transform:translateX(0);opacity:1}}
-#wkDayPanel.wkInNext{animation:wkInNext .19s cubic-bezier(.2,.8,.3,1) both}
-#wkDayPanel.wkInPrev{animation:wkInPrev .19s cubic-bezier(.2,.8,.3,1) both}
+#wkDayPanel.wkInNext{animation:wkInNext var(--dur-card) cubic-bezier(.2,.8,.3,1) both}
+#wkDayPanel.wkInPrev{animation:wkInPrev var(--dur-card) cubic-bezier(.2,.8,.3,1) both}
 @media(prefers-reduced-motion:reduce){#wkDayPanel{transition:none}#wkDayPanel.wkInNext,#wkDayPanel.wkInPrev{animation:none}}
 /* HAUPTNAVIGATION: HORIZONTALE WISCH-GESTE ZWISCHEN DEN HAUPTSEITEN (Auftrag "Navigation und
    Seitenwechsel optimieren", Punkt 1) - exakt dieselbe, bereits bewaehrte Zwei-Phasen-Technik wie
@@ -311,17 +327,17 @@ nav{border-top-color:var(--line)}
    ueberlassen bleibt (Auftrag Punkt 1: "Ein vertikaler Scrollvorgang darf niemals versehentlich
    einen Seitenwechsel ausloesen") - verschachtelte Elemente mit eigenem touch-action (z.B.
    #wkDayPanel selbst, .ecStage/.ec3dCanvas) behalten ihre eigene, spezifischere Geste unveraendert. */
-#pageMain{touch-action:pan-y;transition:transform .14s cubic-bezier(.3,.7,.4,1),opacity .14s ease}
+#pageMain{touch-action:pan-y;transition:transform var(--dur-card) cubic-bezier(.3,.7,.4,1),opacity var(--dur-card) ease}
 #pageMain.pageOutNext{transform:translateX(-18%);opacity:0}
 #pageMain.pageOutPrev{transform:translateX(18%);opacity:0}
 @keyframes pageInNext{from{transform:translateX(18%);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes pageInPrev{from{transform:translateX(-18%);opacity:0}to{transform:translateX(0);opacity:1}}
-#pageMain.pageInNext{animation:pageInNext .19s cubic-bezier(.2,.8,.3,1) both}
-#pageMain.pageInPrev{animation:pageInPrev .19s cubic-bezier(.2,.8,.3,1) both}
+#pageMain.pageInNext{animation:pageInNext var(--dur-card) cubic-bezier(.2,.8,.3,1) both}
+#pageMain.pageInPrev{animation:pageInPrev var(--dur-card) cubic-bezier(.2,.8,.3,1) both}
 @media(prefers-reduced-motion:reduce){#pageMain{transition:none}#pageMain.pageInNext,#pageMain.pageInPrev{animation:none}}
 /* Der ausgewaehlte Tag im Streifen hebt sich jetzt mit einem kurzen, weichen Uebergang hervor
    statt abrupt umzuspringen - laeuft synchron zum Panel-Wechsel (Auftrag Punkt 4). */
-.wkDay{transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.wkDay{transition:border-color var(--dur-fast) ease,box-shadow var(--dur-fast) ease,background var(--dur-fast) ease}
 @media(prefers-reduced-motion:reduce){.wkDay{transition:none}}
 /* Kleiner Erledigungsstatus-Indikator im Tages-Streifen (Auftrag Punkt 2) - bewusst NACH wkDayDot
    im Markup, eigene Bedeutung (nicht mit Schluesseleinheit/fester-Termin-Punkt vermischt). */
@@ -367,7 +383,7 @@ nav{border-top-color:var(--line)}
    Erklaer-/CTA-Kaesten fuer "Woche anders planen"/"Woche uebernehmen"/"Pause eintragen" - gleiche
    Tap-Rueckmeldung (Skalierung) wie bei anderen kompakten Kacheln (z.B. .sportTile) im Code. */
 .actRow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.actBtn{font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;transition:transform .12s ease,border-color .12s ease}
+.actBtn{font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;transition:transform var(--dur-fast) ease,border-color var(--dur-fast) ease}
 .actBtn:active{transform:scale(.96);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.actBtn{transition:none}}
 .wday{border-radius:var(--glass-radius-lg);box-shadow:var(--glass-shadow-strong)}
@@ -421,8 +437,8 @@ nav{border-top-color:var(--line)}
    gerichteten Slide-Animation (.obSlide/.obInR/.obInL, siehe weiter unten) - betraf ohnehin
    ausschliesslich Onboarding (data-a="next"/"back" wird sonst nirgends in der App vergeben). */
 .obSlide{position:relative;z-index:1}
-.obSlide.obInR{animation:obSlideInR .26s ease both}
-.obSlide.obInL{animation:obSlideInL .26s ease both}
+.obSlide.obInR{animation:obSlideInR var(--dur-card) ease both}
+.obSlide.obInL{animation:obSlideInL var(--dur-card) ease both}
 @keyframes obSlideInR{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
 @keyframes obSlideInL{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.obSlide.obInR,.obSlide.obInL{animation:none}}
@@ -704,7 +720,7 @@ andere Animation in der App). */
    Kartensprache wie Wochenfortschritt/"Weitere Bereiche"), aber als <button> fuer die
    Detail-Ansicht pro Kachel. */
 .statusGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
-.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s ease;box-shadow:var(--glass-shadow)}
+.statusTile{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--glass-radius-md);padding:12px 13px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform var(--dur-fast) ease;box-shadow:var(--glass-shadow)}
 /* Icon-System-Auftrag, Abschnitt 8 ("Animationen"): die vier Tagesstatus-Kacheln hatten bisher
    gar keine Antipp-Rueckmeldung - interaktive Icons sollen "mit einem dezenten Farbwechsel"
    reagieren. Kurze, einmalige Skalierung + Farbumkehr des Icon-Abzeichens beim Antippen, keine
@@ -726,9 +742,9 @@ andere Animation in der App). */
    Farbe erfunden), abgerundete, schattenarme Karten, kein Textabschneiden (word-break statt
    Ellipsis), ausreichend grosse Touch-Flaeche (min-height 92px), dezente Tap-Animation. */
 .sportGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 6px}
-.sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:var(--glass-radius-md);background:var(--surface);transition:transform .12s ease,border-color .12s ease;-webkit-tap-highlight-color:transparent}
+.sportTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:92px;padding:16px 10px;border:1.5px solid var(--line);border-radius:var(--glass-radius-md);background:var(--surface);transition:transform var(--dur-fast) ease,border-color var(--dur-fast) ease;-webkit-tap-highlight-color:transparent}
 .sportTile:active{transform:scale(.96);border-color:var(--accent-soft,var(--accent))}
-.sportTile .plibIcon{width:34px;height:34px;pointer-events:none;transition:color .18s ease}
+.sportTile .plibIcon{width:34px;height:34px;pointer-events:none;transition:color var(--dur-fast) ease}
 .sportTile:active .plibIcon{color:var(--accent2)}
 @media(prefers-reduced-motion:reduce){.sportTile .plibIcon{transition:none}}
 .sportTileLbl{font-size:14px;font-weight:500;line-height:1.25;word-break:break-word;pointer-events:none}
@@ -792,7 +808,7 @@ andere Animation in der App). */
 .ecSumTxt{flex:1;font-size:13px;line-height:1.3;color:var(--ink)}
 .ecSumTxt b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700;margin-bottom:2px;text-transform:uppercase}
 .ecBar{display:block;margin-top:6px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
-.ecBarFill{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .3s ease}
+.ecBarFill{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width var(--dur-progress) ease}
 @media(prefers-reduced-motion:reduce){.ecBarFill{transition:none}}
 /* HEUTE 2.0: trainCard() ist nicht mehr aufklappbar (Auftrag Teil 2, Punkt 7 - kein Klick noetig,
    um die Trainingseinheiten zu sehen) - .trHead bleibt als statischer Kopf-Stil erhalten, nur ohne
@@ -807,7 +823,7 @@ andere Animation in der App). */
    bei der Regeneration (recStufe/RECOVERY_COLOR_VAR) ueber die TEXTFARBE des Werts vermittelt
    (.stOk/.stWarn/.stBad), nicht durch wechselnde Icon-Farben - das haelt die Icons selbst "dezent"
    (Auftrag Punkt 5) und konsistent, unabhaengig vom aktuellen Wert. */
-.stIcon{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcviolettint,rgba(121,80,232,.13));color:var(--accent);margin-bottom:7px;transition:background .18s ease,color .18s ease}
+.stIcon{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tcviolettint,rgba(121,80,232,.13));color:var(--accent);margin-bottom:7px;transition:background var(--dur-fast) ease,color var(--dur-fast) ease}
 .stVal.stOk{color:var(--tr-ok)}
 .stVal.stWarn{color:var(--tr-hart)}
 .stVal.stBad{color:var(--tr-miss)}
