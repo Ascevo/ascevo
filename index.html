@@ -744,6 +744,16 @@ andere Animation in der App). */
 .statusTile .stVal.stMuted{font-size:12.5px;font-weight:600;color:var(--mute2)}
 .statusTile .stSub{font-size:11.5px;color:var(--mute2);display:block;margin-top:2px}
 .plibCard{margin:0 0 14px}
+/* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 3: kompaktere Variante NUR fuer die
+   Trainingsbereich-Karten (bereichCard) - .tagcard selbst bleibt unveraendert (wird auch von der
+   Heute-Begruessungskarte u.a. genutzt), hier nur weniger Innenabstand/Aussenabstand. */
+.plibCardCompact{padding:14px 16px 14px;margin:0 0 10px}
+.plibCardCompact .tcRow{padding:6px 0}
+/* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 5: kleines Verbindungselement + Nummerierung
+   zwischen Hauptsportart- und Ergaenzungssportart-Karten ("BOXEN + KRAFT"-Kette). */
+.combChain{display:flex;flex-direction:column;align-items:stretch}
+.combConnect{align-self:center;width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--mute);margin:-7px 0;position:relative;z-index:1}
+.combNum{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .plibIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--accent,var(--ink));border:1.5px solid var(--line)}
 .psearch{width:100%;box-sizing:border-box;padding:11px 14px;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);margin:0 0 12px}
 /* AUFTRAG "Optimierung der Sportarten-Darstellung": Zwei-Spalten-Kachelraster fuer die
@@ -758,6 +768,12 @@ andere Animation in der App). */
 .sportTile .plibIcon{width:34px;height:34px;pointer-events:none;transition:color var(--dur-fast) ease}
 .sportTile:active .plibIcon{color:var(--accent2)}
 @media(prefers-reduced-motion:reduce){.sportTile .plibIcon{transition:none}}
+/* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 4: bereits aktive Sportarten bleiben im Raster
+   sichtbar, aber erkennbar markiert (Akzent-Rahmen+Haekchen) statt disabled/ausgegraut zu wirken -
+   "hervorgehoben", nicht einfach deaktiviert. */
+.sportTile.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);position:relative}
+.sportTile.active .plibIcon{color:var(--accent)}
+.sportTileCheck{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:var(--accent)}
 .sportTileLbl{font-size:14px;font-weight:500;line-height:1.25;word-break:break-word;pointer-events:none}
 .psearch:focus-visible{outline:2px solid var(--accent,var(--ink))}
 /* WETTKAMPF-MODUS-REDESIGN: kompaktes 2-Spalten-Grid (fest, keine breiten-basierte @media-Regel -
@@ -1334,7 +1350,18 @@ function groupedChips(list,renderItem){return GROUPS.map(function(g){var items=g
 // Kategorie-Gruppen waeren bei "Einheitliche Kachelgrößen" ungleich gross; die optionale
 // Kategorie-Filterung aus Abschnitt 4 des Auftrags ("Optional") wurde bewusst ausgelassen - die
 // bestehende Suche (sport2Q) deckt den Haupt-Anwendungsfall ab, ohne zusaetzlichen State/UI.
-function sportTileGrid(list,action){return'<div class="sportGrid">'+list.map(function(x){return'<button class="sportTile" data-a="'+action+'" data-v="'+esc(x)+'"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(x)+'</span><span class="sportTileLbl">'+esc(x)+'</span></button>'}).join("")+'</div>'}
+// TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 4: activeSet (optional) markiert bereits
+// gewaehlte Sportarten (Hauptsportart + Ergaenzungssportarten) INNERHALB desselben Rasters statt sie
+// ganz verschwinden zu lassen ("Ausgewaehlte Sportarten werden visuell hervorgehoben") - sie bleiben
+// sichtbar/erkennbar, sind aber nicht erneut antippbar (disabled, eigener aria-pressed-Zustand). Die
+// eigentliche, funktionale Kartenansicht (Status/Stufe/Entfernen) bleibt unveraendert in der
+// "Meine Sportarten kombinieren"-Kette (combChain) - dieses Raster ist der kompakte Gesamtueberblick.
+function sportTileGrid(list,action,activeSet){return'<div class="sportGrid">'+list.map(function(x){var act=!!(activeSet&&activeSet[x]);return'<button class="sportTile'+(act?' active':'')+'" data-a="'+(act?'noop':action)+'" data-v="'+esc(x)+'" aria-pressed="'+act+'"'+(act?' disabled':'')+'><span class="plibIcon" aria-hidden="true">'+wkSportIcon(x)+'</span><span class="sportTileLbl">'+esc(x)+'</span>'+(act?'<span class="sportTileCheck" aria-hidden="true">✓</span>':'')+'</button>'}).join("")+'</div>'}
+// Anforderung 4: "logisch gruppiert werden koennen" - bewusste Rueckkehr zur Kategorie-Gruppierung
+// (siehe Kommentar am Aufrufort/weiter oben zur frueheren, jetzt bewusst revidierten Entscheidung),
+// mit der bereits vorhandenen GROUPS-Einteilung statt einer neu erfundenen Taxonomie. Gleiches
+// Label-Muster wie groupedChips() (keine neue CSS-Klasse noetig).
+function sportTileGridGrouped(list,action,activeSet){return GROUPS.map(function(g){var items=g[1].filter(function(x){return list.indexOf(x)>-1});if(!items.length)return"";return'<p class="mute" style="margin:16px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase">'+g[0]+'</p>'+sportTileGrid(items,action,activeSet)}).join("")}
 function G(){if(SP().grp)return GEN[s.goal];if(s.goal==="Wettkampf vorbereiten")return SP().g[GM[s.sport]];if(s.goal==="Leistung steigern")return SP().g[GL[s.sport]];return GEN[s.goal]||GEN["Gewicht halten"]}
 function ensureGoalStart(){var key=s.sport+"|"+s.goal;if(s.goalStartFor!==key){s.goalStartFor=key;s.goalStartTs=Date.now()}}
 function elapsedWk(){ensureGoalStart();var days=Math.floor((Date.now()-s.goalStartTs)/86400000);return Math.floor(days/7)+1}
@@ -3770,7 +3797,7 @@ function logTab(){var def=logDef();
  if(!mine.length)h+='<p class="mute" style="margin-top:4px">Noch keine Einträge.</p>';
  h+=mine.map(function(e){return logCard(e,def)}).join("");
  return h}
-function planIntro(){return'<div class="paper"><div class="pt">HINWEIS</div><h2 style="font-size:26px">Wie die Pläne aufgebaut sind</h2><div class="introtxt"><ul><li><b>Wichtig:</b> Ein gestarteter Plan kommt <b>zusätzlich</b> zu deinem normalen Training nach Sportart/Häufigkeit/Ziel – er ersetzt nichts. An Tagen, an denen der Bereich dran ist, siehst du unter "Heute" dadurch eine Einheit mehr.</li><li>Jeder <b>Bereich</b> (z. B. Maximalkraft) hat <b>3 Stufen</b> mit steigender Belastung. Du startest in Stufe 1 und schaltest hoch, wenn du bereit bist.</li><li>Die Einheiten jeder Stufe sind nach <b>Wochentag</b> sortiert, inklusive Ruhetagen.</li><li><b>Q</b> an einer Übung heißt: Wert direkt aus einer Quelle. <b>E</b> heißt: Entwurf nach Trainingspraxis, noch nicht an einer Studie geprüft.</li><li>Alles ist <b>Entwurf, ungeprüft</b> – ein Trainer oder Sportwissenschaftler sollte vor dem Start draufschauen.</li><li>Unter <b>„Meine Sportarten kombinieren“</b> kannst du zusätzlich zu deiner Hauptsportart echte Pläne aus anderen Sportarten einbauen (z. B. Krafttraining dazu) – deine Hauptsportart bleibt führend für Ziel und Fokus. Harte Tage mehrerer Sportarten sollten nicht aufeinanderstapeln: Atlas versucht das automatisch zu vermeiden und legt harte Einheiten der kombinierten Sportart auf freiere Wochentage (der Wochentag kann dadurch vom Trainingsplan-Entwurf abweichen). Reicht das nicht aus, weist Atlas zumindest darauf hin.</li><li>Unter <b>„Deine Trainingskombination“</b> siehst du, wann deine kombinierten Einheiten in der Woche liegen, und kannst Tag und Uhrzeit pro Einheit anpassen. Atlas schlägt automatisch einen Tag vor, der harte Tage verschiedener Sportarten meidet – deine eigene Wahl hat danach Vorrang.</li></ul></div><button class="cta" data-a="planintrox" style="margin-top:14px">Verstanden, zu den Plänen</button></div>'}
+function planIntro(){return'<div class="paper"><div class="pt">HINWEIS</div><h2 style="font-size:26px">Wie die Pläne aufgebaut sind</h2><div class="introtxt"><ul><li><b>Wichtig:</b> Ein gestarteter Plan kommt <b>zusätzlich</b> zu deinem normalen Training nach Sportart/Häufigkeit/Ziel – er ersetzt nichts. An Tagen, an denen der Bereich dran ist, siehst du unter "Heute" dadurch eine Einheit mehr.</li><li>Jeder <b>Bereich</b> (z. B. Maximalkraft) hat <b>3 Stufen</b> mit steigender Belastung. Du startest in Stufe 1 und schaltest hoch, wenn du bereit bist.</li><li>Die Einheiten jeder Stufe sind nach <b>Wochentag</b> sortiert, inklusive Ruhetagen.</li><li><b>Q</b> an einer Übung heißt: Wert direkt aus einer Quelle. <b>E</b> heißt: Entwurf nach Trainingspraxis, noch nicht an einer Studie geprüft.</li><li>Alles ist <b>Entwurf, ungeprüft</b> – ein Trainer oder Sportwissenschaftler sollte vor dem Start draufschauen.</li><li>Unter <b>„Meine Sportarten kombinieren“</b> kannst du zusätzlich zu deiner Hauptsportart echte Pläne aus anderen Sportarten einbauen (z. B. Krafttraining dazu) – deine Hauptsportart bleibt führend für Ziel und Fokus. Harte Tage mehrerer Sportarten sollten nicht aufeinanderstapeln: Atlas versucht das automatisch zu vermeiden und legt harte Einheiten der kombinierten Sportart auf freiere Wochentage (der Wochentag kann dadurch vom Trainingsplan-Entwurf abweichen). Reicht das nicht aus, weist Atlas zumindest darauf hin.</li><li>Unter <b>„Deine Trainingskombination“</b> siehst du, wann deine kombinierten Einheiten in der Woche liegen, und kannst Tag und Uhrzeit pro Einheit anpassen. Atlas schlägt automatisch einen Tag vor, der harte Tage verschiedener Sportarten meidet – deine eigene Wahl hat danach Vorrang.</li><li><b>Reihenfolge am selben Tag:</b> Finden Kraft und deine Sportart am selben Tag statt, bringt meist Kraft zuerst die besseren Kraftzuwächse – wichtiger als die Reihenfolge ist aber der Abstand: wo möglich mindestens 2 bis 3 Stunden dazwischen lassen, nicht direkt hintereinander. Geht es dir vor allem um Explosivkraft oder Sprungkraft, dreh es um: diese Einheit zuerst, wenn du frisch bist.</li></ul></div><button class="cta" data-a="planintrox" style="margin-top:14px">Verstanden, zu den Plänen</button></div>'}
 var INFOTXT={
 heute:["Hier siehst du dein <b>Ziel</b>, deinen aktuellen <b>Fokus</b> und bis zu 6 <b>Kernpunkte</b> für heute - hake ab, was du geschafft hast.","Oben zählt der <b>Streak</b> deine Tage in Folge. Ein Ruhetag oder eine ehrlich eingetragene Pause unterbricht ihn nicht.","Über <b>Tagestyp</b> (Hart/Leicht) kannst du den vorgeschlagenen Tagestyp manuell ändern, falls er heute nicht passt.","<b>Ich konnte nicht trainieren</b> trägst du ein, wenn aus echten Gründen (Krankheit, Verletzung, Termin) nichts ging - ehrlicher als Haken zu setzen, die nicht stimmen.","Neue Vorschläge von Atlas erkennst du am Hinweis <b>„Vorschlag von Atlas“</b> direkt am Punkt.","<b>Bestwert erreicht?</b> trägst du ein, wenn du eine persönliche Bestleistung geschafft hast - sichtbar für deine Crew."],
 woche:["Das ist deine <b>Vorlage „Jede Woche so“</b>: Hart-, Leicht- und Ruhetage für eine normale Woche. Änderungen hier gelten für alle Wochen.","Mit <b>„Woche anders planen“</b> änderst du nur die aktuelle Woche, die Vorlage bleibt unberührt. Darüber kommst du jederzeit zurück zur Vorlage.","Tippe einen Tag an, um seine Einheiten zu sehen: dort kannst du sie als <b>Hart/Leicht</b> markieren, als <b>festen Termin</b> kennzeichnen (den verschiebt Atlas nie) oder dokumentieren, was du gemacht hast.","Drei harte Tage hintereinander oder eine Woche ganz ohne freien Tag zeigt Atlas als <b>Warnhinweis</b> an - geben kannst du trotzdem, es ist nur ein Hinweis. Die Empfehlungen dahinter stützen sich auf Quellen aus der Trainingswissenschaft (u. a. Boxing Science, Übersichtsarbeiten zu Kraft- und Ausdauertraining).","Treffen harte Einheiten aus <b>verschiedenen Sportarten</b> am selben Tag aufeinander, empfiehlt Atlas mindestens 6 bis 8 Stunden Abstand oder einen eigenen Tag dazwischen - ebenfalls nur ein Hinweis, kein Zwang."],
@@ -3871,13 +3898,18 @@ function planArchiveSection(){
 // TRAININGSPLAN-BIBLIOTHEK-REDESIGN (Schritt A): eine Karte pro Bereich, fuer die eigene
 // Leitsportart UND fuer kombinierte Sportarten gleichermassen nutzbar (bereichStatus() kennt
 // beide Faelle). "has" steuert den deaktivierten "bald"-Zustand (noch kein Plan hinterlegt).
+// TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 3 ("Lange Beschreibungen sollen aus der
+// Hauptuebersicht verschwinden... in der geoeffneten Detailansicht weiterhin vollstaendig
+// verfuegbar"): die bisher IMMER gezeigte Ziel-Beschreibung ist hier entfernt - planDetail() zeigt
+// "Ziel:" bereits vollstaendig und unveraendert (siehe dort), reine Dopplung, kein Informationsverlust.
+// Karte dadurch automatisch kompakter (ein Textblock weniger), eigene plibCardCompact-Klasse statt
+// die geteilte .plibCard/.tagcard-Abstaende selbst zu aendern (die werden auch anderswo genutzt).
 function bereichCard(sport,b,has){
  var q=has?PLANS[sport][b]:null,st=bereichStatus(sport,b,has),dur=has?planDurRange(q):null,isOwn=sport===s.sport;
  var openAttr=isOwn?' data-a="pv" data-v="'+esc(b)+'"':' data-a="pv2" data-v="'+esc(sport)+'|'+esc(b)+'"';
- return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+bereichIcon(b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">'+(isOwn?'BEREICH':esc(sport))+'</span><span class="tcStatusTxt">'+esc(b)+'</span></div><span class="pill '+st.cls+'">'+esc(st.lbl)+'</span></div>'
- +(has?'<p class="small" style="margin:0 0 10px">'+esc(q.ziel)+'</p>':'<p class="small mute" style="margin:0 0 10px">Für diesen Bereich gibt es noch keinen eigenen Plan. Atlas arbeitet daran.</p>')
- +(has?'<div class="tcRow"><span class="tcLbl">Dauer pro Einheit</span><span class="tcVal">'+(dur||'–')+'</span></div><div class="tcRow"><span class="tcLbl">Stufen</span><span class="tcVal">3</span></div>':'')
- +'<button class="cta" style="margin-top:12px"'+(has?openAttr:' disabled')+'>'+(has?'Öffnen':'Bald verfügbar')+'</button></div>'}
+ return'<div class="tagcard plibCard plibCardCompact"><div class="tcTop" style="margin-bottom:'+(has?'0':'8px')+'"><span class="plibIcon" aria-hidden="true">'+bereichIcon(b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">'+(isOwn?'BEREICH':esc(sport))+'</span><span class="tcStatusTxt">'+esc(b)+'</span></div><span class="pill '+st.cls+'">'+esc(st.lbl)+'</span></div>'
+ +(has?'<div class="tcRow"><span class="tcLbl">Dauer pro Einheit</span><span class="tcVal">'+(dur||'–')+'</span></div>':'<p class="small mute" style="margin:0 0 10px">Für diesen Bereich gibt es noch keinen eigenen Plan. Atlas arbeitet daran.</p>')
+ +'<button class="cta" style="margin-top:10px"'+(has?openAttr:' disabled')+'>'+(has?'Öffnen':'Bald verfügbar')+'</button></div>'}
 // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 6, Rueckfragen beantwortet: Nutzer-Overlay
 // auf die automatische Vorlage + konkrete Zahlenwerte/Skalen fuer Abschnitt 7): "Deine
 // Trainingskombination" zeigt JEDE Einheit jeder aktiven Ergaenzungssportart einzeln ("Einheit 1",
@@ -3920,7 +3952,10 @@ function plaene(){var P=PLANS[s.sport];
  if(!P)return'<h2>Pläne</h2><div class="det">Für '+esc(s.sport)+' gibt es noch keinen eigenen Plan. Atlas arbeitet daran, bis dahin gilt der allgemeine Wochenplan. Hier erscheinen immer nur Pläne deiner eigenen Sportart.</div>';
  if(s.pv&&P[s.pv])return planDetail(s.pv);
  if(s.sport==="Laufen"&&s.rv&&RACEPLANS[s.rv])return raceDetail(s.rv);
- var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Deine Trainingsbereiche für '+esc(s.sport)+'. <b>Entwurf, ungeprüft.</b> Ein Trainer oder Sportwissenschaftler prüft sie vor dem Start.</p>';
+ // TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 2: "Ein Trainer oder Sportwissenschaftler
+ // prueft sie vor dem Start" steht inhaltlich bereits in planIntro() (i-Button, Punkt 5) - hier nur
+ // noch die knappe Kennzeichnung, keine Dopplung.
+ var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Deine Trainingsbereiche für '+esc(s.sport)+'. <b>Entwurf, ungeprüft.</b></p>';
  if(s.plan){var e=elig2(s.plan);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv'+(s.planPM?' (morgens)':'')+': '+s.plan.b+' · Stufe '+s.plan.st+' von 3</b><br>'+e.msg+(e.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="AM">Auf Stufe '+(s.plan.st+1)+' steigern</button>':'')+'</div>'}
  if(s.planPM){var ePM=elig2(s.planPM);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv (abends): '+s.planPM.b+' · Stufe '+s.planPM.st+' von 3</b><br>'+ePM.msg+(ePM.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="PM">Auf Stufe '+(s.planPM.st+1)+' steigern</button>':'')+'</div>'}
  if(s.freq==="Zweimal täglich"&&!s.plan&&!s.planPM)h+='<p class="mute" style="margin:0 0 12px">Bei Zweimal täglich kannst du zwei Bereiche gleichzeitig laufen lassen – einen morgens, einen abends.</p>';
@@ -3972,22 +4007,37 @@ function plaene(){var P=PLANS[s.sport];
  // bewusst sichtbar - das ist eine konkrete Handlungsempfehlung genau an der Stelle, wo sie
  // gebraucht wird, keine allgemeine Seiten-Erklaerung (Auftrag Punkt 3: Handlungsanweisungen
  // bleiben sichtbar).
- h+='<h3 style="margin:26px 0 10px">Meine Sportarten kombinieren</h3><p class="why"><b>Reihenfolge am selben Tag:</b> Finden Kraft und deine Sportart am selben Tag statt, bringt meist Kraft zuerst die besseren Kraftzuwächse - wichtiger als die Reihenfolge ist aber der Abstand: wo möglich mindestens 2 bis 3 Stunden dazwischen lassen, nicht direkt hintereinander. Geht es dir vor allem um Explosivkraft oder Sprungkraft, dreh es um: diese Einheit zuerst, wenn du frisch bist.</p>';
- h+='<div class="tagcard plibCard"><div class="tcTop"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(s.sport)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">HAUPTSPORTART</span><span class="tcStatusTxt">'+esc(s.sport)+'</span></div></div><div class="tcRow"><span class="tcLbl">Ziel</span><span class="tcVal">'+esc(s.goal)+'</span></div></div>';
- h+=s.sports2.map(function(sp){var cur=s.plans2.filter(function(x){return x.sport===sp})[0];
-  return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(sp)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(sp)+'</span></div><button class="link" data-a="sport2rm" data-v="'+esc(sp)+'">Entfernen</button></div>'
+ // TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 5: die bisherige lange Erklaerung ("Reihenfolge
+ // am selben Tag: ...") ist in planIntro() (i-Button) verschoben - hier nur noch die knappe
+ // Handlungsempfehlung in einer Zeile, kein Fliesstext mehr unter der Kombination. Haupt- und
+ // Ergaenzungssportart(en) stehen jetzt sichtbar in einer "Kette" (.combChain) mit kleinem
+ // Verbindungselement (.combConnect) und Nummerierung (.combNum, "1"/"2"/...) dazwischen, passend
+ // zum Auftragsbeispiel "BOXEN + KRAFT". Reihenfolge-Buttons (↑/↓) nur, wenn es ueberhaupt mehr als
+ // eine Ergaenzungssportart gibt - echtes Drag-and-drop bewusst ausgelassen (siehe Antwort an den
+ // Nutzer: die Reihenfolge hat keine Auswirkung auf die tatsaechliche Platzierung, die steuert
+ // weiterhin pin2/syncPlanInto() pro Einheit einzeln).
+ h+='<h3 style="margin:26px 0 10px">Meine Sportarten kombinieren</h3><p class="why" style="margin:0 0 12px"><b>Reihenfolge am selben Tag:</b> Kraft meist zuerst, wichtiger ist der Abstand (2–3 Std.).</p>';
+ h+='<div class="combChain">';
+ h+='<div class="tagcard plibCard"><div class="tcTop"><span class="combNum" aria-hidden="true">1</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(s.sport)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">HAUPTSPORTART</span><span class="tcStatusTxt">'+esc(s.sport)+'</span></div></div><div class="tcRow"><span class="tcLbl">Ziel</span><span class="tcVal">'+esc(s.goal)+'</span></div></div>';
+ h+=s.sports2.map(function(sp,spi){var cur=s.plans2.filter(function(x){return x.sport===sp})[0],multi2=s.sports2.length>1;
+  return'<div class="combConnect" aria-hidden="true">+</div><div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="combNum" aria-hidden="true">'+(spi+2)+'</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(sp)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(sp)+'</span></div>'
+  +(multi2?'<button data-a="s2up" data-v="'+esc(sp)+'"'+(spi===0?' disabled':'')+' aria-label="'+esc(sp)+' nach oben">↑</button><button data-a="s2dn" data-v="'+esc(sp)+'"'+(spi===s.sports2.length-1?' disabled':'')+' aria-label="'+esc(sp)+' nach unten">↓</button>':'')
+  +'<button class="link" data-a="sport2rm" data-v="'+esc(sp)+'" style="display:inline-flex;align-items:center;gap:4px">'+TRASHICON+'Entfernen</button></div>'
   +'<div class="tcRow"><span class="tcLbl">Status</span><span class="tcVal">'+(cur?'Aktiv · '+esc(cur.b)+' · Stufe '+cur.st+' von 3':'Noch kein Plan aktiv')+'</span></div>'
   +'<div class="chips" style="margin:10px 0 0">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div>'}).join("");
+ h+='</div>';
  h+=combUnitsView();
  // Auftrag Abschnitt 4: "Zusaetzlich soll eine Suchfunktion integriert werden" - bisher gab es nur
  // die Suche fuer Trainingsbereiche (planQ), nicht fuer die Sportarten-Auswahl selbst. Neues,
  // eigenes Suchfeld (sport2Q) nur fuer diese Liste, filtert VOR der Gruppierung in groupedChips().
- var availAll=combAvail();
- if(availAll.length){
-  h+='<p class="mute" style="margin:14px 0 6px">+ Sportart hinzufügen</p><input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
-  var s2q=(s.sport2Q||"").trim().toLowerCase(),avail=s2q?availAll.filter(function(x){return x.toLowerCase().indexOf(s2q)>-1}):availAll;
-  h+=avail.length?sportTileGrid(avail,"sport2add"):'<p class="small">Keine Treffer für diese Suche.</p>'
- }else h+='<p class="small">Alle Sportarten sind bereits ausgewählt oder kombiniert.</p>';
+ // TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 4: zeigt jetzt ALLE Sportarten (nicht nur noch
+ // nicht gewaehlte) in Kategorien gruppiert - bereits aktive (Hauptsportart+Ergaenzungssportarten)
+ // bleiben sichtbar, aber erkennbar markiert ("hervorgehoben") statt aus der Liste zu verschwinden.
+ // Eigene Bearbeitung (Entfernen/Status/Stufe) bleibt unveraendert Aufgabe der Karten-Kette oben.
+ h+='<h3 style="margin:22px 0 10px">Weitere Sportarten</h3><input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
+ var activeSet={};activeSet[s.sport]=true;s.sports2.forEach(function(sp){activeSet[sp]=true});
+ var allSp=allSports(),s2q=(s.sport2Q||"").trim().toLowerCase(),avail=s2q?allSp.filter(function(x){return x.toLowerCase().indexOf(s2q)>-1}):allSp;
+ h+=avail.length?sportTileGridGrouped(avail,"sport2add",activeSet):'<p class="small">Keine Treffer für diese Suche.</p>';
  h+=planArchiveSection();
  return h}
 var SLOTS=["Morgens","Mittags","Abends"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -5337,6 +5387,10 @@ var CHARTICON=icoWrap('<path d="M3 20h18"/><path d="M6 20v-7M12 20V6M18 20v-10"/
 var EDITICON=icoWrap('<path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/>',16);
 var DUPICON=icoWrap('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',16);
 var PAUSEICON=icoWrap('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',16);
+// TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 7: "Entfernen" in der Sportarten-Kombination
+// war bisher reiner Text - gleicher Icon-Stil, 14px (noch kleiner, da neben einem .link-Text statt
+// in einem eigenen Pillen-Button).
+var TRASHICON=icoWrap('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',14);
 // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 2 (Abschnitt 5): wieder aufklappbar,
 // standardmaessig GESCHLOSSEN - bewusster Kurswechsel gegenueber HEUTE 2.0 (Auftrag Teil 2, Punkt
 // 7, dort "muessen ohne zusaetzlichen Klick sichtbar sein"), vom Nutzer nach Ruecksprache
@@ -6007,6 +6061,12 @@ function act(a,v){
  if(a==="archopen")s.archOpen=!s.archOpen;
  if(a==="sport2add"){if(v!==s.sport&&s.sports2.indexOf(v)===-1)s.sports2.push(v)}
  if(a==="sport2rm"){var i2=s.sports2.indexOf(v);if(i2>-1)s.sports2.splice(i2,1);s.plans2=s.plans2.filter(function(x){return x.sport!==v});if(s.pv2.indexOf(v+"|")===0)s.pv2="";applyPlan();toast("Entfernt. Alle Einheiten dieser Sportart sind aus deiner Woche verschwunden.");return}
+ // TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 5: zugaengliche Alternative zu
+ // Drag-and-drop fuer die Reihenfolge der Ergaenzungssportarten (gleiches Hoch/Runter-Muster wie
+ // sup/sdn bei Trainingseinheiten). Reine Anzeige-Reihenfolge - die tatsaechliche Platzierung
+ // jeder Einheit (Tag/Uhrzeit) steuert weiterhin unveraendert pin2/syncPlanInto(), siehe dort.
+ if(a==="s2up"){var u2=s.sports2.indexOf(v);if(u2>0){var tu=s.sports2[u2-1];s.sports2[u2-1]=s.sports2[u2];s.sports2[u2]=tu}return}
+ if(a==="s2dn"){var d2=s.sports2.indexOf(v);if(d2>-1&&d2<s.sports2.length-1){var td=s.sports2[d2+1];s.sports2[d2+1]=s.sports2[d2];s.sports2[d2]=td}return}
  if(a==="pv2"){s.pv2=v;s.pst=0;s.planConfirm=null}
  if(a==="pv2x"){s.pv2="";s.planConfirm=null}
  if(a==="pstart2"){var pi=v.lastIndexOf("|"),psport=v.slice(0,pi),pb=v.slice(pi+1),curP2=s.plans2.filter(function(x){return x.sport===psport})[0];
