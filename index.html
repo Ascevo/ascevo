@@ -76,7 +76,13 @@
    von den Intensitaetsstufen UND vom allgemeinen --accent GETRENNTE Variablen, damit "erledigt"
    nicht mehr zufaellig denselben Farbton wie "ausgewaehlt" (--accent) traegt. --tr-hart ersetzt das
    alte --corner 1:1 an allen bisherigen Einsatzstellen (PR-Kasten, Gefahren-Button, Hart-Markierung). */
---tr-hart:#F07835;--tr-hart-tint:#FBE3D4;--tr-hart-wash:#FEF6F1;--tr-hart-line:#F7D9C2;
+/* MASTER-QUALITY-UPGRADE, WCAG-Kontrastcheck: --tr-hart (Hellmodus) lag als TEXTFARBE (.prflag b,
+   .stVal.stWarn, .pill.pill-warn) bei nur ca. 2.6-2.8:1 gegen Seiten-/Kartenhintergrund - deutlich
+   unter der WCAG-AA-Mindestanforderung von 4.5:1 fuer Fliesstext. Gleicher Ton (Orange/Hart),
+   rechnerisch auf ca. 4.5-4.9:1 abgedunkelt (gleiche Vorgehensweise wie bereits bei --accent im
+   Hellmodus, siehe Kommentar oben bei :root). Dunkelmodus unveraendert (dort bereits 7.7:1/6.8:1,
+   weit ueber AA). --tr-hart-tint/-wash/-line (reine Hintergrund-Washes, kein Text) unveraendert. */
+--tr-hart:#BF4E0E;--tr-hart-tint:#FBE3D4;--tr-hart-wash:#FEF6F1;--tr-hart-line:#F7D9C2;
 --tr-ok:#23875B;--tr-miss:#D94B55;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* MASTER-DESIGN-SYSTEM Phase 2 (Farbtokens, v242): Dunkelmodus auf die neue, verbindliche
@@ -438,8 +444,17 @@ nav{border-top-color:var(--line)}
 }
 .inp{width:100%;padding:18px;font:inherit;font-size:20px;border:1px solid var(--glass-border);border-radius:var(--glass-radius-lg);background:var(--glass-bg-soft);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));color:var(--ink);margin:18px 0 22px;box-shadow:var(--glass-shadow)}.inp:focus-visible{outline:2px solid var(--ink);background:var(--glass-bg-strong)}
 .fab{position:fixed;right:28px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;z-index:6;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-.notifbtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:62px;z-index:6;width:38px;height:38px;border-radius:50%;background:var(--surface);border:1.3px solid var(--ink);display:grid;place-items:center;color:var(--ink)}
-.setbtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:6;width:38px;height:38px;border-radius:50%;background:var(--surface);border:1.3px solid var(--ink);display:grid;place-items:center;color:var(--ink);font-size:14px;font-weight:700}
+/* MASTER-QUALITY-UPGRADE, Touch-Flaechen-Nuance (eigene Priorisierung): 38x38px lag unter der
+   ueblichen 44px-Empfehlung (iOS HIG) fuer Tippflaechen. Hier risikolos auf 44px angehoben, da
+   beide Buttons position:fixed sind (das Vergroessern verschiebt dadurch keinerlei anderes
+   Element im normalen Seitenfluss) - anders als z.B. .introbtn (inline neben jeder Seiten-
+   ueberschrift, siehe dortiger Kommentar), das bewusst NICHT angefasst wurde, weil eine
+   Vergroesserung dort das Zeilenlayout von sechs Hauptseiten gleichzeitig veraendern wuerde und
+   eine vollstaendige visuelle Nachpruefung aller Seiten/Viewports brauchen wuerde - das haette
+   den Rahmen dieser Priorisierungsrunde gesprengt. Beide Werte bleiben eng genug zusammen, um
+   nicht zu ueberlappen (4px statt bisher 10px Abstand bei unveraenderten right-Werten). */
+.notifbtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:62px;z-index:6;width:44px;height:44px;border-radius:50%;background:var(--surface);border:1.3px solid var(--ink);display:grid;place-items:center;color:var(--ink)}
+.setbtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:6;width:44px;height:44px;border-radius:50%;background:var(--surface);border:1.3px solid var(--ink);display:grid;place-items:center;color:var(--ink);font-size:14px;font-weight:700}
 .setbtn[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .notifdot{position:absolute;top:-4px;right:-4px;background:var(--ink);color:var(--bg);font-size:10px;font-weight:700;border-radius:9px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 3px}
 .notifrow{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
@@ -680,6 +695,14 @@ andere Animation in der App). */
 .cornerRow{display:flex;align-items:center;gap:14px}
 .cornerRow>div{flex:1;min-width:0}
 .ring{display:block;flex-shrink:0}
+/* MASTER-QUALITY-UPGRADE, eigene Priorisierung der Phase-1-Funde: progressRing() hatte bisher
+   KEINE Fuell-Animation - derselbe Grund wie beim Onboarding-Balken (siehe obBarFill-Kommentar
+   in render()): #app wird bei jedem Tab-/Datenwechsel komplett neu ins DOM gesetzt, eine reine
+   CSS-Transition haette dadurch nie eine "alte" Ringfuellung zum Uebergehen gehabt. Gleiches
+   doppeltes-rAF-Muster wie beim Onboarding-Balken angewendet (siehe render()), hier die
+   passende Transition-Regel dazu. */
+.ringFill{transition:stroke-dashoffset var(--dur-progress) ease}
+@media (prefers-reduced-motion:reduce){.ringFill{transition:none}}
 .corner.hart{background:var(--tr-hart)}
 .seg button[data-v="hart"][aria-pressed="true"]{background:var(--tr-hart);border-color:var(--tr-hart)}
 /* MASTER-DESIGN-SYSTEM Phase 3 (Kartensystem, v243): Phase 1 hatte festgestellt, dass das
@@ -4863,9 +4886,18 @@ function perfSheet(){
 // festen Farbe, damit er in der normalen (monochromen) Corner-Box genauso funktioniert
 // wie in der roten Variante an harten Tagen - die Akzentfarbe kommt allein ueber die
 // umgebende .corner.hart-Klasse rein, der Ring selbst kennt sie nicht.
+// MASTER-QUALITY-UPGRADE, eigene Priorisierung der Phase-1-Funde ("progressRing() hat noch keine
+// Fuell-Transition"): ringLastOff merkt sich modulweit (analog obLastPct beim Onboarding-Balken)
+// den zuletzt gerenderten stroke-dashoffset, damit render() den Ring zunaechst auf dem ALTEN Wert
+// zeigen und erst einen Frame spaeter (doppeltes rAF, siehe render()) auf den neuen Zielwert
+// setzen kann - nur so erkennt der Browser eine tatsaechliche Aenderung an einem bereits
+// gemounteten Element und die .ringFill-Transition greift. null bei der allerersten Anzeige
+// (kein Ausgangswert vorhanden) - dann erscheint der Ring unanimiert, wie bisher.
+var ringLastOff=null;
 function progressRing(done,total){
  var pct=total>0?Math.min(1,done/total):0,r=18,c=2*Math.PI*r,off=c*(1-pct);
- return'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" class="ring"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="currentColor" stroke-width="5" opacity=".32"></circle><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 22 22)"></circle></svg>'}
+ var startOff=ringLastOff==null?off:ringLastOff;
+ return'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" class="ring" data-ring-target="'+off.toFixed(1)+'"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="currentColor" stroke-width="5" opacity=".32"></circle><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+startOff.toFixed(1)+'" transform="rotate(-90 22 22)" class="ringFill"></circle></svg>'}
 // Letzte echte Trainingseinheit ueber alle verbundenen Wearables hinweg (nicht nur
 // die zuletzt ABGERUFENEN Daten eines einzelnen Anbieters) - zeigt ehrlich "noch keine
 // Daten", statt wenn nichts verbunden/abgerufen ist, nie erfundene Platzhalterwerte.
@@ -5291,6 +5323,12 @@ function render(){
  // Muster dagegen - per Emulator erneut gegengeprueft: jetzt tatsaechlich eine sichtbare,
  // ca. 350ms lange Breitenanimation.
  if(s.onboard&&!s.obFinish){var __bf=document.querySelector(".obBarFill");if(__bf){var __tgt=obStepInfo().pct;requestAnimationFrame(function(){requestAnimationFrame(function(){__bf.style.width=__tgt+"%"})});obLastPct=__tgt}}
+ // MASTER-QUALITY-UPGRADE: gleiches doppeltes-rAF-Muster wie direkt darueber beim Onboarding-
+ // Balken, hier fuer progressRing() (siehe dortigen Kommentar fuer die ausfuehrliche Begruendung).
+ var __ring=document.querySelector(".ring[data-ring-target]");
+ if(__ring){var __rtgt=parseFloat(__ring.getAttribute("data-ring-target")),__rf=__ring.querySelector(".ringFill");
+  if(__rf)requestAnimationFrame(function(){requestAnimationFrame(function(){__rf.style.strokeDashoffset=__rtgt})});
+  ringLastOff=__rtgt}
  save();
 }
 // MASTER-QUALITY-UPGRADE, Klickbarkeits-/Icon-Pruefung (Icon-Masterauftrag Abschnitt 9):
@@ -5530,10 +5568,10 @@ var TRASHICON=icoWrap('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 
 // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: Greifpunkt-Icon fuer echtes Drag-and-drop der
 // Ergaenzungssportarten - sechs Punkte, klassisches "Grip"-Symbol. Seit der KOMPLETTEN NEUORDNUNG
 // (v252) ist die ganze (jetzt kleine, horizontale) Sportarten-Kachel selbst der Greifpunkt, ein
-// separates Icon braucht dafuer keinen Platz mehr - GRIPICON bleibt als Konstante bestehen (wird
-// an keiner anderen Stelle gebraucht, aber ungefaehrliches totes Markup ist kein Grund, eine fertig
-// gebaute, funktionierende Komponente zu loeschen).
-var GRIPICON=icoWrap('<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',16);
+// separates Icon braucht dafuer keinen Platz mehr. War seitdem als "ungefaehrliches totes Markup"
+// bewusst stehen gelassen worden - MASTER-QUALITY-UPGRADE, eigene Priorisierung der Phase-1-Funde:
+// jetzt im Rahmen der Aufraeum-Punkte doch entfernt (GRIPICON wird nachweislich an keiner Stelle
+// mehr referenziert, siehe Klickbarkeitspruefung Abschnitt 9/12 - kein Risiko, reiner Cleanup).
 // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 2 (Abschnitt 5): wieder aufklappbar,
 // standardmaessig GESCHLOSSEN - bewusster Kurswechsel gegenueber HEUTE 2.0 (Auftrag Teil 2, Punkt
 // 7, dort "muessen ohne zusaetzlichen Klick sichtbar sein"), vom Nutzer nach Ruecksprache
