@@ -521,6 +521,13 @@ nav{border-top-color:var(--line)}
 .cd.fut{opacity:.55}.cd.today{box-shadow:0 0 0 2px var(--ink)}.cd.sel{outline:2px solid var(--ink);outline-offset:2px}
 .calh{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}.calh button{width:44px;height:44px;font-size:22px}
 .leg{display:flex;gap:14px;font-size:14px;margin:12px 0;flex-wrap:wrap}.det{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--glass-radius-md);padding:14px;margin-top:10px;font-size:15px}
+/* MASTER-QUALITY-UPGRADE, Leerzustand Kampf-Log: gleiche Glass-Optik wie .det, aber zentriert
+   und mit mehr Innenabstand, damit die Seite bei 0 Eintraegen sichtbar "etwas zeigt" statt nur
+   eine duenne Textzeile zu sein (siehe Kommentar in logTab()). */
+.logEmpty{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--glass-radius-md);padding:44px 24px;margin-top:10px;text-align:center}
+.logEmpty svg{color:var(--mute);opacity:.6;margin-bottom:14px}
+.logEmpty h3{margin:0 0 8px;font-size:17px}
+.logEmpty p{margin:0;font-size:14px;line-height:1.5;color:var(--mute)}
 .sum{padding:0 14px 12px;font-size:14px;color:var(--mute)}.sum b{color:var(--ink);font-weight:600}
 .sess{border-top:1px solid var(--line)}.sess .t{color:var(--ink);font-weight:600;font-size:15px}
 .day .more .sess button{margin:6px 6px 0 0;padding:8px 10px}
@@ -595,7 +602,7 @@ nav{border-top-color:var(--line)}
 .introtxt{font-size:14px;line-height:1.5;margin:4px 0 0}
 .introtxt ul{padding-left:20px;margin:10px 0}
 .introtxt li{margin-bottom:8px}
-.introbtn{background:none;border:none;color:var(--mute);font-size:18px;padding:4px 8px;margin-left:6px}
+.introbtn{background:none;border:none;color:var(--mute);font-size:18px;padding:4px 8px;margin-left:6px;display:inline-flex;align-items:center;vertical-align:middle}
 .paper tr.pb td{background:#efefef;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:4px 6px;color:#333}
 .paper .hn{font-size:11px;color:#666;font-style:italic;margin-top:2px;line-height:1.3}
 .paper .alt{font-size:11px;color:#2d6a4f;margin-top:3px;line-height:1.3;background:#eef6f1;border-radius:4px;padding:3px 6px}
@@ -3811,7 +3818,7 @@ function wettkampf(){
  // anderen Hauptseiten (Heute/Trainingsplanung/Kalender/Kampf-Log/Trainingsbibliothek) setzen den
  // Button DIREKT in den <h2>. Auf das einheitliche Muster umgestellt (kein neues CSS noetig - h2
  // ist bereits inline genug, dass sich der Button ohne Flex-Wrapper sauber einreiht).
- var h='<h2>Wettkampf-Modus<button class="introbtn" data-a="infoopen" data-v="wettkampf" aria-label="Hinweis zum Wettkampf-Modus zeigen">ℹ️</button></h2>';
+ var h='<h2>Wettkampf-Modus<button class="introbtn" data-a="infoopen" data-v="wettkampf" aria-label="Hinweis zum Wettkampf-Modus zeigen">'+INFOICON+'</button></h2>';
  // AKTIVER WETTKAMPF-FOKUS (Auftrag Punkt 2): zeigt jede aktuell aktive Sportart (s.wk UND/ODER
  // s.mc, beide koennen gleichzeitig gesetzt sein) oben in eigenem Abschnitt. Klick oeffnet
  // dieselbe bestehende Detailansicht wie die Kachel weiter unten - keine neue Zuweisungs-Logik,
@@ -3863,12 +3870,28 @@ function logTab(){var def=logDef();
  if(s.infoOpen==="log")return infoOverlay("Wie "+def.label+" funktioniert",["Hier trägst du echte "+pl+" ein - getrennt vom normalen Training, dein persönliches Ergebnis-Tagebuch.","Mit <b>„+ Neuen Eintrag anlegen“</b> öffnest du das Formular. Pflichtfeld ist nur das Datum, der Rest (Gegner, Ergebnis, Notizen) ist optional.","Alle Einträge sind <b>nur auf diesem Gerät gespeichert</b>, nicht in einer Cloud und nicht für andere sichtbar.","Über <b>„Löschen“</b> an einem Eintrag kannst du ihn jederzeit wieder entfernen (mit Sicherheitsabfrage)."]);
  // ERKLAERENDE-TEXTE-AUFTRAG: Absatz entfernt statt verschoben - Inhalt ist wortgleich bereits
  // in den infoOpen==="log"-Hinweistexten oben enthalten (Saetze 1+3), reine Dopplung.
- var h='<h2>'+esc(def.label)+'<button class="introbtn" data-a="infoopen" data-v="log" aria-label="Hinweis zu '+esc(def.label)+' zeigen">ℹ️</button></h2>';
+ var h='<h2>'+esc(def.label)+'<button class="introbtn" data-a="infoopen" data-v="log" aria-label="Hinweis zu '+esc(def.label)+' zeigen">'+INFOICON+'</button></h2>';
  if(!s.logOpen)h+='<button class="cta" data-a="logopen" style="margin:0 0 16px">+ Neuen Eintrag anlegen</button>';
  else h+=logForm(def);
  var mine=s.log.filter(function(e){return e.sport===s.sport}).slice().sort(function(a,b){return b.datum<a.datum?-1:b.datum>a.datum?1:0});
- if(!mine.length)h+='<p class="mute" style="margin-top:4px">Noch keine Einträge.</p>';
+ // FEHLERBEHEBUNG "KRITISCHER LAYOUT-FIX: KAMPF-LOG" (Master-Quality-Upgrade, Kategorie A/I):
+ // Ursache war nie ein Positionierungsfehler (siehe Fortsetzungs-Code, mehrere Mess-Nachtraege),
+ // sondern dass diese Seite bei 0-2 Eintraegen aus nur Ueberschrift+Button+einer duennen
+ // mute-Zeile bestand - zu wenig Seiteninhalt, damit der Ambient-Glow und die Frosted-Glass-
+ // Navigation (beides auf inhaltsreiche Seiten ausgelegt) etwas zum "Durchleuchten" haben. Die
+ // duenne mute-Zeile selbst ist ein app-weit konsistentes Muster (siehe z.B. Einstellungen,
+ // Crew, Auswertungen) und wird dort bewusst NICHT angetastet, da sie dort jeweils inmitten
+ // anderer Seiteninhalte steht und nicht die gesamte Seite ausmacht - hier bei 0 Eintraegen aber
+ // schon. Deshalb punktuell nur hier: (1) echter Leerzustand mit Icon/Ueberschrift/Text bei 0
+ // Eintraegen, (2) zusaetzlicher Hinweis-Kasten bei 1-2 Eintraegen, der automatisch verschwindet,
+ // sobald genug eigener Inhalt da ist - keine rein dekorative Flaeche, sondern ein echter
+ // Mehrwert-Hinweis (Verlauf/Vergleich ueber Zeit), der inhaltlich NICHT mit dem Info-Overlay
+ // dieser Seite (Zeile 3863, "Wie es funktioniert") dupliziert.
+ if(!mine.length){
+  h+='<div class="logEmpty">'+icoWrap('<path d="M8 3h8l-1 7 2 2-4 9-4-9 2-2z"/><path d="M9.5 10h5"/>',40)+'<h3>Noch keine Einträge</h3><p>Dein erster Eintrag erscheint hier - mit Datum, Gegner und Ergebnis, ganz wie du es brauchst.</p></div>'
+ }
  h+=mine.map(function(e){return logCard(e,def)}).join("");
+ if(mine.length&&mine.length<3)h+='<div class="det" style="margin-top:14px;color:var(--mute)">Je mehr Kämpfe du hier einträgst, desto besser zeigt dir dein Log später deinen Verlauf über die Zeit.</div>';
  return h}
 function planIntro(){return'<div class="paper"><div class="pt">HINWEIS</div><h2 style="font-size:26px">Wie die Pläne aufgebaut sind</h2><div class="introtxt"><ul><li><b>Wichtig:</b> Ein gestarteter Plan kommt <b>zusätzlich</b> zu deinem normalen Training nach Sportart/Häufigkeit/Ziel – er ersetzt nichts. An Tagen, an denen der Bereich dran ist, siehst du unter "Heute" dadurch eine Einheit mehr.</li><li>Jeder <b>Bereich</b> (z. B. Maximalkraft) hat <b>3 Stufen</b> mit steigender Belastung. Du startest in Stufe 1 und schaltest hoch, wenn du bereit bist.</li><li>Die Einheiten jeder Stufe sind nach <b>Wochentag</b> sortiert, inklusive Ruhetagen.</li><li><b>Q</b> an einer Übung heißt: Wert direkt aus einer Quelle. <b>E</b> heißt: Entwurf nach Trainingspraxis, noch nicht an einer Studie geprüft.</li><li>Alles ist <b>Entwurf, ungeprüft</b> – ein Trainer oder Sportwissenschaftler sollte vor dem Start draufschauen.</li><li>Unter <b>„Meine Sportarten kombinieren“</b> kannst du zusätzlich zu deiner Hauptsportart echte Pläne aus anderen Sportarten einbauen (z. B. Krafttraining dazu) – deine Hauptsportart bleibt führend für Ziel und Fokus. Harte Tage mehrerer Sportarten sollten nicht aufeinanderstapeln: Atlas versucht das automatisch zu vermeiden und legt harte Einheiten der kombinierten Sportart auf freiere Wochentage (der Wochentag kann dadurch vom Trainingsplan-Entwurf abweichen). Reicht das nicht aus, weist Atlas zumindest darauf hin.</li><li>Unter <b>„Deine Trainingskombination“</b> siehst du, wann deine kombinierten Einheiten in der Woche liegen, und kannst Tag und Uhrzeit pro Einheit anpassen. Atlas schlägt automatisch einen Tag vor, der harte Tage verschiedener Sportarten meidet – deine eigene Wahl hat danach Vorrang.</li><li><b>Reihenfolge am selben Tag:</b> Finden Kraft und deine Sportart am selben Tag statt, bringt meist Kraft zuerst die besseren Kraftzuwächse – wichtiger als die Reihenfolge ist aber der Abstand: wo möglich mindestens 2 bis 3 Stunden dazwischen lassen, nicht direkt hintereinander. Geht es dir vor allem um Explosivkraft oder Sprungkraft, dreh es um: diese Einheit zuerst, wenn du frisch bist.</li></ul></div><button class="cta" data-a="planintrox" style="margin-top:14px">Verstanden, zu den Plänen</button></div>'}
 var INFOTXT={
@@ -4040,7 +4063,7 @@ function plaene(){var P=PLANS[s.sport];
  if(s.pv&&P[s.pv])return planDetail(s.pv);
  if(s.sport==="Laufen"&&s.rv&&RACEPLANS[s.rv])return raceDetail(s.rv);
  if(s.sportPick)return sportPickView();
- var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Dein Training im Überblick</p>';
+ var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">'+INFOICON+'</button></h2><p class="why">Dein Training im Überblick</p>';
  // TRAININGSPLAN-ZUWEISUNGSSYSTEM (Schritt B): eingehende Zuweisungen verbundener Personen - bleibt
  // bewusst ganz oben (zeitkritischer Hinweis, keine der drei festen Struktur-Abschnitte), ausgeblendet
  // sobald der Bereich entweder bereits aktiv ist oder lokal per "Nicht jetzt" verworfen wurde.
@@ -5466,6 +5489,13 @@ var TRAINICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" strok
 // Hantel) und Wochenfortschritt (progressRing(), Fortschrittskreis) erfuellten die Vorgabe
 // bereits vor diesem Auftrag - hier nur die bisher fehlenden Kategorien ergaenzt.
 function icoWrap(svg,size){return'<svg viewBox="0 0 24 24" width="'+(size||20)+'" height="'+(size||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg>'}
+// MASTER-QUALITY-UPGRADE, Kategorie D (Icon-Konsistenz): ersetzt das bisherige Emoji "ℹ️" an
+// allen 6 Info-Buttons (Heute/Woche/Plaene/Wettkampf/Log/Kalender) - ein Emoji faellt je nach
+// Betriebssystem/Schriftart unterschiedlich aus und war die einzige Stelle app-weit, die NICHT
+// ueber icoWrap() lief. Eigenes, zum Rest der App passendes Strich-Icon statt eines generischen
+// Kreis-i-Symbols aus einer Bibliothek - bewusst denselben visuellen Stil (Kreis + Punkt + Strich)
+// wie ein klassisches Info-Icon, aber mit identischer Strichstaerke/Rundung wie jedes andere Icon.
+var INFOICON=icoWrap('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/><path d="M12 11v6"/>',20);
 var BATTERYICON=icoWrap('<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><rect x="6" y="9.5" width="7" height="5" rx="1" fill="currentColor" stroke="none"/>');
 var MOONICON=icoWrap('<path d="M20.2 13.6A8 8 0 1 1 10.4 3.8 6.5 6.5 0 0 0 20.2 13.6z"/>');
 var TACHOICON=icoWrap('<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l3.5-4.5"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/>');
@@ -5513,7 +5543,7 @@ function heute(){
  if(s.infoOpen==="heute")return infoOverlay("Wie die Heute-Seite funktioniert",INFOTXT.heute);
  var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
  var cs=calcStreak(),atBest=cs>0&&cs>=(s.bestStreak||0);
- var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">ℹ️</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
+ var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">'+INFOICON+'</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
  if(s.redoConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Wirklich neu starten?</b> Dein aktiver Plan, deine Wochen-Änderungen und dein Rennplan gehen dabei verloren.<div class="fb"><button class="cta" data-a="redo2">Ja, neu starten</button><button class="link" data-a="redocancel">Abbrechen</button></div></div>';
  h+='<div class="goal"><b>Ziel: '+s.goal+'</b><span>'+phText(G())+(fx()?' · Fokus: '+esc(fx()):'')+'</span></div>';
  // AUFTRAG "Master-Optimierung der Heute-Ansicht" (umgesetzt ab v232): neue Informationsarchitektur,
@@ -5602,7 +5632,7 @@ function woche(){
  // wiegt hier staerker, da er nicht als optional markiert ist.
  // Abschnitt 2: .why-Abstand lokal (nur hier, nicht app-weit ueber die geteilte Klasse) von 16px auf
  // 8px verkleinert - Datumsbereich+Ziel sind reine Daten, keine Erklaerung, duerfen aber enger stehen.
- var h='<h2>Trainingsplanung<button class="introbtn" data-a="infoopen" data-v="woche" aria-label="Hinweis zur Trainingsplanung zeigen">ℹ️</button></h2><div class="seg" role="group" aria-label="Woche">'+[[0,"Diese Woche"],[1,"Nächste Woche"]].map(function(x){return'<button data-a="wv" data-v="'+x[0]+'" aria-pressed="'+(s.wv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><p class="why" style="margin:0 0 8px">'+rng(s.wv)+'. Ziel: '+s.goal+'.</p>';
+ var h='<h2>Trainingsplanung<button class="introbtn" data-a="infoopen" data-v="woche" aria-label="Hinweis zur Trainingsplanung zeigen">'+INFOICON+'</button></h2><div class="seg" role="group" aria-label="Woche">'+[[0,"Diese Woche"],[1,"Nächste Woche"]].map(function(x){return'<button data-a="wv" data-v="'+x[0]+'" aria-pressed="'+(s.wv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><p class="why" style="margin:0 0 8px">'+rng(s.wv)+'. Ziel: '+s.goal+'.</p>';
  // WOCHENPLAN: HORIZONTALE TAGESNAVIGATION - der Streifen ist jetzt die EINZIGE Navigation
  // (sticky, siehe CSS) statt nur einer Kurzuebersicht ueber einer zusaetzlichen Akkordeon-Liste
  // aller sieben Tage. Tippen auf einen Tag WAEHLT ihn aus (kein Auf-/Zuklappen mehr), ebenso wie
@@ -5723,7 +5753,7 @@ function kalender(){
  if(!s.cal){var n=new Date();s.cal={y:n.getFullYear(),m:n.getMonth(),sel:n.getDate()}}
  var c=s.cal,now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate()),first=(new Date(c.y,c.m,1).getDay()+6)%7,days=new Date(c.y,c.m+1,0).getDate();
  var isCurMonth=c.y===now.getFullYear()&&c.m===now.getMonth();
- var h='<h2>Kalender<button class="introbtn" data-a="infoopen" data-v="kalender" aria-label="Hinweis zum Kalender zeigen">ℹ️</button></h2><div class="calh"><button data-a="cm" data-v="-1" aria-label="Voriger Monat">‹</button><b>'+MON[c.m]+' '+c.y+'</b><button data-a="cm" data-v="1" aria-label="Nächster Monat">›</button></div>';
+ var h='<h2>Kalender<button class="introbtn" data-a="infoopen" data-v="kalender" aria-label="Hinweis zum Kalender zeigen">'+INFOICON+'</button></h2><div class="calh"><button data-a="cm" data-v="-1" aria-label="Voriger Monat">‹</button><b>'+MON[c.m]+' '+c.y+'</b><button data-a="cm" data-v="1" aria-label="Nächster Monat">›</button></div>';
  if(!isCurMonth)h+='<button class="link" data-a="ctoday" style="margin:0 0 10px;display:block">Heute</button>';
  // Kalender-Redesign (v193): Monatsfortschritt aus echten Daten (monthLoadStats, siehe oben) -
  // Wochenfortschritt zeigt bereits der Wochenplan-Tab, deshalb hier bewusst nicht nochmal
