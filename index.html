@@ -202,7 +202,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.item.new{animation:none}}
 .hint{font-size:13px;color:var(--mute2);margin-top:14px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur-strong));-webkit-backdrop-filter:blur(var(--glass-blur-strong));border-top:1px solid var(--glass-border);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur-strong));-webkit-backdrop-filter:blur(var(--glass-blur-strong));border-top:1px solid var(--glass-border);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5;transform:translateZ(0)}
+/* FEHLERBEHEBUNG "KRITISCHER LAYOUT-FIX: KAMPF-LOG" (v253): transform:translateZ(0) zwingt die fixe
+   untere Navigation auf eine eigene Compositing-Ebene - Teil 1 der Korrektur fuer das auf echten
+   iOS-Geraeten beobachtete Hochrutschen der Nav-Leiste, siehe ausfuehrlichen Kommentar bei act(),
+   Fall "tab", fuer die vollstaendige Ursachenanalyse. */
 nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 nav button{padding:16px 0;font-weight:600;color:var(--mute)}
 nav button svg{display:block;margin:0 auto;transition:transform var(--dur-fast) ease,color var(--dur-fast) ease}
@@ -6107,6 +6111,27 @@ function act(a,v){
   // deutlichsten sichtbar. Gilt bewusst bei JEDEM Tab-Wechsel, auch beim erneuten Tippen auf das
   // bereits aktive Icon (Auftrag Punkt 2: "sinnvolle Reaktion", hier Ruecksetzen auf den Anfang).
   window.scrollTo(0,0);
+  // NACHTRAG / FEHLERBEHEBUNG "KRITISCHER LAYOUT-FIX: KAMPF-LOG" (v253): der obige scrollTo(0,0)
+  // allein genuegte nachweislich nicht - zwei echte iOS-Geraete-Screenshots des Nutzers (Wettkampf-
+  // Modus vs. Kampf-Log, per Pixel-Diff verglichen) zeigten die fixe untere Navigation (nav{position:
+  // fixed}) nach einem Wechsel von einer LANGEN auf eine KUERZERE Seite (z.B. Wettkampf-Modus ->
+  // Kampf-Log) um ca. 59 CSS-Pixel zu hoch gezeichnet, mit sichtbarem schwarzem Balken darunter statt
+  // der Nav-Leiste. Fuenf vorherige Code-/Struktur-/Emulator-Untersuchungen fanden dafuer KEINE
+  // Ursache, weil render() alle Tabs identisch wrappt und keine Log-spezifische CSS-Regel existiert
+  // (siehe vorherige NACHTRAG-Eintraege) - der Fehler liegt nicht im Markup/CSS selbst, sondern in
+  // einem bekannten WebKit/iOS-Verhalten: die dynamische Safari-Adressleiste aendert zwischenzeitlich
+  // die tatsaechliche visuelle Viewport-Hoehe, aber position:fixed-Elemente werden von WebKit nicht
+  // zuverlaessig neu verankert, wenn die neue (kuerzere) Seite selbst nicht mehr scrollbar ist und
+  // deshalb kein echtes, vom Nutzer ausgeloestes Scroll-/Resize-Ereignis entsteht, das eine Neu-
+  // berechnung erzwingen wuerde - in keiner Chromium-basierten Test-/Emulator-Umgebung reproduzierbar,
+  // nur auf echtem iOS sichtbar. Zusaetzlich zu nav{transform:translateZ(0)} (eigene Compositing-Ebene,
+  // siehe CSS) wird hier ein erzwungener Reflow plus ein zweiter, auf den naechsten Frame verzoegerter
+  // scrollTo(0,0)-Aufruf ergaenzt, um WebKit unabhaengig vom Timing der Adressleisten-Animation sicher
+  // zur Neuverankerung zu zwingen. STATUS: technisch fundierte, aber auf echtem iOS noch nicht vom
+  // Nutzer bestaetigte Korrektur - in dieser Umgebung nicht nachstellbar/verifizierbar, da kein echtes
+  // iOS-Geraet zur Verfuegung steht.
+  void document.body.offsetHeight;
+  requestAnimationFrame(function(){window.scrollTo(0,0)});
   if(v==="crew"&&DEVICE_ID)refreshCrewData(true);
   // Trainingsplan-Zuweisungssystem (Schritt B): auch beim Oeffnen der Bibliothek selbst einmal
   // abrufen, sonst wuerden zugewiesene Plaene erst sichtbar, nachdem man zusaetzlich den
