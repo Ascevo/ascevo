@@ -5293,7 +5293,20 @@ function render(){
  if(s.onboard&&!s.obFinish){var __bf=document.querySelector(".obBarFill");if(__bf){var __tgt=obStepInfo().pct;requestAnimationFrame(function(){requestAnimationFrame(function(){__bf.style.width=__tgt+"%"})});obLastPct=__tgt}}
  save();
 }
-function starGlyph(){return'<svg class="staric" viewBox="0 0 32 32" width="14" height="14" aria-hidden="true" focusable="false"><path d="M16,3 C19,3 19,13 29,16 C19,19 19,19 16,29 C13,19 13,19 3,16 C13,13 13,13 16,3 Z" fill="currentColor"/></svg>'}
+// MASTER-QUALITY-UPGRADE, Klickbarkeits-/Icon-Pruefung (Icon-Masterauftrag Abschnitt 9):
+// ECHTER FUNKTIONALER BUG gefunden und hier behoben, kein reiner Audit-Punkt. Es gab zwei
+// komplett verschiedene Funktionen namens starGlyph() im selben Gueltigkeitsbereich (diese
+// kleine 14x14-Sparkle hier UND den grossen Polarstern/Halo/Konstellations-Glyph weiter unten
+// fuer WELCOME()/obFinishScreen()) - in JS gewinnt bei zwei "function"-Deklarationen mit
+// gleichem Namen im selben Scope IMMER die spaeter im Quelltext stehende, die fruehere ist
+// vollstaendig toter Code, der nie ausgefuehrt wird. Dadurch haben alle Aufrufer DIESER
+// kleinen Sparkle (Bestwert-Stern neben der Streak-Zahl auf der Heute-Seite, "Bestwert
+// eingetragen"-Toast) in Wahrheit den riesigen, bis zu 230px breiten, animierten Polarstern-
+// Glyph bekommen (.starGlyph-CSS: width:min(60vw,230px)) - inline neben einer Streak-Zahl bzw.
+// in einem Toast waere das ein massiver Layout-Bruch. Deshalb umbenannt in starSparkleIcon(),
+// beide Aufrufer unten entsprechend angepasst; der grosse Polarstern-Glyph (Name starGlyph(),
+// siehe weiter unten) bleibt unveraendert fuer WELCOME()/obFinishScreen() zustaendig.
+function starSparkleIcon(){return'<svg class="staric" viewBox="0 0 32 32" width="14" height="14" aria-hidden="true" focusable="false"><path d="M16,3 C19,3 19,13 29,16 C19,19 19,19 16,29 C13,19 13,19 3,16 C13,13 13,13 16,3 Z" fill="currentColor"/></svg>'}
 function compassGlyph(){
  var fillTris=["M12,12 L12.0,1.55 L11.56,9.95 Z","M12,12 L16.74,7.26 L12.99,10.15 Z","M12,12 L22.45,12.0 L14.05,11.56 Z","M12,12 L16.74,16.74 L13.85,12.99 Z","M12,12 L12.0,22.45 L12.44,14.05 Z","M12,12 L7.26,16.74 L11.01,13.85 Z","M12,12 L1.55,12.0 L9.95,12.44 Z","M12,12 L7.26,7.26 L10.15,11.01 Z"];
  var outTris=["M12,12 L12.0,1.55 L12.44,9.95 Z","M12,12 L16.74,7.26 L13.85,11.01 Z","M12,12 L22.45,12.0 L14.05,12.44 Z","M12,12 L16.74,16.74 L12.99,13.85 Z","M12,12 L12.0,22.45 L11.56,14.05 Z","M12,12 L7.26,16.74 L10.15,12.99 Z","M12,12 L1.55,12.0 L9.95,11.56 Z","M12,12 L7.26,7.26 L11.01,10.15 Z"];
@@ -5543,7 +5556,7 @@ function heute(){
  if(s.infoOpen==="heute")return infoOverlay("Wie die Heute-Seite funktioniert",INFOTXT.heute);
  var r=todayOff(),twice=s.freq==="Zweimal täglich"&&!r;
  var cs=calcStreak(),atBest=cs>0&&cs>=(s.bestStreak||0);
- var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">'+INFOICON+'</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starGlyph():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
+ var h='<h2>Heute<button class="introbtn" data-a="infoopen" data-v="heute" aria-label="Hinweis zur Heute-Seite zeigen">'+INFOICON+'</button></h2><p class="mute" style="margin:0 0 6px">'+esc(s.name)+'</p><div class="top"><div class="big">'+(atBest?starSparkleIcon():'')+cs+'<small>Tage in Folge'+(atBest?" · Bestwert":"")+'</small></div>'+(s.redoConfirm?'':'<button class="link" data-a="redo">Neu starten</button>')+'</div>';
  if(s.redoConfirm)h+='<div class="det" style="margin:0 0 12px"><b>Wirklich neu starten?</b> Dein aktiver Plan, deine Wochen-Änderungen und dein Rennplan gehen dabei verloren.<div class="fb"><button class="cta" data-a="redo2">Ja, neu starten</button><button class="link" data-a="redocancel">Abbrechen</button></div></div>';
  h+='<div class="goal"><b>Ziel: '+s.goal+'</b><span>'+phText(G())+(fx()?' · Fokus: '+esc(fx()):'')+'</span></div>';
  // AUFTRAG "Master-Optimierung der Heute-Ansicht" (umgesetzt ab v232): neue Informationsarchitektur,
@@ -6289,7 +6302,7 @@ function act(a,v){
  if(a==="dichte")s.heuteDichte=v;
  if(a==="hudet")s.huOpen[v]=!s.huOpen[v];
  if(a==="dgoalopen")s.dgoalOpen=!s.dgoalOpen;
- if(a==="prsave"){var ptxt=(s.prText||"").trim();if(!ptxt){toast("Schreib kurz, was dein Bestwert war.");return}s.pr.push({date:dk(new Date()),text:ptxt});if(s.pr.length>20)s.pr.shift();s.prOpen=false;s.prText="";toast(starGlyph()+"Bestwert eingetragen. Stark!");return}
+ if(a==="prsave"){var ptxt=(s.prText||"").trim();if(!ptxt){toast("Schreib kurz, was dein Bestwert war.");return}s.pr.push({date:dk(new Date()),text:ptxt});if(s.pr.length>20)s.pr.shift();s.prOpen=false;s.prText="";toast(starSparkleIcon()+"Bestwert eingetragen. Stark!");return}
  if(a==="mtest"){var tk=dk(new Date());delete s.feel[tk];delete s.skip[tk];var pre3=tk+"_";Object.keys(s.done).forEach(function(k){if(k.indexOf(pre3)===0&&/_s\d/.test(k))delete s.done[k]});s.mstep=0;s.setO=false;if(!inWin(nowH()))s.simH=String(+s.winFrom)}
  if(a==="offt"){s.off[dk(new Date())]="Pause";toast("Pause eingetragen. Dein Streak läuft weiter.");return}
  if(a==="off"){s.offO=!s.offO;if(s.offO){s.offD=s.wv===0?[todayIdx()]:[];s.offR=""}}
@@ -6661,35 +6674,46 @@ document.getElementById("app").addEventListener("pointercancel",function(){EC.dr
 // ganze Kachel (.combChipWrap) ist jetzt der Greifpunkt (kein separates Griff-Icon mehr noetig, die
 // Kachel ist dafuer schon kompakt genug) - Klicks auf die "×"-Entfernen- oder "←"/"→"-Knoepfe
 // INNERHALB der Kachel starten bewusst KEIN Dragging, damit diese normal klickbar bleiben.
-var CD={dragging:false,el:null,units:[]};
+// MASTER-QUALITY-UPGRADE, Klickbarkeits-/Icon-Pruefung (Icon-Masterauftrag Abschnitt 9): dieses
+// Drag-Status-Objekt hiess bisher ebenfalls "CD" - exakt derselbe Namenskollisions-Fehlerklasse
+// wie bei starGlyph() (siehe dort), diesmal bei einer top-level "var", nicht einer "function".
+// Kollidierte mit der VOELLIG ANDEREN, viel frueher im Code stehenden Cool-Down-Uebungsliste
+// "var CD" (Zeile ca. 1822, von EU()/EUR() fuer Trainingsplaene verwendet). AKTUELL FOLGENLOS,
+// da PLANS (und damit jeder EU()/EUR()-Aufruf) als top-level Objekt-Literal vollstaendig VOR
+// dieser Zeile ausgewertet wird - der zum Zeitpunkt des Aufrufs gueltige CD-Wert (die
+// Cool-Down-Liste) wird dabei als Wert in das Ergebnis kopiert, nicht als lebende Referenz.
+// Dennoch eine stille Zeitbombe (jede spaetere Code-Verschiebung oder ein neuer EU()/EUR()-
+// Aufruf nach dieser Stelle wuerde den echten starGlyph()-Bug exakt wiederholen) - deshalb
+// umbenannt, nicht nur dokumentiert.
+var COMBDRAG={dragging:false,el:null,units:[]};
 document.getElementById("app").addEventListener("pointerdown",function(e){
  if(e.target.closest("button"))return;
  var chip=e.target.closest(".combChipWrap[data-drag-idx]");if(!chip)return;
  var unit=chip.closest(".combUnit");if(!unit)return;
- CD.dragging=true;CD.el=chip;CD.unit=unit;CD.startX=e.clientX;
- CD.units=Array.prototype.slice.call(unit.parentNode.querySelectorAll(".combUnit"));
+ COMBDRAG.dragging=true;COMBDRAG.el=chip;COMBDRAG.unit=unit;COMBDRAG.startX=e.clientX;
+ COMBDRAG.units=Array.prototype.slice.call(unit.parentNode.querySelectorAll(".combUnit"));
  chip.classList.add("combDragging");
  try{chip.setPointerCapture(e.pointerId)}catch(err){}
  e.preventDefault()});
 document.getElementById("app").addEventListener("pointermove",function(e){
- if(!CD.dragging)return;
- var dx=e.clientX-CD.startX;CD.el.style.transform="translateX("+dx+"px)";
- var myRect=CD.el.getBoundingClientRect(),curIdx=CD.units.indexOf(CD.unit);
+ if(!COMBDRAG.dragging)return;
+ var dx=e.clientX-COMBDRAG.startX;COMBDRAG.el.style.transform="translateX("+dx+"px)";
+ var myRect=COMBDRAG.el.getBoundingClientRect(),curIdx=COMBDRAG.units.indexOf(COMBDRAG.unit);
  if(curIdx>0){
-  var pr=CD.units[curIdx-1].getBoundingClientRect();
-  if(myRect.left<pr.left+pr.width/2){combDragSwap(curIdx,curIdx-1);CD.startX=e.clientX;CD.el.style.transform="translateX(0px)";e.preventDefault();return}}
- if(curIdx>-1&&curIdx<CD.units.length-1){
-  var nr=CD.units[curIdx+1].getBoundingClientRect();
-  if(myRect.right>nr.left+nr.width/2){combDragSwap(curIdx,curIdx+1);CD.startX=e.clientX;CD.el.style.transform="translateX(0px)";e.preventDefault();return}}
+  var pr=COMBDRAG.units[curIdx-1].getBoundingClientRect();
+  if(myRect.left<pr.left+pr.width/2){combDragSwap(curIdx,curIdx-1);COMBDRAG.startX=e.clientX;COMBDRAG.el.style.transform="translateX(0px)";e.preventDefault();return}}
+ if(curIdx>-1&&curIdx<COMBDRAG.units.length-1){
+  var nr=COMBDRAG.units[curIdx+1].getBoundingClientRect();
+  if(myRect.right>nr.left+nr.width/2){combDragSwap(curIdx,curIdx+1);COMBDRAG.startX=e.clientX;COMBDRAG.el.style.transform="translateX(0px)";e.preventDefault();return}}
  e.preventDefault()},{passive:false});
 function combDragSwap(i,j){
- var a=CD.units[i],b=CD.units[j],parent=a.parentNode;
+ var a=COMBDRAG.units[i],b=COMBDRAG.units[j],parent=a.parentNode;
  if(i<j)parent.insertBefore(a,b.nextSibling);else parent.insertBefore(a,b);
- CD.units[i]=b;CD.units[j]=a;
+ COMBDRAG.units[i]=b;COMBDRAG.units[j]=a;
  var spA=a.getAttribute("data-sp"),spB=b.getAttribute("data-sp"),ia=s.sports2.indexOf(spA),ib=s.sports2.indexOf(spB);
  if(ia>-1&&ib>-1){var t2=s.sports2[ia];s.sports2[ia]=s.sports2[ib];s.sports2[ib]=t2}}
-function combDragEnd(){if(!CD.dragging)return;CD.dragging=false;
- if(CD.el){CD.el.style.transform="";CD.el.classList.remove("combDragging")}
+function combDragEnd(){if(!COMBDRAG.dragging)return;COMBDRAG.dragging=false;
+ if(COMBDRAG.el){COMBDRAG.el.style.transform="";COMBDRAG.el.classList.remove("combDragging")}
  save();render()}
 document.getElementById("app").addEventListener("pointerup",combDragEnd);
 document.getElementById("app").addEventListener("pointercancel",combDragEnd);
