@@ -766,19 +766,30 @@ andere Animation in der App). */
 .plibStage{display:inline-flex;gap:3px;flex:none}
 .plibStage i{width:5px;height:5px;border-radius:50%;background:var(--line);display:inline-block}
 .plibStage i.on{background:var(--accent)}
-/* TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 5: kleines Verbindungselement + Nummerierung
-   zwischen Hauptsportart- und Ergaenzungssportart-Karten ("BOXEN + KRAFT"-Kette). */
-.combChain{display:flex;flex-direction:column;align-items:stretch}
-.combConnect{align-self:center;width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--mute);margin:-7px 0;position:relative;z-index:1}
-.combNum{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
-/* TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: .combUnit buendelt Verbindungselement+Karte zu
-   einem gemeinsam verschiebbaren Block (siehe combDrag-Logik im Script) - optisch unveraendert
-   gegenueber v250, da selbst wieder eine Spalte (Connect oben, Karte darunter). touch-action:none
-   auf dem Greifpunkt verhindert, dass ein vertikaler Ziehversuch stattdessen die Seite scrollt. */
-.combUnit{display:flex;flex-direction:column;align-items:stretch}
-.combDragHandle{flex:none;display:flex;align-items:center;color:var(--mute);touch-action:none;cursor:grab;padding:6px 4px;margin:-6px 0 -6px -8px}
-.combDragHandle:active{cursor:grabbing}
-.combCard.combDragging{box-shadow:0 10px 24px var(--shadow);opacity:.94;position:relative;z-index:5}
+/* TRAININGSBIBLIOTHEK - KOMPLETTE NEUORDNUNG (v252), Abschnitt 2 "Sportarten kombinieren": horizontale
+   Kette aus kompakten Kacheln statt der fruehren vertikal gestapelten Karten (.combChain/.combCard,
+   bis v251) - zeigt NUR noch die gewaehlten Sportarten mit Icon+Nummer, keine Bereichs-/Status-Infos
+   mehr (die leben jetzt vollstaendig in Abschnitt 3 "Trainingsschwerpunkte"). */
+.combStrip{display:flex;align-items:flex-start;gap:2px;overflow-x:auto;padding:6px 2px 12px;-webkit-overflow-scrolling:touch}
+.combChipWrap{display:flex;flex-direction:column;align-items:center;flex:none;width:76px;touch-action:pan-y}
+.combChipWrap[data-drag-idx]{cursor:grab}
+.combChipWrap.combDragging{cursor:grabbing;opacity:.92;position:relative;z-index:5}
+.combChipIconWrap{width:52px;height:52px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 1px 0 var(--hiline,rgba(255,255,255,.04)) inset}
+.combChipWrap.main .combChipIconWrap{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.combChipNum{position:absolute;top:-6px;left:-6px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:1}
+.combChipName{font-size:11.5px;font-weight:600;text-align:center;margin-top:6px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combChipX{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--mute);padding:0}
+.combConnectH{flex:none;align-self:center;color:var(--mute);font-weight:700;font-size:14px;padding:0 2px;margin-top:20px}
+.combChipArrows{display:flex;gap:3px;margin-top:5px}
+.combChipArrows button{width:22px;height:18px;font-size:10px;line-height:1;border:1px solid var(--line);border-radius:5px;background:var(--surface2);color:var(--mute);padding:0}
+.combChipArrows button:disabled{opacity:.35}
+.combChipAdd{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;background:transparent;border:none;color:var(--accent);padding:0}
+.combChipAddIcon{width:52px;height:52px;border-radius:16px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--accent);line-height:1}
+.combChipAdd .combChipName{color:var(--accent);margin-top:6px}
+/* Abschnitt 1 "Dein Sportprofil": eine einzige kompakte Profilkarte statt verteilter Fliesstext-
+   Erwaehnungen von Sportart/Ziel. */
+.profileCard{align-items:center}
+.profileGoal{font-size:12.5px;color:var(--mute);display:block;margin-top:2px}
 /* TRAININGSBIBLIOTHEK 2.0 (v251): kompakte, horizontal umbrechende Fokus-Bereich-Pillen innerhalb
    einer Ergaenzungssportart-Karte (ersetzt dort die vertikal gestapelte .chips-Variante). */
 .focusPills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
@@ -1078,7 +1089,7 @@ ruhe:["Ruhetag: Geplante Pause ist Teil des Trainings und zählt für deinen Str
 var CORNER={hart:"Harter Tag. Einheit machen, dann runterfahren.",spitze:"{P} heute. Danach zählt nur noch Erholung.",leicht:"Locker heute. Rhythmus halten, nicht übertreiben.",ruhe:"Ruhetag. Kopf frei, Körper erholt sich."};
 var s={step:0,tab:"heute",type:"hart",done:{},open:false,nu:false,ready:false,wopen:null,
 name:"",gender:"",birth:"",group:"",chatOpen:false,chat:[],chatDay:"",chatInput:"",focus:[],focusText:"",freq:"",sport:"",goal:"",fu:["Cool-down"],goalStartTs:0,goalStartFor:"",redoConfirm:false,obFinish:false,perfOpen:false,perfRange:"4w",statusOpen:null,trOpen:false,sess:{},sessDur:{},
-week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,heuteDichte:"basis",ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},
+week:[],ovr:{},wv:0,feel:{},pop:null,plan:null,planPM:null,pv:"",pst:0,pdismiss:{},pdismissPM:{},simW:"0",simAdh:"100",winFrom:"4",winTo:"10",simH:"",skip:{},mstep:0,mforce:false,setO:false,off:{},offO:false,offD:[],offR:"",onboard:true,toast:"",events:{},evPick:"",evAskAfter:"",theme:"system",notifStufe:true,notifEvent:true,delConfirm:false,setView:null,hist:{},bestStreak:0,pr:[],prOpen:false,prText:"",crewView:null,sfeel:{},race:null,rv:"",rpst:0,raceDatePick:"",notifOpen:false,notifRead:{},sports2:[],plans2:[],pv2:"",pdismiss2:{},wk:null,wkDatePick:"",wkv:"",wkpst:0,wkPaid:true,wkPrompt:"",mc:null,mcDatePick:"0",mcv:"",sport2PlanIdx:0,sport2plan:"",type2:"leicht",open2:false,sugSeen:{},bY:"",bM:"",bD:"",planIntroSeen:false,planIntroOpen:false,fbText:"",unanswered:[],printView:null,easeBackUntil:"",easeBackPromptFor:"",log:[],logOpen:false,logDraft:null,logDelConfirm:"",jpOpen:false,infoOpen:null,wearables:{},wearData:{},wearLoading:{},crewCode:"",crewPeers:[],crewInviteOpen:false,crewPairInput:"",crewBusy:false,crewMsg:"",crewUnpairing:{},crewPeerData:{},rpe:{},sore:{},heuteMore:false,heuteDichte:"basis",ecFullSeen:{},dgoal:{},dgoalOpen:false,move:null,dupConfirm:false,planQ:"",planFI:"",planFD:"",planFOpen:false,sport2Q:"",planConfirm:null,pblkOpen:{},crewAssignmentsOut:{},assignCompose:null,assignBusy:false,assignMsg:"",assignDismiss:{},sessOpen:{},huOpen:{},pcat:"",sportPick:false,
 // Wochenplan-Redesign Schritt B: Zustand fuer das neue Kebab-Menue (⋮) pro Tag + die drei neuen
 // Tag-Funktionen. dayMenu haelt den Wochentag-Index (0-6), dessen Menue gerade offen ist (wie
 // s.wopen, aber unabhaengig davon, ob die Tageskarte selbst auf- oder zugeklappt ist). dayDup/
@@ -3676,7 +3687,16 @@ function planDetail(b){var q=PLANS[s.sport][b],onAM=!!(s.plan&&s.plan.b===b),onP
  // Bibliothek-Redesign Schritt A, Spec-Punkt 6 "Uebernahme-Logik": beim echten Bereichswechsel
  // (nicht beim Kaltstart) erst fragen, nie stillschweigend ueberschreiben.
  if(s.planConfirm&&s.planConfirm.kind==="pstart"&&s.planConfirm.v===b){h+='<div class="det" style="margin-top:10px"><b>Bereich wechseln?</b> Du hast aktuell '+esc(s.planConfirm.from)+' (Stufe '+s.planConfirm.fromSt+' von 3) aktiv. Das wird beendet und durch '+esc(b)+' ersetzt.<br><button class="cta" style="margin-top:10px" data-a="pstartgo">Ja, wechseln</button> <button class="link" data-a="pstartcancel">Abbrechen</button></div>'}
- else if(on){h+='<button class="cta" data-a="pend" data-v="'+b+'">Plan beenden'+(twice?(onAM?' (morgens)':' (abends)'):'')+'</button>'+(curPlan.st>1?'<button class="link" data-a="pdown" data-v="'+(onPM?'PM':'AM')+'" style="margin-top:8px">Eine Stufe zurück</button>':'')}
+ else if(on){
+  // TRAININGSBIBLIOTHEK - KOMPLETTE NEUORDNUNG (v252): die "Auf Stufe X steigern"-Aktion stand
+  // bisher NUR als eigener Banner ganz oben auf der Trainingsbibliothek-Seite (und auf Heute) - in
+  // der Detailansicht selbst fehlte sie komplett. Der neue Auftrag verlangt eine klar strukturierte
+  // Seite ohne doppelte Informationen - der Banner wird deshalb entfernt (siehe plaene()) und die
+  // Aktion hierher verschoben, wo sie inhaltlich hingehoert (direkt neben "Plan beenden"/"Eine
+  // Stufe zurueck" desselben Bereichs) - kein Funktionsverlust, nur ein sinnvollerer Ort.
+  var __elig=elig2(curPlan);
+  h+=(__elig.ok?'<button class="cta" data-a="pup" data-v="'+(onPM?'PM':'AM')+'" style="margin-bottom:8px">Auf Stufe '+(curPlan.st+1)+' steigern</button>':'<p class="small mute" style="margin:0 0 8px">'+__elig.msg+'</p>')
+  +'<button class="cta" data-a="pend" data-v="'+b+'">Plan beenden'+(twice?(onAM?' (morgens)':' (abends)'):'')+'</button>'+(curPlan.st>1?'<button class="link" data-a="pdown" data-v="'+(onPM?'PM':'AM')+'" style="margin-top:8px">Eine Stufe zurück</button>':'')}
  else if(twice&&s.plan&&s.planPM){h+='<div class="mute" style="margin-top:10px">Morgens und abends sind schon belegt. Beende zuerst einen Bereich, um zu diesem zu wechseln.</div>'}
  else{var lbl=!twice?(s.plan?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)'):(!s.plan&&!s.planPM?'Plan starten (Stufe 1)':(s.plan?'Zusätzlich abends starten (Stufe 1)':'Zusätzlich morgens starten (Stufe 1)'));
   h+='<button class="cta" data-a="pstart" data-v="'+b+'">'+lbl+'</button>'}
@@ -3693,7 +3713,7 @@ function planDetail2(sport,b){var q=PLANS[sport][b],cur=s.plans2.filter(function
   if(op)for(var dIdx2=0;dIdx2<7;dIdx2++){(function(dIdx2){var dEntries2=lv.filter(function(e){return e.d===dIdx2});h+='<div class="dayhead">'+DAYS[dIdx2]+'</div>';if(!dEntries2.length){h+='<div class="restday">Ruhetag</div>'}else dEntries2.forEach(function(e,ei2){e=easeBackScaleEntry(e);h+=libEntry(e,null,false,"cmb_"+sport+"_"+b+"_"+i+"_"+dIdx2+"_"+ei2)})})(dIdx2)}});
  h+='<div class="pf"><b>Sicherheitsstufe:</b> <b>'+q.lvl+'</b><br><b>Quellen</b><ol>'+q.src.map(function(x){return'<li>'+esc(x.t)+' <i>('+esc(x.l)+')</i></li>'}).join("")+'</ol></div><div class="pn"><b>Entwurf.</b> Sätze, Wiederholungen, Pausen und Lasten sind ein Entwurf nach Trainingspraxis und stehen nicht so in den Studien. Ein Trainer oder Sportwissenschaftler muss sie prüfen, bevor du startest.<br><br><b>Fragen für die Prüfung:</b><ol>'+PRUEF.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ol></div></div>';
  h+=(s.planConfirm&&s.planConfirm.kind==="pstart2"&&s.planConfirm.v===(sport+"|"+b))?'<div class="det" style="margin-top:10px"><b>Bereich wechseln?</b> Du hast aktuell '+esc(s.planConfirm.from)+' (Stufe '+s.planConfirm.fromSt+' von 3) für '+esc(sport)+' aktiv. Das wird beendet und durch '+esc(b)+' ersetzt.<br><button class="cta" style="margin-top:10px" data-a="pstartgo">Ja, wechseln</button> <button class="link" data-a="pstartcancel">Abbrechen</button></div>'
-  :on?'<button class="cta" data-a="pend2" data-v="'+esc(sport)+'">Plan beenden</button>'+(cur.st>1?'<button class="link" data-a="pdown2" data-v="'+esc(sport)+'" style="margin-top:8px">Eine Stufe zurück</button>':'')
+  :on?(function(){var __elig2=elig2(cur);return(__elig2.ok?'<button class="cta" data-a="pup2" data-v="'+esc(sport)+'" style="margin-bottom:8px">Auf Stufe '+(cur.st+1)+' steigern</button>':'<p class="small mute" style="margin:0 0 8px">'+__elig2.msg+'</p>')+'<button class="cta" data-a="pend2" data-v="'+esc(sport)+'">Plan beenden</button>'+(cur.st>1?'<button class="link" data-a="pdown2" data-v="'+esc(sport)+'" style="margin-top:8px">Eine Stufe zurück</button>':'')})()
   :'<button class="cta" data-a="pstart2" data-v="'+esc(sport)+'|'+b+'">'+(cur?'Zu diesem Plan wechseln':'Plan starten (Stufe 1)')+'</button>';
  if(s.crewPeers&&s.crewPeers.length)h+='<button class="link" data-a="assignopen" data-v="comb|'+esc(sport)+'|'+esc(b)+'" style="margin-top:8px">An Crew-Mitglied senden</button>';
  h+=exportBtn("plan|"+sport+"|"+b);
@@ -3997,6 +4017,17 @@ function combUnitsView(){var activeP=s.plans2.filter(function(p){return PLANS[p.
  var qh=combQualHints(s.week||[]),qhTxt=Object.keys(qh).map(function(k){return qh[k]})[0];
  if(qhTxt)h+='<p class="why"><b>Konkret für deine Kombination:</b> '+qhTxt+'</p>';
  return h}
+// TRAININGSBIBLIOTHEK - KOMPLETTE NEUORDNUNG (v252): "Zuerst die Informationsarchitektur
+// ueberarbeiten, dann visuell umsetzen" - die Seite hat jetzt drei feste, klar getrennte Bereiche
+// in dieser Reihenfolge: (1) sportProfilCard() - Hauptsportart+Ziel, (2) sportCombineSection() -
+// nur die aktuell gewaehlten Sportarten + Zugang zur Auswahl, (3) schwerpunkteSection() - ALLE
+// Trainingsbereiche (Hauptsportart UND jede kombinierte Sportart) in einer gemeinsamen Liste
+// (Nutzerentscheidung per Rueckfrage bestaetigt: "eine gemeinsame Liste", nicht nur Hauptsportart -
+// Begruendung: Abschnitt 2 des Auftrags zeigt dort bewusst keine Bereichs-Infos mehr, "alle
+// vorhandenen Trainingsbereiche" aus Abschnitt 4 bezieht sich dadurch zwangslaeufig auf saemtliche
+// kombinierten Sportarten zusammen). "Sportart hinzufuegen" ist jetzt ein eigener Screen
+// (sportPickView()), nicht mehr inline auf der Hauptseite (Auftrag Abschnitt 3: "Entferne die
+// permanente Anzeige saemtlicher Sportarten aus der Hauptansicht").
 function plaene(){var P=PLANS[s.sport];
  if(s.assignCompose)return assignComposeView();
  if(!s.planIntroSeen||s.planIntroOpen)return planIntro();
@@ -4004,20 +4035,11 @@ function plaene(){var P=PLANS[s.sport];
  if(!P)return'<h2>Pläne</h2><div class="det">Für '+esc(s.sport)+' gibt es noch keinen eigenen Plan. Atlas arbeitet daran, bis dahin gilt der allgemeine Wochenplan. Hier erscheinen immer nur Pläne deiner eigenen Sportart.</div>';
  if(s.pv&&P[s.pv])return planDetail(s.pv);
  if(s.sport==="Laufen"&&s.rv&&RACEPLANS[s.rv])return raceDetail(s.rv);
- // TRAININGSBIBLIOTHEK-OPTIMIERUNG II (v250), Anforderung 2: "Ein Trainer oder Sportwissenschaftler
- // prueft sie vor dem Start" steht inhaltlich bereits in planIntro() (i-Button, Punkt 5) - hier nur
- // noch die knappe Kennzeichnung, keine Dopplung.
- // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 2: noch kuerzere Unterzeile statt der Beschreibung -
- // "Entwurf, ungeprueft" stand ohnehin schon zusaetzlich in planIntro() (i-Button, Punkt 5), hier
- // also kein Informationsverlust, nur keine Dopplung mehr in der Hauptansicht.
+ if(s.sportPick)return sportPickView();
  var h='<h2>Trainingsbibliothek<button class="introbtn" data-a="planintroopen" aria-label="Hinweis zum Aufbau noch einmal zeigen">ℹ️</button></h2><p class="why">Dein Training im Überblick</p>';
- if(s.plan){var e=elig2(s.plan);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv'+(s.planPM?' (morgens)':'')+': '+s.plan.b+' · Stufe '+s.plan.st+' von 3</b><br>'+e.msg+(e.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="AM">Auf Stufe '+(s.plan.st+1)+' steigern</button>':'')+'</div>'}
- if(s.planPM){var ePM=elig2(s.planPM);h+='<div class="det" style="margin:0 0 12px"><b>Aktiv (abends): '+s.planPM.b+' · Stufe '+s.planPM.st+' von 3</b><br>'+ePM.msg+(ePM.ok?'<br><button class="cta" style="margin-top:10px" data-a="pup" data-v="PM">Auf Stufe '+(s.planPM.st+1)+' steigern</button>':'')+'</div>'}
- if(s.freq==="Zweimal täglich"&&!s.plan&&!s.planPM)h+='<p class="mute" style="margin:0 0 12px">Bei Zweimal täglich kannst du zwei Bereiche gleichzeitig laufen lassen – einen morgens, einen abends.</p>';
- if(s.sport==="Laufen"&&s.race&&RACEPLANS[s.race.typ]){var rp2=racePhase(s.race.typ,s.race.datum);if(rp2)h+='<div class="det" style="margin:0 0 12px"><b>Aktiv: Rennplan '+s.race.typ+' · '+rp2.phase.n+'</b><br>'+(rp2.wtr>=0?'Noch '+rp2.wtr+(rp2.wtr===1?' Woche':' Wochen')+' bis zum Rennen':'Renndatum liegt in der Vergangenheit')+'</div>'}
- // TRAININGSPLAN-ZUWEISUNGSSYSTEM (Schritt B): eingehende Zuweisungen verbundener Personen -
- // ausgeblendet, sobald der Bereich entweder bereits aktiv ist (dann erledigt sich das von selbst,
- // siehe ackIfAssigned() in doPstart/doPstart2) oder lokal per "Nicht jetzt" verworfen wurde.
+ // TRAININGSPLAN-ZUWEISUNGSSYSTEM (Schritt B): eingehende Zuweisungen verbundener Personen - bleibt
+ // bewusst ganz oben (zeitkritischer Hinweis, keine der drei festen Struktur-Abschnitte), ausgeblendet
+ // sobald der Bereich entweder bereits aktiv ist oder lokal per "Nicht jetzt" verworfen wurde.
  var incoming=(s.crewPeers||[]).map(function(p){var d=s.crewPeerData&&s.crewPeerData[p.deviceId];return(d&&d.assignment)?{peerDeviceId:p.deviceId,name:d.name||"Verbindung",sport:d.assignment.sport,b:d.assignment.bereich}:null}).filter(Boolean).filter(function(a){
   if(s.assignDismiss[a.peerDeviceId+"|"+a.sport+"|"+a.b])return false;
   if(a.sport===s.sport){if(s.plan&&s.plan.b===a.b)return false;if(s.planPM&&s.planPM.b===a.b)return false}
@@ -4027,14 +4049,44 @@ function plaene(){var P=PLANS[s.sport];
   var openAttr=a.sport===s.sport?'data-a="pv" data-v="'+esc(a.b)+'"':'data-a="pv2" data-v="'+esc(a.sport)+'|'+esc(a.b)+'"';
   return'<div class="tagcard plibCard"><div class="tcTop" style="margin-bottom:8px"><span class="plibIcon" aria-hidden="true">'+bereichIcon(a.b)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">VON '+esc((a.name||"").toUpperCase())+'</span><span class="tcStatusTxt">'+esc(a.b)+(a.sport!==s.sport?' · '+esc(a.sport):'')+'</span></div></div><button class="cta" '+openAttr+'>Übernehmen</button> <button class="link" data-a="assigndismiss" data-v="'+esc(a.peerDeviceId+"|"+a.sport+"|"+a.b)+'" style="margin-left:8px">Nicht jetzt</button></div>'
  }).join("");
- // Andere Einschaetzung Punkt 1 (bestaetigt): EINE Kartenart statt zwei getrennten Abschnitten
- // "Programme"/"Einzelne Plaene" fuer dieselben Daten - FOCUS[sport] IST der Bereich mit 3 Stufen.
- h+='<h3 style="margin:22px 0 10px">Deine Trainingsbereiche</h3><input class="psearch" data-k="planQ" type="search" placeholder="Bereich oder Ziel suchen" value="'+esc(s.planQ||"")+'">';
- // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 8): Filter bleiben inhaltlich unveraendert,
- // stehen aber jetzt standardmaessig eingeklappt hinter einem kompakten "Filter"-Link statt immer
- // sichtbar Platz zu beanspruchen - der Link zeigt die Anzahl aktiver Filter, damit nichts verloren
- // wirkt, wenn er zugeklappt ist.
- var showFI=FOCUS[s.sport].some(function(b){return P[b]&&planIntensity(P[b])}),showFD=FOCUS[s.sport].some(function(b){return P[b]&&planDurBucket(P[b])});
+ h+=sportProfilCard();
+ h+=sportCombineSection();
+ h+=schwerpunkteSection(P);
+ return h}
+// Abschnitt 1 "Dein Sportprofil" (Auftrag): kompakte Profilkarte, Sportart+Icon+Ziel auf einen
+// Blick, eine kleine Bearbeiten-Aktion. Es gibt in der App keinen non-destruktiven Weg, Sportart/
+// Ziel zu aendern - "Neu starten" auf Heute ist der einzige bestehende Mechanismus (kompletter
+// Reset von Plan/Woche/Rennplan). Statt das hier unausgesprochen zu verstecken oder eine zweite,
+// riskante Teil-Bearbeitung zu erfinden, verlinkt die Aktion ehrlich dorthin (siehe act() "profiledit").
+function sportProfilCard(){
+ return'<h3 style="margin:22px 0 10px">Dein Sportprofil</h3><div class="tagcard plibCard profileCard"><span class="plibIcon" aria-hidden="true">'+wkSportIcon(s.sport)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">HAUPTSPORTART</span><span class="tcStatusTxt">'+esc(s.sport)+'</span><span class="profileGoal">'+esc(s.goal)+'</span></div><button class="link" data-a="profiledit" aria-label="Sportart oder Ziel ändern">Ändern</button></div>'}
+// Abschnitt 2 "Sportarten kombinieren" (Auftrag): NUR die aktuell gewaehlten Sportarten, horizontal,
+// mit Icon+Reihenfolge - keine Bereichs-/Status-Infos mehr hier (die gehoeren jetzt vollstaendig zu
+// Abschnitt 3). Sortieren bleibt doppelt abgesichert: echtes Drag (ganze Kachel, siehe combDrag*
+// weiter unten, horizontal angepasst) UND die bestehenden ←/→-Knoepfe. "+ Sportart" oeffnet den
+// neuen eigenen Auswahl-Screen (sportPickView()) statt inline zu expandieren. combUnitsView() (Tag/
+// Uhrzeit je kombinierter Einheit) bleibt inhaltlich hier, da sie die KOMBINATION betrifft, nicht
+// einen einzelnen Trainingsschwerpunkt.
+function sportCombineSection(){
+ var h='<h3 style="margin:22px 0 10px">Sportarten kombinieren</h3><div class="combStrip">';
+ h+='<div class="combChipWrap main"><div class="combChipIconWrap"><span class="combChipNum">1</span>'+wkSportIcon(s.sport)+'</div><span class="combChipName">'+esc(s.sport)+'</span></div>';
+ h+=s.sports2.map(function(sp,spi){var multi2=s.sports2.length>1;
+  return'<div class="combConnectH" aria-hidden="true">+</div><div class="combUnit" data-sp="'+esc(sp)+'"><div class="combChipWrap" data-drag-idx="'+spi+'"><div class="combChipIconWrap"><span class="combChipNum">'+(spi+2)+'</span>'+wkSportIcon(sp)+'<button class="combChipX" data-a="sport2rm" data-v="'+esc(sp)+'" aria-label="'+esc(sp)+' entfernen">×</button></div><span class="combChipName">'+esc(sp)+'</span>'
+  +(multi2?'<span class="combChipArrows"><button data-a="s2up" data-v="'+esc(sp)+'"'+(spi===0?' disabled':'')+' aria-label="'+esc(sp)+' nach vorne">←</button><button data-a="s2dn" data-v="'+esc(sp)+'"'+(spi===s.sports2.length-1?' disabled':'')+' aria-label="'+esc(sp)+' nach hinten">→</button></span>':'')
+  +'</div></div>'}).join("");
+ h+='<button class="combChipAdd" data-a="sportpickopen"><span class="combChipAddIcon" aria-hidden="true">+</span><span class="combChipName">Sportart</span></button>';
+ h+='</div>';
+ h+=combUnitsView();
+ return h}
+// Abschnitt 3 "Trainingsschwerpunkte" (Auftrag): ALLE Trainingsbereiche - Hauptsportart UND jede
+// kombinierte Sportart - als EINE gemeinsame Liste kompakter Zeilen (bereichCard() ist dafuer
+// bereits sport-uebergreifend gebaut, siehe isOwn-Fallunterscheidung dort). Suche/Filter wirken
+// jetzt ueber die gesamte Liste, nicht mehr nur ueber die Hauptsportart.
+function schwerpunkteSection(P){
+ var items=FOCUS[s.sport].map(function(b){return{sport:s.sport,b:b}});
+ s.sports2.forEach(function(sp){FOCUS[sp].forEach(function(b){items.push({sport:sp,b:b})})});
+ var h='<h3 style="margin:26px 0 10px">Trainingsschwerpunkte</h3><input class="psearch" data-k="planQ" type="search" placeholder="Bereich, Ziel oder Sportart suchen" value="'+esc(s.planQ||"")+'">';
+ var showFI=items.some(function(it){var q=PLANS[it.sport]&&PLANS[it.sport][it.b];return q&&planIntensity(q)}),showFD=items.some(function(it){var q=PLANS[it.sport]&&PLANS[it.sport][it.b];return q&&planDurBucket(q)});
  if(showFI||showFD){
   var activeFCount=(s.planFI?1:0)+(s.planFD?1:0);
   h+='<button class="link" data-a="toggle" data-v="planFOpen" style="margin:0 0 10px;display:inline-block" aria-expanded="'+(!!s.planFOpen)+'">'+(s.planFOpen?'Filter ausblenden':'Filter'+(activeFCount?' ('+activeFCount+')':''))+'</button>';
@@ -4043,69 +4095,28 @@ function plaene(){var P=PLANS[s.sport];
    if(showFD)h+=[['kurz','Kurz (unter 30 Min)'],['mittel','Mittel (30–60 Min)'],['lang','Lang (über 60 Min)']].map(function(x){return'<button data-a="planfd" data-v="'+x[0]+'" aria-pressed="'+(s.planFD===x[0])+'">'+x[1]+'</button>'}).join("");
    h+='</div>'}}
  var pq=(s.planQ||"").trim().toLowerCase();
- var list=FOCUS[s.sport].filter(function(b){var has=!!P[b];
-  if(pq&&!(has&&(b+" "+P[b].ziel).toLowerCase().indexOf(pq)>-1))return false;
-  if(s.planFI&&!(has&&planIntensity(P[b])===s.planFI))return false;
-  if(s.planFD&&!(has&&planDurBucket(P[b])===s.planFD))return false;
+ var list=items.filter(function(it){var q=PLANS[it.sport]&&PLANS[it.sport][it.b],has=!!q;
+  if(pq&&!(has&&(it.b+" "+q.ziel+" "+it.sport).toLowerCase().indexOf(pq)>-1))return false;
+  if(s.planFI&&!(has&&planIntensity(q)===s.planFI))return false;
+  if(s.planFD&&!(has&&planDurBucket(q)===s.planFD))return false;
   return true});
- h+=list.length?'<div class="plibList">'+list.map(function(b){return bereichCard(s.sport,b,!!P[b])}).join("")+'</div>':'<p class="small">Keine Treffer für diese Suche oder diesen Filter.</p>';
- if(s.sport==="Laufen"){h+='<h3 style="margin:22px 0 10px">Renndistanz-Pläne</h3><p class="why">Für ein konkretes Renndatum: Trainingsphasen rückwärts gerechnet, mit Taper vor dem Rennen.</p>'+Object.keys(RACEPLANS).map(function(t){var active=s.race&&s.race.typ===t;return'<div class="day"><button data-a="rv" data-v="'+t+'"><b>'+t+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button></div>'}).join("")}
- // TRAININGSBIBLIOTHEK-NEUGESTALTUNG (Auftrag Abschnitt 3/4/5): eigener, klar betitelter Bereich
- // "Meine Sportarten kombinieren" (vorher "Sportart kombinieren"). Die Leitsportart stand bisher
- // nur im Fliesstext - jetzt steht sie als eigene Karte GLEICHBERECHTIGT neben den kombinierten
- // Sportarten, mit Icon (wiederverwendet aus dem Wettkampf-Modus-Grid, siehe wkSportIcon(), kein
- // zweites Icon-Set noetig) und klarer "HAUPTSPORTART"/"ERGÄNZUNGSSPORTART"-Kennzeichnung (vorher
- // "KOMBINIERT") - entspricht dem Beispiel aus dem Auftrag ("Hauptsportart: Boxen. Ergänzende
- // Sportart: Krafttraining."). Keine neuen Daten - s.sport/s.sports2/s.plans2 unveraendert.
- // ERKLAERENDE-TEXTE-AUFTRAG/TRAININGSBIBLIOTHEK-OPTIMIERUNG II: der Erklaerungstext ("Reihenfolge
- // am selben Tag: ...") stand hier zunaechst vollstaendig, dann gekuerzt auf eine Zeile. Mit
- // TRAININGSBIBLIOTHEK 2.0 (v251) jetzt KOMPLETT entfernt, wie dort Anforderung 4 ausdruecklich
- // verlangt ("Entferne den sichtbaren Erklaerungstext... in den Info-Button verschoben") - der
- // vollstaendige Text steht bereits seit v250 in planIntro(), hier also kein Informationsverlust.
- // Haupt- und Ergaenzungssportart(en) stehen sichtbar in einer "Kette" (.combChain) mit kleinem
- // Verbindungselement (.combConnect) und Nummerierung (.combNum, "1"/"2"/...) dazwischen, passend
- // zum Auftragsbeispiel "BOXEN + KRAFT". Reihenfolge-Buttons (↑/↓) nur, wenn es ueberhaupt mehr als
- // eine Ergaenzungssportart gibt - echtes Drag-and-drop bewusst ausgelassen (siehe Antwort an den
- // Nutzer: die Reihenfolge hat keine Auswirkung auf die tatsaechliche Platzierung, die steuert
- // weiterhin pin2/syncPlanInto() pro Einheit einzeln).
- // TRAININGSBIBLIOTHEK 2.0, Anforderung 4: auch der kurze Hinweis von v250 ist jetzt komplett raus -
- // "Entferne den sichtbaren Erklaerungstext... Diese Informationen werden in den bereits
- // vorhandenen Info-Button verschoben" - die vollstaendige Begruendung steht dort bereits (v250).
- h+='<h3 style="margin:22px 0 10px">Meine Sportarten kombinieren</h3>';
- h+='<div class="combChain">';
- h+='<div class="tagcard plibCard"><div class="tcTop"><span class="combNum" aria-hidden="true">1</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(s.sport)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">HAUPTSPORTART</span><span class="tcStatusTxt">'+esc(s.sport)+'</span></div></div><div class="tcRow"><span class="tcLbl">Ziel</span><span class="tcVal">'+esc(s.goal)+'</span></div></div>';
- h+=s.sports2.map(function(sp,spi){var cur=s.plans2.filter(function(x){return x.sport===sp})[0],multi2=s.sports2.length>1;
-  // TRAININGSBIBLIOTHEK 2.0, Anforderung 4: echtes Drag-and-drop UEBER den Greifpunkt
-  // (.combDragHandle), die bestehenden ↑/↓-Knoepfe bleiben als ausdruecklich geforderte
-  // zuverlaessige Alternative fuer mobile Bedienung zusaetzlich bestehen (Auftrag: "zusaetzlich
-  // muessen alternative Bedienelemente... verfuegbar sein"). .combUnit buendelt Verbindungselement
-  // (+) und Karte zu einem gemeinsam verschiebbaren Block, siehe combDrag-Logik weiter unten.
-  return'<div class="combUnit" data-sp="'+esc(sp)+'"><div class="combConnect" aria-hidden="true">+</div><div class="tagcard plibCard combCard"><div class="tcTop" style="margin-bottom:8px">'+(multi2?'<span class="combDragHandle" data-drag-idx="'+spi+'" aria-hidden="true">'+GRIPICON+'</span>':'')+'<span class="combNum" aria-hidden="true">'+(spi+2)+'</span><span class="plibIcon" aria-hidden="true">'+wkSportIcon(sp)+'</span><div style="flex:1 1 auto;min-width:0"><span class="tcGreet">ERGÄNZUNGSSPORTART</span><span class="tcStatusTxt">'+esc(sp)+'</span></div>'
-  +(multi2?'<button data-a="s2up" data-v="'+esc(sp)+'"'+(spi===0?' disabled':'')+' aria-label="'+esc(sp)+' nach oben">↑</button><button data-a="s2dn" data-v="'+esc(sp)+'"'+(spi===s.sports2.length-1?' disabled':'')+' aria-label="'+esc(sp)+' nach unten">↓</button>':'')
-  +'<button class="link" data-a="sport2rm" data-v="'+esc(sp)+'" style="display:inline-flex;align-items:center;gap:4px">'+TRASHICON+'Entfernen</button></div>'
-  +'<div class="tcRow"><span class="tcLbl">Status</span><span class="tcVal">'+(cur?'Aktiv · '+esc(cur.b)+' · Stufe '+cur.st+' von 3':'Noch kein Plan aktiv')+'</span></div>'
-  // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: die bisherige .chips-Liste (vertikal gestapelt,
-  // eine Zeile pro Bereich) trug deutlich zur Kartenhoehe bei - widerspricht dem Auftrag ("Bereich
-  // Sportarten kombinieren soll deutlich kompakter werden"). Eigene, horizontal umbrechende
-  // Pillen-Reihe (.focusPills) statt .chips fuer genau diese Stelle - .chips selbst bleibt
-  // unveraendert (wird an anderer Stelle, z.B. Onboarding, bewusst vertikal gestapelt gebraucht).
-  +'<div class="focusPills">'+FOCUS[sp].map(function(b){var has=!!(PLANS[sp]&&PLANS[sp][b]),active=cur&&cur.b===b;return'<button data-a="pv2" data-v="'+esc(sp)+'|'+esc(b)+'" aria-pressed="'+active+'"'+(has?'':' disabled')+'>'+esc(b)+(active?' · Aktiv':(has?'':' · bald'))+'</button>'}).join("")+'</div></div></div>'}).join("");
- h+='</div>';
- h+=combUnitsView();
- // Auftrag Abschnitt 4: "Zusaetzlich soll eine Suchfunktion integriert werden" - bisher gab es nur
- // die Suche fuer Trainingsbereiche (planQ), nicht fuer die Sportarten-Auswahl selbst. Neues,
- // eigenes Suchfeld (sport2Q) nur fuer diese Liste, filtert VOR der Gruppierung in groupedChips().
- // TRAININGSBIBLIOTHEK-OPTIMIERUNG II, Anforderung 4: zeigt jetzt ALLE Sportarten (nicht nur noch
- // nicht gewaehlte) in Kategorien gruppiert - bereits aktive (Hauptsportart+Ergaenzungssportarten)
- // bleiben sichtbar, aber erkennbar markiert ("hervorgehoben") statt aus der Liste zu verschwinden.
- // Eigene Bearbeitung (Entfernen/Status/Stufe) bleibt unveraendert Aufgabe der Karten-Kette oben.
- // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 5/6: "Weitere Sportarten" wird zum kompakten
- // "Sportarten-Explorer" - horizontale, einzeln waehlbare Kategorie-Filter (s.pcat) ersetzen v250's
- // gestapelte Alle-Kategorien-Anzeige (sportTileGridGrouped() bleibt als Funktion bestehen, wird
- // hier aber bewusst nicht mehr verwendet). Bei aktiver Suche wird IMMER ueber alle Sportarten
- // gesucht, unabhaengig von der Kategorie-Auswahl (Auftrag Punkt 6: "Suchfunktion muss weiterhin
- // alle Sportarten durchsuchen koennen").
- h+='<h3 style="margin:22px 0 10px">Sportarten-Explorer</h3><input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
+ h+=list.length?'<div class="plibList">'+list.map(function(it){return bereichCard(it.sport,it.b,!!(PLANS[it.sport]&&PLANS[it.sport][it.b]))}).join("")+'</div>':'<p class="small">Keine Treffer für diese Suche oder diesen Filter.</p>';
+ if(s.freq==="Zweimal täglich"&&!s.plan&&!s.planPM)h+='<p class="mute" style="margin:12px 0 0">Bei Zweimal täglich kannst du zwei Bereiche gleichzeitig laufen lassen – einen morgens, einen abends.</p>';
+ if(s.sport==="Laufen"){
+  if(s.race&&RACEPLANS[s.race.typ]){var rp2=racePhase(s.race.typ,s.race.datum);if(rp2)h+='<div class="det" style="margin:16px 0 12px"><b>Aktiv: Rennplan '+s.race.typ+' · '+rp2.phase.n+'</b><br>'+(rp2.wtr>=0?'Noch '+rp2.wtr+(rp2.wtr===1?' Woche':' Wochen')+' bis zum Rennen':'Renndatum liegt in der Vergangenheit')+'</div>'}
+  h+='<h3 style="margin:22px 0 10px">Renndistanz-Pläne</h3><p class="why">Für ein konkretes Renndatum: Trainingsphasen rückwärts gerechnet, mit Taper vor dem Rennen.</p>'+Object.keys(RACEPLANS).map(function(t){var active=s.race&&s.race.typ===t;return'<div class="day"><button data-a="rv" data-v="'+t+'"><b>'+t+'</b><span class="badge '+(active?'hart':'leicht')+'">'+(active?'Aktiv':'Plan')+'</span></button></div>'}).join("")}
+ h+=planArchiveSection();
+ return h}
+// Auftrag Abschnitt 3: "Ein Klick auf 'Sportart hinzufügen' öffnet einen eigenen Auswahlbereich" -
+// eigener Screen statt Inline-Darstellung, mit Zurueck-Pfeil (gleiches Muster wie planDetail()) UND
+// einem expliziten "Fertig"-Button (Auftrag: "Nach der Auswahl kehrt der Nutzer zur Hauptansicht
+// zurueck" - bei mehreren gewuenschten Sportarten in einem Durchgang waere ein automatisches
+// Schliessen nach der ERSTEN Auswahl umstaendlich, daher zusaetzlich der explizite Button). Suche,
+// Kategorie-Filter und Kachelraster sind unveraendert aus v251 uebernommen (bewaehrte Komponenten
+// gezielt umgebaut/wiederverwendet statt neu erfunden, siehe Auftrag Abschnitt 8).
+function sportPickView(){
+ var h='<button class="back pback" data-a="sportpickclose" aria-label="Zurück">←</button><div class="paper"><div class="pt">SPORTARTEN-EXPLORER</div><h2 style="margin-bottom:10px">Sportart hinzufügen</h2>';
+ h+='<input class="psearch" data-k="sport2Q" type="search" placeholder="Sportart suchen" value="'+esc(s.sport2Q||"")+'">';
  var activeSet={};activeSet[s.sport]=true;s.sports2.forEach(function(sp){activeSet[sp]=true});
  var allSp=allSports(),s2q=(s.sport2Q||"").trim().toLowerCase();
  if(s2q){
@@ -4116,7 +4127,7 @@ function plaene(){var P=PLANS[s.sport];
   var curCat=s.pcat||"",catGrp=curCat?GROUPS.filter(function(g){return g[0]===curCat})[0]:null,list2=catGrp?catGrp[1]:allSp;
   h+=list2.length?sportTileGrid(list2,"sport2add",activeSet):'<p class="small">Keine Sportarten in dieser Kategorie.</p>';
  }
- h+=planArchiveSection();
+ h+='<button class="cta" style="margin-top:16px" data-a="sportpickclose">Fertig</button></div>';
  return h}
 var SLOTS=["Morgens","Mittags","Abends"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function p2(n){return("0"+n).slice(-2)}
@@ -5470,9 +5481,11 @@ var PAUSEICON=icoWrap('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="
 // in einem eigenen Pillen-Button).
 var TRASHICON=icoWrap('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',14);
 // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: Greifpunkt-Icon fuer echtes Drag-and-drop der
-// Ergaenzungssportarten (siehe combDrag-Logik weiter unten) - sechs Punkte, klassisches
-// "Grip"-Symbol, damit der Greifbereich klar vom Rest der Karte (Status-Pillen etc.) unterscheidbar
-// bleibt und nicht versehentlich andere Interaktionen der Karte ausloest.
+// Ergaenzungssportarten - sechs Punkte, klassisches "Grip"-Symbol. Seit der KOMPLETTEN NEUORDNUNG
+// (v252) ist die ganze (jetzt kleine, horizontale) Sportarten-Kachel selbst der Greifpunkt, ein
+// separates Icon braucht dafuer keinen Platz mehr - GRIPICON bleibt als Konstante bestehen (wird
+// an keiner anderen Stelle gebraucht, aber ungefaehrliches totes Markup ist kein Grund, eine fertig
+// gebaute, funktionierende Komponente zu loeschen).
 var GRIPICON=icoWrap('<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',16);
 // AUFTRAG "Master-Optimierung der Heute-Ansicht", ETAPPE 2 (Abschnitt 5): wieder aufklappbar,
 // standardmaessig GESCHLOSSEN - bewusster Kurswechsel gegenueber HEUTE 2.0 (Auftrag Teil 2, Punkt
@@ -6068,6 +6081,14 @@ function act(a,v){
    },1800)
   }}
  if(a==="redo"){s.redoConfirm=true}
+ // TRAININGSBIBLIOTHEK - KOMPLETTE NEUORDNUNG (v252), Abschnitt 2: "Dein Sportprofil" braucht eine
+ // "kleine, eindeutig erkennbare Aktion" zum Bearbeiten. Es gibt in der App KEINEN non-destruktiven
+ // Weg, Sportart/Ziel zu aendern - der einzige bestehende Mechanismus ist "Neu starten" auf Heute
+ // (setzt den gesamten Plan/Woche/Rennplan zurueck). Statt eine zweite, parallele (und riskante)
+ // Teil-Bearbeitung neu zu erfinden, wird hier bewusst der bestehende, bereits getestete Ablauf
+ // wiederverwendet: die Aktion wechselt zu Heute und oeffnet dort direkt die vorhandene
+ // Bestaetigung (inkl. ihrer ehrlichen Warnung) - keine neue Logik, keine beschoenigte Darstellung.
+ if(a==="profiledit"){s.tab="heute";s.redoConfirm=true}
  if(a==="redocancel"){s.redoConfirm=false}
  if(a==="redo2"){s.redoConfirm=false;s.onboard=true;s.step=0}
  if(a==="back"){if(s.step>0){var curK2=STEPS[s.step].k,prevK2=STEPS[s.step-1]&&STEPS[s.step-1].k;
@@ -6170,6 +6191,12 @@ function act(a,v){
  // Sportarten-Explorer - "" bedeutet "Alle". Kein Toggle noetig (jede Kategorie inkl. "Alle" ist
  // eine eigene Pille, die direkt gesetzt wird), Klick auf die bereits aktive Pille bleibt dabei.
  if(a==="pcat")s.pcat=v;
+ // TRAININGSBIBLIOTHEK - KOMPLETTE NEUORDNUNG (v252), Abschnitt 3: "Sportart hinzufuegen" oeffnet
+ // jetzt einen eigenen Unteransicht-Screen (sportPickView()) statt die Kacheln dauerhaft inline auf
+ // der Hauptseite zu zeigen (Auftrag: "Entferne die permanente Anzeige saemtlicher Sportarten aus
+ // der Hauptansicht"). Gleiches Oeffnen/Schliessen-Muster wie andere Unteransichten (z.B. pv/pvx).
+ if(a==="sportpickopen")s.sportPick=true;
+ if(a==="sportpickclose")s.sportPick=false;
  if(a==="rv"){s.rv=v;s.rpst=0}
  if(a==="rpst")s.rpst=s.rpst===+v?-1:+v;
  if(a==="rvx")s.rv="";
@@ -6566,36 +6593,39 @@ document.getElementById("app").addEventListener("pointerup",function(e){if(!EC.d
  if(EC.moved<6){act("perfopen");render()}});
 document.getElementById("app").addEventListener("pointercancel",function(){EC.dragging=false});
 // TRAININGSBIBLIOTHEK 2.0 (v251), Anforderung 4: echtes Drag-and-drop fuer die Reihenfolge von
-// s.sports2, ueber den Greifpunkt .combDragHandle. Gleiches delegierte-Pointer-Events-Muster wie
-// beim Energy-Core-Drag oben (render() ersetzt #app komplett, darum Listener einmalig auf #app).
-// Waehrend des Ziehens wird bewusst NICHT bei jedem Pixel render() aufgerufen (das wuerde das
-// DOM komplett neu aufbauen und jedes Drag-Gefuehl zerstoeren) - stattdessen wird nur die gezogene
-// Karte per transform:translateY bewegt, und beim Ueberschreiten der Mitte eines Nachbar-.combUnit
-// werden die beiden .combUnit-Bloecke (Verbindungselement + Karte als ein Block) direkt im DOM
+// s.sports2. Gleiches delegierte-Pointer-Events-Muster wie beim Energy-Core-Drag oben (render()
+// ersetzt #app komplett, darum Listener einmalig auf #app). Waehrend des Ziehens wird bewusst NICHT
+// bei jedem Pixel render() aufgerufen (das wuerde das DOM komplett neu aufbauen und jedes
+// Drag-Gefuehl zerstoeren) - stattdessen wird nur die gezogene Kachel per transform bewegt, und beim
+// Ueberschreiten der Mitte einer Nachbar-Kachel werden die beiden .combUnit-Bloecke direkt im DOM
 // vertauscht und zeitgleich s.sports2 synchron getauscht. Erst beim Loslassen (pointerup/-cancel)
-// einmal render(), damit Nummerierung ("1"/"2"/...) und ↑/↓-Deaktivierung wieder exakt zum neuen
-// Stand passen. s.sports2-Reihenfolge hat laut bereichStatus()/syncPlanInto() ohnehin keinen
-// Einfluss auf Tag/Uhrzeit der Einheiten (siehe pin2) - rein kosmetisch, aber jetzt wie gefordert
-// per echtem Drag statt nur per Pfeil-Buttons aenderbar.
+// einmal render(). s.sports2-Reihenfolge hat laut bereichStatus()/syncPlanInto() ohnehin keinen
+// Einfluss auf Tag/Uhrzeit der Einheiten (siehe pin2) - rein kosmetisch.
+// TRAININGSBIBLIOTHEK - KOMPLETTE NEUORDNUNG (v252): die Sportarten-Kette ist jetzt horizontal
+// (.combStrip statt .combChain), darum Achse von Y/translateY auf X/translateX umgestellt. Die
+// ganze Kachel (.combChipWrap) ist jetzt der Greifpunkt (kein separates Griff-Icon mehr noetig, die
+// Kachel ist dafuer schon kompakt genug) - Klicks auf die "×"-Entfernen- oder "←"/"→"-Knoepfe
+// INNERHALB der Kachel starten bewusst KEIN Dragging, damit diese normal klickbar bleiben.
 var CD={dragging:false,el:null,units:[]};
 document.getElementById("app").addEventListener("pointerdown",function(e){
- var h=e.target.closest(".combDragHandle");if(!h)return;
- var unit=h.closest(".combUnit"),card=h.closest(".combCard");if(!unit||!card)return;
- CD.dragging=true;CD.el=card;CD.unit=unit;CD.startY=e.clientY;
+ if(e.target.closest("button"))return;
+ var chip=e.target.closest(".combChipWrap[data-drag-idx]");if(!chip)return;
+ var unit=chip.closest(".combUnit");if(!unit)return;
+ CD.dragging=true;CD.el=chip;CD.unit=unit;CD.startX=e.clientX;
  CD.units=Array.prototype.slice.call(unit.parentNode.querySelectorAll(".combUnit"));
- card.classList.add("combDragging");
- try{h.setPointerCapture(e.pointerId)}catch(err){}
+ chip.classList.add("combDragging");
+ try{chip.setPointerCapture(e.pointerId)}catch(err){}
  e.preventDefault()});
 document.getElementById("app").addEventListener("pointermove",function(e){
  if(!CD.dragging)return;
- var dy=e.clientY-CD.startY;CD.el.style.transform="translateY("+dy+"px)";
+ var dx=e.clientX-CD.startX;CD.el.style.transform="translateX("+dx+"px)";
  var myRect=CD.el.getBoundingClientRect(),curIdx=CD.units.indexOf(CD.unit);
  if(curIdx>0){
   var pr=CD.units[curIdx-1].getBoundingClientRect();
-  if(myRect.top<pr.top+pr.height/2){combDragSwap(curIdx,curIdx-1);CD.startY=e.clientY;CD.el.style.transform="translateY(0px)";e.preventDefault();return}}
+  if(myRect.left<pr.left+pr.width/2){combDragSwap(curIdx,curIdx-1);CD.startX=e.clientX;CD.el.style.transform="translateX(0px)";e.preventDefault();return}}
  if(curIdx>-1&&curIdx<CD.units.length-1){
   var nr=CD.units[curIdx+1].getBoundingClientRect();
-  if(myRect.bottom>nr.top+nr.height/2){combDragSwap(curIdx,curIdx+1);CD.startY=e.clientY;CD.el.style.transform="translateY(0px)";e.preventDefault();return}}
+  if(myRect.right>nr.left+nr.width/2){combDragSwap(curIdx,curIdx+1);CD.startX=e.clientX;CD.el.style.transform="translateX(0px)";e.preventDefault();return}}
  e.preventDefault()},{passive:false});
 function combDragSwap(i,j){
  var a=CD.units[i],b=CD.units[j],parent=a.parentNode;
